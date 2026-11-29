@@ -1,10 +1,18 @@
 /* ============================================================
-   Revise v15.0 — ERP Styles (Contracts, Statements, Budget, Site)
+   Revise v15.1 — ERP Styles (Contracts, Finance, Tenders, Site)
    متوافق 100% مع متغيرات وألوان v14 (الوضع النهاري والليلي)
    ============================================================ */
 
 .erp-shell {
   margin-bottom: 14px;
+  padding-bottom: 22px;
+}
+
+/* إخفاء زر (+) العائم داخل شاشات المستخلصات والتفاصيل حتى لا يغطي الأسعار */
+body.erp-hide-fab .fab,
+body.erp-hide-fab #fabAdd,
+body.erp-hide-fab .fab-btn {
+  display: none !important;
 }
 
 .erp-topbar {
@@ -29,6 +37,7 @@
   padding: 2px 0 6px;
   margin-bottom: 10px;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 .erp-subtabs::-webkit-scrollbar { display: none; }
 
@@ -44,6 +53,7 @@
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
+  cursor: pointer;
 }
 .erp-tab.active {
   background: var(--primary);
@@ -51,6 +61,7 @@
   color: #fff;
 }
 
+/* الشارات */
 .erp-chip {
   display: inline-flex;
   align-items: center;
@@ -68,6 +79,15 @@
 .erp-chip.red { background: rgba(220,38,38,0.14); color: var(--red); border-color: transparent; }
 .erp-chip.amber { background: rgba(217,119,6,0.16); color: var(--orange); border-color: transparent; }
 .erp-chip.brand { background: rgba(29,78,216,0.13); color: var(--primary); border-color: transparent; }
+.erp-chip.purple { background: rgba(124,58,237,0.14); color: #7c3aed; border-color: transparent; }
+body.dark .erp-chip.purple { color: #c4b5fd; }
+
+/* منع التفاف الأرقام المالية وكلمة (ج) على سطرين */
+.erp-nowrap,
+.erp-amt {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
 /* كروت التنبيهات الذكية */
 .erp-alert {
@@ -94,6 +114,11 @@
 .erp-alert.green {
   background: rgba(5,150,105,0.10);
   border: 1px solid rgba(5,150,105,0.35);
+  color: var(--text);
+}
+.erp-alert.brand {
+  background: rgba(29,78,216,0.09);
+  border: 1px solid rgba(29,78,216,0.32);
   color: var(--text);
 }
 .erp-alert.clickable { cursor: pointer; }
@@ -149,6 +174,12 @@
   gap: 10px;
   font-size: 13px;
 }
+.erp-sumline > span:last-child,
+.erp-sumline > strong:last-child,
+.erp-sumline > b:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 .erp-sumline.total {
   border-top: 1px dashed var(--border);
   padding-top: 8px;
@@ -165,11 +196,18 @@
   gap: 8px;
   margin-top: 8px;
 }
+.erp-mini-grid.cols3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 420px) {
+  .erp-mini-grid.cols3 { grid-template-columns: 1fr 1fr; }
+}
 .erp-mini-stat {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 11px;
   padding: 8px 10px;
+  min-width: 0;
 }
 .erp-mini-stat small {
   display: block;
@@ -179,6 +217,7 @@
 }
 .erp-mini-stat strong {
   font-size: 13.5px;
+  white-space: nowrap;
 }
 
 .erp-fgrid {
@@ -202,10 +241,264 @@
   margin-top: 4px;
 }
 
+/* أزرار اختيار الوحدات السريعة (v15.1) */
+.erp-unit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.erp-unit-chip {
+  width: auto;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.erp-unit-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* أزرار التبديل المقسمة (حكومي/أهالي - شامل/غير شامل - طرق الدفع) */
+.erp-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.erp-seg-btn {
+  flex: 1 1 auto;
+  min-width: 82px;
+  width: auto;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.erp-seg-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.erp-seg-btn.active.green {
+  background: var(--green);
+  border-color: var(--green);
+}
+.erp-seg-btn.active.red {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+/* مفاتيح التبديل البسيطة (Toggle Switch Row) */
+.erp-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  margin-top: 8px;
+  cursor: pointer;
+}
+.erp-toggle-row input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+.erp-toggle-txt {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.erp-toggle-txt small {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* كروت بنود المستخلص المضغوطة على الموبايل (لعرض أكثر من بند في نفس الشاشة) */
+.erp-stmt-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+}
+.erp-stmt-item.over {
+  border-color: rgba(220,38,38,0.55);
+  background: rgba(220,38,38,0.04);
+}
+.erp-stmt-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--border);
+}
+.erp-stmt-item-title {
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.erp-stmt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.erp-stmt-cell {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 7px;
+  min-width: 0;
+}
+.erp-stmt-cell small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+.erp-stmt-cell strong {
+  display: block;
+  font-size: 12px;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+/* صفوف اختيار البنود داخل نافذة إنشاء/تعديل المستخلص */
+.erp-pick-row {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 10px;
+  margin-bottom: 7px;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+.erp-pick-row.excluded {
+  opacity: 0.55;
+  border-style: dashed;
+}
+.erp-pick-row.over {
+  border-color: var(--red);
+}
+.erp-pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.erp-pick-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.erp-pick-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.erp-pct-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.erp-pct-wrap input {
+  margin-top: 0 !important;
+  flex: 1;
+}
+.erp-pct-suffix {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--primary);
+  background: rgba(29,78,216,0.10);
+  padding: 7px 10px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+
+/* كروت الخزينة والبنوك والموردين والمعدات */
+.erp-acc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (max-width: 440px) {
+  .erp-acc-grid { grid-template-columns: 1fr; }
+}
+.erp-acc-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px 12px;
+  position: relative;
+}
+.erp-acc-card.primary-acc {
+  border-color: var(--primary);
+  background: rgba(29,78,216,0.06);
+}
+.erp-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.erp-action-row button {
+  width: auto;
+  margin: 0;
+  flex: 1 1 auto;
+}
+
+.erp-info-strip {
+  background: rgba(29,78,216,0.08);
+  border: 1px dashed rgba(29,78,216,0.35);
+  border-radius: 11px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+.erp-divider {
+  border: 0;
+  border-top: 1px dashed var(--border);
+  margin: 10px 0;
+}
+
 /* الجداول المتجاوبة (جدول منظم على الشاشات العريضة -> كروت مقروءة على الموبايل) */
 .erp-tblwrap {
   overflow-x: auto;
   margin-top: 8px;
+  -webkit-overflow-scrolling: touch;
 }
 table.erp-tbl {
   width: 100%;
@@ -225,7 +518,10 @@ table.erp-tbl {
   white-space: nowrap;
 }
 body.dark .erp-tbl th { background: #172554; }
-.erp-tbl td.r, .erp-tbl th.r { text-align: left; }
+.erp-tbl td.r, .erp-tbl th.r {
+  text-align: left;
+  white-space: nowrap;
+}
 .erp-tbl tfoot td {
   font-weight: 800;
   background: var(--bg);
