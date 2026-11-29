@@ -1,8 +1,8 @@
 // ============================================================
-// Revise v15.0 — erp-site.js
-// الميزانية التقديرية مقابل الفعلي (لحظياً من v14)
-// + التنبيهات الذكية الحقيقية 100%
-// + كميات التنفيذ بالموقع بدون أسعار بيع + طلبات الكميات المعلّقة للاعتماد
+// Revise v15.1 — erp-site.js
+// الميزانية التقديرية مقابل الفعلي (لحظياً من v14 + الآجل + الاستقطاعات + المعدات)
+// + التنبيهات الذكية الشاملة الحقيقية 100% (كميات، شيكات، معدات، مصاريف ثابتة، تأمينات)
+// + كميات التنفيذ بالموقع بدون أسعار بيع (شامل نظام المقطوعية %) + فصل الموقع عن المستخلص
 // + التقرير اليومي للموقع (مربوط تلقائياً بعدد الحاضرين الفعلي من v14)
 // ============================================================
 
@@ -25,8 +25,20 @@ const fmtNum = (n) => {
   const v = Math.round((Number(n) || 0) * 100) / 100;
   return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 };
-const fmtMoney = (n) => `${fmtNum(n)} ج`;
+const fmtMoney = (n) => `<span class="erp-amt">${fmtNum(n)} ج</span>`;
+const fmtMoneyPlain = (n) => `${fmtNum(n)} ج`;
 const fmtPct = (n) => `${(Math.round((Number(n) || 0) * 10) / 10).toLocaleString('en-US')}%`;
+const round4 = (n) => Math.round((Number(n) || 0) * 10000) / 10000;
+
+function isLumpSumUnit(unit) {
+  return String(unit || '').trim() === 'مقطوعية';
+}
+
+function fmtQtyByUnit(qty, unit) {
+  const q = Number(qty || 0);
+  if (isLumpSumUnit(unit)) return fmtPct(q * 100);
+  return fmtNum(q);
+}
 
 function daysBetween(isoA, isoB) {
   if (!isoA || !isoB) return null;
@@ -57,33 +69,85 @@ function ensureSelectedPid(preferredPid = null) {
   return ui.pid;
 }
 
-/* ============ 1. تصنيف التكلفة التلقائي وحساب الصرف الفعلي لحظياً من v14 ============ */
+/* ============ 1. تصنيف التكلفة التلقائي وحساب الصرف الفعلي لحظياً ============ */
 export function resolveCostGroup(tx) {
   if (!tx) return 'مصاريف موقع';
   if (tx.costGroup && COST_GROUPS.includes(tx.costGroup)) return tx.costGroup;
   const c = tx.category || 'general';
   if (c === 'material_purchase') return 'خامات';
+  if (c === 'subcontractor_payment' || c === 'meters' || c === 'lump_sum') return 'مقاولين باطن';
   if (c === 'advance' || c === 'daily' || c === 'overtime' || c === 'salary') {
     const w = core.getUsers().find((u) => u.id === tx.workerId);
     if (!w || w.role === 'worker') return 'عمالة';
     return 'مصاريف موقع';
   }
-  if (c === 'meters' || c === 'lump_sum') return 'مقاولين باطن';
   return 'مصاريف موقع';
 }
 
 export function computeProjectActualCosts(pid) {
   const byGroup = {};
   COST_GROUPS.forEach((g) => { byGroup[g] = 0; });
-  let total = 0;
-  const txs = core.getAllTxs().filter((t) => t.projectId === pid && core.isProjectCashExpense(t));
+  let cashTotal = 0;
+  let orderDedExpTotal = 0;
+  let creditSupplierTotal = 0;
+  let equipmentTotal = 0;
+
+  // 1) المصروفات النقدية المعتمدة من دفتر v14 (مع استبعاد سداد فواتير الموردين الآجلة لمنع التكرار)
+  const txs = core.getAllTxs().filter((t) =>
+    t.projectId === pid
+    && core.isProjectCashExpense(t)
+    && t.category !== 'supplier_payment'
+    && t.isSupplierSettlement !== true
+  );
   txs.forEach((t) => {
     const g = resolveCostGroup(t);
     const a = Number(t.amount || 0);
     byGroup[g] = core.round2((byGroup[g] || 0) + a);
-    total = core.round2(total + a);
+    cashTotal = core.round2(cashTotal + a);
   });
-  return { byGroup, total, count: txs.length };
+
+  // 2) استقطاعات أمر الدفع النهائية وقت تحصيل دفعة العميل (دمغات، كهرباء، غرامات...)
+  core.getAllTxs()
+    .filter((t) => t.projectId === pid && core.isProjectCashIncome(t) && Number(t.orderDeductionExpAmt || 0) > 0)
+    .forEach((t) => {
+      const a = Number(t.orderDeductionExpAmt || 0);
+      byGroup['مصاريف موقع'] = core.round2((byGroup['مصاريف موقع'] || 0) + a);
+      orderDedExpTotal = core.round2(orderDedExpTotal + a);
+    });
+
+  // 3) فواتير الموردين بالشراء الآجل (بعد خصم المرتجعات) — تدخل التكلفة مرة واحدة هنا ولا تتكرر وقت السداد
+  if (window.ReviseErpFinance && typeof window.ReviseErpFinance.getProjectSupplierCosts === 'function') {
+    const sup = window.ReviseErpFinance.getProjectSupplierCosts(pid);
+    if (sup && sup.total > 0) {
+      creditSupplierTotal = core.round2(sup.total);
+      Object.entries(sup.byGroup || {}).forEach(([g, v]) => {
+        const grp = COST_GROUPS.includes(g) ? g : 'خامات';
+        byGroup[grp] = core.round2((byGroup[grp] || 0) + Number(v || 0));
+      });
+    }
+  }
+
+  // 4) تكلفة المعدات المؤجّرة (سقالات / مارينا / أوناش) — للمدير فقط (سرّي لا يظهر للمحاسب)
+  if (core.isAdmin() && window.ReviseErpTenders && typeof window.ReviseErpTenders.getProjectEquipmentCosts === 'function') {
+    const eqVal = core.round2(window.ReviseErpTenders.getProjectEquipmentCosts(pid) || 0);
+    if (eqVal > 0) {
+      equipmentTotal = eqVal;
+      byGroup['معدات'] = core.round2((byGroup['معدات'] || 0) + eqVal);
+    }
+  }
+
+  const total = core.round2(cashTotal + orderDedExpTotal + creditSupplierTotal + equipmentTotal);
+  return {
+    byGroup,
+    total,
+    count: txs.length,
+    breakdown: {
+      cash: cashTotal,
+      orderDeductions: orderDedExpTotal,
+      creditSuppliers: creditSupplierTotal,
+      equipment: equipmentTotal
+    }
+  };
 }
 
 export function countAutoAttendance(pid, txDate) {
@@ -98,9 +162,29 @@ export function countAutoAttendance(pid, txDate) {
   return uids.size;
 }
 
-/* ============ 2. محرك التنبيهات الذكية الحقيقية 100% (صفر بيانات وهمية) ============ */
+/* ============ 2. محرك التنبيهات الذكية الشاملة (صفر بيانات وهمية) ============ */
 export function getPendingQtyRequests() {
   return qtyRequests.filter((q) => q.status === 'pending');
+}
+
+export function getDrawerBadges() {
+  const badges = {
+    qty: getPendingQtyRequests().length,
+    checks: 0,
+    equipment: 0,
+    fixed: 0
+  };
+  if (core && core.isAdmin()) {
+    if (window.ReviseErpFinance && typeof window.ReviseErpFinance.getDrawerCounts === 'function') {
+      const fc = window.ReviseErpFinance.getDrawerCounts();
+      badges.checks = Number(fc.checks || 0);
+      badges.fixed = Number(fc.fixed || 0);
+    }
+    if (window.ReviseErpTenders && typeof window.ReviseErpTenders.getActiveEquipmentCount === 'function') {
+      badges.equipment = Number(window.ReviseErpTenders.getActiveEquipmentCount() || 0);
+    }
+  }
+  return badges;
 }
 
 export function computeSmartAlerts() {
@@ -130,7 +214,7 @@ export function computeSmartAlerts() {
     alerts.push({
       lvl: 'amber',
       action: 'approvals_home',
-      txt: `يوجد ${oldPendTxs.length} حركة مالية معلّقة منذ 3 أيام أو أكثر بإجمالي ${fmtMoney(sumAmt)}.`
+      txt: `يوجد ${oldPendTxs.length} حركة مالية معلّقة منذ 3 أيام أو أكثر بإجمالي ${fmtMoneyPlain(sumAmt)}.`
     });
   }
 
@@ -142,56 +226,74 @@ export function computeSmartAlerts() {
     alerts.push({
       lvl: 'red',
       action: 'custody_home',
-      txt: `فرق عُهدة سالب لـ ${uName} في ${pName}: دفع من جيبه ${fmtMoney(Math.abs(e.rem))} بانتظار التسوية.`
+      txt: `فرق عُهدة سالب لـ ${uName} في ${pName}: دفع من جيبه ${fmtMoneyPlain(Math.abs(e.rem))} بانتظار التسوية.`
     });
   });
 
-  // 4) تنبيهات العقود والضمانات والميزانية والمستخلصات (إن كانت erp-contracts محملة)
+  // 4) تنبيهات الشيكات القريبة + المصاريف الثابتة (للمدير فقط)
+  if (core.isAdmin() && window.ReviseErpFinance) {
+    if (typeof window.ReviseErpFinance.getUpcomingChecksAlerts === 'function') {
+      window.ReviseErpFinance.getUpcomingChecksAlerts().forEach((a) => alerts.push(a));
+    }
+    if (typeof window.ReviseErpFinance.getUnpaidFixedAlerts === 'function') {
+      window.ReviseErpFinance.getUnpaidFixedAlerts().forEach((a) => alerts.push(a));
+    }
+  }
+
+  // 5) تنبيهات المعدات المؤجّرة (سقالات/مارينا قاربت تجديد الشهر أو طوّلت بالموقع — للمدير فقط)
+  if (core.isAdmin() && window.ReviseErpTenders && typeof window.ReviseErpTenders.getEquipmentAlerts === 'function') {
+    window.ReviseErpTenders.getEquipmentAlerts().forEach((a) => alerts.push(a));
+  }
+
+  // 6) تنبيهات العقود والتأمينات والميزانية والمستخلصات
   if (ec) {
     core.getProjects().filter((p) => !p.archived).forEach((p) => {
       const c = ec.getContract(p.id);
       const f = ec.getProjectFinancials(p.id);
 
-      // خطابات ضمان تنتهي خلال 30 يوماً
+      // تأمينات وضمانات قريبة من الانتهاء/الاسترداد (خلال 30 يوماً)
       (c.guarantees || []).filter((g) => !g.released && g.expiry).forEach((g) => {
         const d = daysBetween(g.expiry, today);
         if (d !== null && d <= 30) {
+          const holder = g.bank || g.recipient || '';
           alerts.push({
             lvl: d <= 10 ? 'red' : 'amber',
             action: 'guarantees',
-            txt: `${g.type || 'خطاب ضمان'} — ${p.name} (${g.bank || ''}): ${d < 0 ? 'انتهى منذ ' + Math.abs(d) + ' يوم!' : (d === 0 ? 'ينتهي اليوم!' : 'ينتهي بعد ' + d + ' يوم (' + g.expiry + ')')}.`
+            txt: `${g.type || 'تأمين/ضمان'} — ${p.name}${holder ? ' (' + holder + ')' : ''}: ${d < 0 ? 'تجاوز الموعد منذ ' + Math.abs(d) + ' يوم!' : (d === 0 ? 'موعده اليوم!' : 'متبقي ' + d + ' يوم (' + g.expiry + ')')}.`
           });
         }
       });
 
-      // تجاوز الصرف الفعلي لنسبة الإنجاز
+      // تجاوز الصرف الفعلي لنسبة الإنجاز (نحسب الإنجاز الفعلي بالموقع حتى لا يصدر إنذار خسارة وهمي بسبب بند مؤجّل!)
       if (f.budget > 0 && f.cv > 0) {
-        const diff = f.spentPct - f.progress;
+        const siteProgress = (f.siteApprovedValue / f.cv) * 100;
+        const effectiveProg = Math.max(f.progress || 0, siteProgress);
+        const diff = f.spentPct - effectiveProg;
         if (diff > 8) {
           alerts.push({
             lvl: 'red',
             action: 'budget',
             pid: p.id,
-            txt: `تحذير ميزانية (${p.name}): نسبة الصرف ${fmtPct(f.spentPct)} تجاوزت نسبة الإنجاز ${fmtPct(f.progress)} بفارق ${fmtPct(diff)} — راجع التكاليف فوراً.`
+            txt: `تحذير ميزانية (${p.name}): نسبة الصرف ${fmtPct(f.spentPct)} تجاوزت الإنجاز الفعلي ${fmtPct(effectiveProg)} بفارق ${fmtPct(diff)} — راجع التكاليف.`
           });
         } else if (diff > 3) {
           alerts.push({
             lvl: 'amber',
             action: 'budget',
             pid: p.id,
-            txt: `مراقبة ميزانية (${p.name}): نسبة الصرف ${fmtPct(f.spentPct)} أعلى من الإنجاز ${fmtPct(f.progress)} بفارق ${fmtPct(diff)}.`
+            txt: `مراقبة ميزانية (${p.name}): نسبة الصرف ${fmtPct(f.spentPct)} أعلى من الإنجاز ${fmtPct(effectiveProg)} بفارق ${fmtPct(diff)}.`
           });
         }
       }
 
-      // مستخلص متأخر التحصيل > 14 يوماً
+      // مستخلص موثّق متأخر التحصيل > 14 يوماً
       if (f.last && f.last.date && f.balance > 0) {
         const age = daysBetween(today, f.last.date);
         if (age !== null && age >= 14) {
           alerts.push({
             lvl: 'amber',
             action: 'clients',
-            txt: `مستخلص متأخر التحصيل (${p.name}): مستخلص #${f.last.no} صدر منذ ${age} يوم والمتبقي عند العميل ${fmtMoney(f.balance)}.`
+            txt: `مستخلص متأخر التحصيل (${p.name}): مستخلص #${f.last.no} صدر منذ ${age} يوم والمتبقي عند العميل ${fmtMoneyPlain(f.balance)}.`
           });
         }
       }
@@ -205,7 +307,7 @@ export function computeSmartAlerts() {
             lvl: 'amber',
             action: 'contracts',
             pid: p.id,
-            txt: `استلام نهائي قريب (${p.name}) في ${h.finalExpected} — بعده يُستحق رد حجز ضمان ${fmtMoney(f.retention)}.`
+            txt: `استلام نهائي قريب (${p.name}) في ${h.finalExpected} — بعده يُستحق رد حجز ضمان ${fmtMoneyPlain(f.retention)}.`
           });
         }
       }
@@ -235,7 +337,7 @@ export function renderHomeAlertsCard() {
         <span style="font-size:12px; color:var(--muted);">${alertsExpanded ? '▼' : '◀'}</span>
       </div>
       <div class="${alertsExpanded ? '' : 'hidden'}" style="margin-top:8px;">
-        ${alerts.slice(0, 7).map((a) => `
+        ${alerts.slice(0, 10).map((a) => `
           <div class="erp-alert ${a.lvl} clickable" data-es-alertgo="${core.esc(a.action || '')}" data-pid="${core.esc(a.pid || '')}">
             <span class="erp-alert-ic">${a.lvl === 'red' ? '🔴' : '⚠️'}</span>
             <div>${core.esc(a.txt)}</div>
@@ -248,6 +350,7 @@ export function renderHomeAlertsCard() {
 export function renderView(viewName, opts = {}) {
   ui.activeView = viewName;
   if (opts.projectId) ui.pid = opts.projectId;
+  document.body.classList.remove('erp-hide-fab');
   if (viewName === 'budget') return renderBudgetScreen();
   if (viewName === 'site_quantities') return renderSiteQuantitiesScreen();
   if (viewName === 'daily_reports') return renderDailyReportsScreen();
@@ -263,17 +366,23 @@ function renderBudgetScreen() {
   const projs = core.getProjects().filter((p) => !p.archived);
   if (!projs.length) return '<div class="card"><p style="color:var(--muted); text-align:center;">لا توجد مشاريع نشطة.</p></div>';
 
-  let grandGross = 0, grandCosts = 0;
+  let grandGross = 0, grandCosts = 0, grandUnbilled = 0;
   const cards = projs.map((p) => {
     const c = ec ? ec.getContract(p.id) : { budget: {} };
-    const f = ec ? ec.getProjectFinancials(p.id) : { cv: 0, gross: 0, progress: 0 };
+    const f = ec ? ec.getProjectFinancials(p.id) : { cv: 0, gross: 0, progress: 0, siteApprovedValue: 0, unbilledApprovedValue: 0, unbilledItems: [] };
     const act = computeProjectActualCosts(p.id);
     const budgetTot = core.round2(COST_GROUPS.reduce((s, g) => s + Number(c.budget?.[g] || 0), 0));
     const spentPct = budgetTot > 0 ? (act.total / budgetTot) * 100 : 0;
+    const siteProgress = f.cv > 0 ? ((f.siteApprovedValue || 0) / f.cv) * 100 : 0;
+    const effectiveProg = Math.max(f.progress || 0, siteProgress);
     const margin = core.round2((f.gross || 0) - act.total);
+    const marginWithUnbilled = core.round2((f.gross || 0) + (f.unbilledApprovedValue || 0) - act.total);
+
     grandGross = core.round2(grandGross + (f.gross || 0));
     grandCosts = core.round2(grandCosts + act.total);
-    const diff = spentPct - (f.progress || 0);
+    grandUnbilled = core.round2(grandUnbilled + (f.unbilledApprovedValue || 0));
+
+    const diff = spentPct - effectiveProg;
     const barCls = diff > 8 ? 'red' : (diff > 3 ? 'amber' : '');
     const unpaidCust = core.getProjectUnpaidCustodyDiff ? core.getProjectUnpaidCustodyDiff(p.id) : 0;
 
@@ -281,7 +390,7 @@ function renderBudgetScreen() {
       const bVal = Number(c.budget?.[g] || 0);
       const aVal = Number(act.byGroup[g] || 0);
       const gPct = bVal > 0 ? (aVal / bVal) * 100 : (aVal > 0 ? 100 : 0);
-      const gDiff = bVal > 0 ? (gPct - (f.progress || 0)) : 0;
+      const gDiff = bVal > 0 ? (gPct - effectiveProg) : 0;
       const chip = bVal <= 0
         ? '<span class="erp-chip">بلا ميزانية</span>'
         : (gDiff > 8 ? '<span class="erp-chip red">تجاوز واضح</span>'
@@ -301,21 +410,30 @@ function renderBudgetScreen() {
       </tr>`;
     }).join('');
 
+    const bk = act.breakdown;
+    const bkChips = [
+      bk.cash > 0 ? `<span class="erp-chip">نقدي v14: ${fmtMoneyPlain(bk.cash)}</span>` : '',
+      bk.creditSuppliers > 0 ? `<span class="erp-chip brand">آجل موردين: ${fmtMoneyPlain(bk.creditSuppliers)}</span>` : '',
+      bk.orderDeductions > 0 ? `<span class="erp-chip amber">استقطاعات صرف: ${fmtMoneyPlain(bk.orderDeductions)}</span>` : '',
+      bk.equipment > 0 ? `<span class="erp-chip purple">إيجار معدات: ${fmtMoneyPlain(bk.equipment)}</span>` : ''
+    ].filter(Boolean).join(' ');
+
     return `<div class="card">
-      <div class="between" style="flex-wrap:wrap; margin-bottom:6px;">
+      <div class="between" style="flex-wrap:wrap; margin-bottom:6px; gap:6px;">
         <div>
           <strong style="font-size:15px;">📂 ${core.esc(p.name)}</strong>
-          <span class="erp-chip brand">إنجاز ${fmtPct(f.progress || 0)}</span>
+          <span class="erp-chip brand">إنجاز ${fmtPct(effectiveProg)}</span>
         </div>
         <button type="button" class="sm gold" data-es-modal="editBudget" data-pid="${core.esc(p.id)}">✏️ ضبط الميزانية</button>
       </div>
       <div class="erp-alert ${barCls || 'green'}">
         <span class="erp-alert-ic">${barCls === 'red' ? '🔴' : (barCls === 'amber' ? '⚠️' : '✅')}</span>
-        <div>الصرف الفعلي من دفتر <code>v14</code>: <strong>${fmtMoney(act.total)}</strong> (${budgetTot > 0 ? fmtPct(spentPct) + ' من الميزانية' : 'لم تُحدد ميزانية بعد'}) مقابل إنجاز <strong>${fmtPct(f.progress || 0)}</strong>.</div>
+        <div>التكلفة الفعلية الإجمالية: <strong>${fmtMoney(act.total)}</strong> (${budgetTot > 0 ? fmtPct(spentPct) + ' من الميزانية' : 'لم تُحدد ميزانية بعد'}) مقابل إنجاز فعلي <strong>${fmtPct(effectiveProg)}</strong>.</div>
       </div>
+      ${bkChips ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;">${bkChips}</div>` : ''}
       <div class="erp-barwrap">
         <div class="erp-bar"><i class="${barCls}" style="width:${Math.min(100, spentPct)}%"></i></div>
-        ${f.cv > 0 ? `<div class="erp-barmark" style="inset-inline-start:${Math.min(100, f.progress || 0)}%"></div>` : ''}
+        ${f.cv > 0 ? `<div class="erp-barmark" style="inset-inline-start:${Math.min(100, effectiveProg)}%"></div>` : ''}
       </div>
       <div class="erp-tblwrap">
         <table class="erp-tbl">
@@ -325,10 +443,12 @@ function renderBudgetScreen() {
         </table>
       </div>
       <div class="erp-sumbox">
-        <div class="erp-sumline"><span>قيمة الأعمال المنفذة بالمستخلصات</span><strong>${fmtMoney(f.gross || 0)}</strong></div>
-        <div class="erp-sumline"><span>التكاليف النقدية المعتمدة (مطابقة 100% لـ v14)</span><strong class="erp-neg">− ${fmtMoney(act.total)}</strong></div>
-        <div class="erp-sumline total"><span>هامش المشروع حتى الآن</span><strong class="${margin >= 0 ? 'erp-pos' : 'erp-neg'}">${fmtMoney(margin)}</strong></div>
-        ${unpaidCust > 0 ? `<small style="color:var(--orange);">* ملاحظة: يتضمن المصروف فروق عُهد لم تُسدد للموظفين بعد بقيمة ${fmtMoney(unpaidCust)}.</small>` : ''}
+        <div class="erp-sumline"><span>أعمال موثّقة بالمستخلصات</span><strong>${fmtMoney(f.gross || 0)}</strong></div>
+        ${f.unbilledApprovedValue > 0 ? `<div class="erp-sumline"><span>💡 أعمال منفّذة بالموقع لم تُدرج في مستخلص بعد (${f.unbilledItems.length} بند)</span><strong style="color:var(--primary);">+ ${fmtMoney(f.unbilledApprovedValue)}</strong></div>` : ''}
+        <div class="erp-sumline"><span>إجمالي التكاليف الفعلية</span><strong class="erp-neg">− ${fmtMoney(act.total)}</strong></div>
+        <div class="erp-sumline total"><span>هامش المشروع (على الموثّق بالمستخلصات)</span><strong class="${margin >= 0 ? 'erp-pos' : 'erp-neg'}">${fmtMoney(margin)}</strong></div>
+        ${f.unbilledApprovedValue > 0 ? `<div class="erp-sumline" style="font-size:12px;"><span>الهامش الحقيقي شاملاً أعمال الموقع المؤجّلة</span><strong class="${marginWithUnbilled >= 0 ? 'erp-pos' : 'erp-neg'}">${fmtMoney(marginWithUnbilled)}</strong></div>` : ''}
+        ${unpaidCust > 0 ? `<small style="color:var(--orange);">* ملاحظة: يتضمن المصروف فروق عُهد لم تُسدد للموظفين بعد بقيمة ${fmtMoneyPlain(unpaidCust)}.</small>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -336,18 +456,19 @@ function renderBudgetScreen() {
   const grandMargin = core.round2(grandGross - grandCosts);
   return `<div class="erp-shell">
     <div class="hero-card">
-      <div class="hero-label">📊 إجمالي ربحية المشاريع النشطة (محسوبة لحظياً من v14)</div>
+      <div class="hero-label">📊 إجمالي ربحية المشاريع النشطة (لحظياً)</div>
       <div class="hero-grid-3">
-        <div class="hero-sub"><small>منفذ بالمستخلصات</small><strong style="color:#34d399;">${fmtMoney(grandGross)}</strong></div>
+        <div class="hero-sub"><small>موثّق بالمستخلصات</small><strong style="color:#34d399;">${fmtMoney(grandGross)}</strong></div>
         <div class="hero-sub"><small>تكاليف فعلية</small><strong style="color:#f87171;">${fmtMoney(grandCosts)}</strong></div>
         <div class="hero-sub"><small>إجمالي الهامش</small><strong style="color:#facc15;">${fmtMoney(grandMargin)}</strong></div>
       </div>
+      ${grandUnbilled > 0 ? `<div style="margin-top:6px; font-size:11.5px; color:#fde047;">💡 بالإضافة إلى أعمال منفّذة بالموقع لم تُدرج في مستخلص بعد بقيمة <strong>${fmtMoney(grandUnbilled)}</strong>.</div>` : ''}
     </div>
     ${cards}
   </div>`;
 }
 
-/* --- شاشة كميات التنفيذ بالموقع (بدون أسعار بيع للمهندس + اعتماد المعلقات للمدير/ERP) --- */
+/* --- شاشة كميات التنفيذ بالموقع (بدون أسعار بيع للمهندس + دعم المقطوعية % + فصل عن المستخلص) --- */
 function renderSiteQuantitiesScreen() {
   const projs = getAllowedProjectsList();
   if (!projs.length) {
@@ -357,13 +478,15 @@ function renderSiteQuantitiesScreen() {
   const canErp = core.canAccessErp();
   const canSubmit = core.canAdd();
 
-  // قراءة بنود المقايسة بدون أسعار (من project_site_boq أو من العقد للمدير)
-  let items = siteBoqMap.get(pid)?.items || [];
+  const boqDoc = siteBoqMap.get(pid);
+  let items = boqDoc?.items || [];
+  let isStrictLock = Boolean(boqDoc?.strictQtyLock);
   if (!items.length && canErp && window.ReviseErpContracts) {
-    items = window.ReviseErpContracts.buildSiteBoqPayload(pid).items || [];
+    const built = window.ReviseErpContracts.buildSiteBoqPayload(pid);
+    items = built.items || [];
+    isStrictLock = Boolean(built.strictQtyLock);
   }
 
-  // طلبات الكميات المعلقة
   const pendAll = canErp
     ? qtyRequests.filter((q) => q.status === 'pending')
     : qtyRequests.filter((q) => q.status === 'pending' && q.projectId === pid);
@@ -373,27 +496,31 @@ function renderSiteQuantitiesScreen() {
       <h3 style="margin:0 0 8px; font-size:14.5px;">🔔 طلبات الكميات المعلّقة <span class="badge">${pendAll.length}</span></h3>
       ${pendAll.map((q) => {
         const siteItem = (siteBoqMap.get(q.projectId)?.items || []).find((x) => x.id === q.boqItemId);
+        const unit = q.unit || siteItem?.unit || '';
+        const isLump = isLumpSumUnit(unit);
         const curExec = Number(siteItem?.executedQty || 0);
         const cQty = Number(siteItem?.contractQty || 0);
-        const nextTotal = q.mode === 'cumulative' ? Number(q.qty || 0) : core.round2(curExec + Number(q.qty || 0));
-        const overContract = cQty > 0 && nextTotal > cQty;
+        const nextTotal = q.mode === 'cumulative' ? Number(q.qty || 0) : round4(curExec + Number(q.qty || 0));
+        const overContract = cQty > 0 && nextTotal > cQty + 0.0005;
         const rBtn = q.receiptId ? `<button type="button" class="sm secondary" onclick="viewReceipt('${core.esc(q.receiptId)}')">🖼️</button>` : '';
-        const modeTxt = q.mode === 'cumulative' ? `إجمالي تراكمي = ${fmtNum(q.qty)}` : `إضافة جديدة +${fmtNum(q.qty)}`;
+        const modeTxt = q.mode === 'cumulative'
+          ? `إجمالي تراكمي = ${fmtQtyByUnit(q.qty, unit)}`
+          : `إضافة جديدة +${fmtQtyByUnit(q.qty, unit)}`;
         const isMine = q.createdBy === core.getUser()?.uid;
         return `<div class="tx-item" style="flex-direction:column; align-items:stretch; gap:5px;">
           <div class="between" style="align-items:flex-start;">
             <div style="flex:1;">
               <strong>${core.esc(q.boqItemName || 'بند')}</strong> <span class="erp-chip brand">${core.esc(q.projectName || projNameById(q.projectId))}</span><br>
-              <small style="color:var(--muted);">${core.esc(q.txDate || '')} • ✍️ ${core.esc(q.createdByName || '')} • ${modeTxt} ${core.esc(q.unit || '')}</small>
+              <small style="color:var(--muted);">${core.esc(q.txDate || '')} • ✍️ ${core.esc(q.createdByName || '')} • ${modeTxt}${isLump ? '' : ' ' + core.esc(unit)}</small>
               ${q.note ? `<div style="font-size:12px; margin-top:2px;">📝 ${core.esc(q.note)}</div>` : ''}
-              <div style="font-size:11.5px; color:var(--primary); margin-top:2px;">المنفذ الحالي: ${fmtNum(curExec)} ← بعد الاعتماد: <strong>${fmtNum(nextTotal)} ${core.esc(q.unit || '')}</strong></div>
-              ${overContract ? `<div class="fraud-alert">⚠️ تنبيه: الكمية الجديدة (${fmtNum(nextTotal)}) تتجاوز كمية العقد (${fmtNum(cQty)}) — يحتاج أمر تغييري!</div>` : ''}
+              <div style="font-size:11.5px; color:var(--primary); margin-top:2px;">المنفذ الحالي: ${fmtQtyByUnit(curExec, unit)} ← بعد الاعتماد: <strong>${fmtQtyByUnit(nextTotal, unit)}${isLump ? '' : ' ' + core.esc(unit)}</strong></div>
+              ${overContract ? `<div class="fraud-alert">⚠️ تنبيه: الكمية الجديدة (${fmtQtyByUnit(nextTotal, unit)}) تتجاوز كمية العقد (${fmtQtyByUnit(cQty, unit)}) — يحتاج أمر تغييري!</div>` : ''}
             </div>
             ${rBtn}
           </div>
           <div class="row" style="justify-content:flex-end;">
             ${canErp ? `
-              <button type="button" class="sm green" data-es-approveqty="${core.esc(q.id)}">✅ اعتماد وإضافة للمستخلص</button>
+              <button type="button" class="sm green" data-es-approveqty="${core.esc(q.id)}">✅ اعتماد كمنفّذ بالموقع</button>
               <button type="button" class="sm red" data-es-rejectqty="${core.esc(q.id)}">❌ رفض</button>` : ''}
             ${(!canErp && isMine) ? `<button type="button" class="sm red" data-es-delqty="${core.esc(q.id)}">حذف طلبي</button>` : ''}
           </div>
@@ -402,41 +529,43 @@ function renderSiteQuantitiesScreen() {
     </div>` : '';
 
   const rowsHtml = items.map((it) => {
+    const isLump = isLumpSumUnit(it.unit);
     const cQty = Number(it.contractQty || 0);
     const eQty = Number(it.executedQty || 0);
-    const rem = core.round2(cQty - eQty);
+    const rem = round4(cQty - eQty);
     const pct = cQty > 0 ? (eQty / cQty) * 100 : 0;
-    const over = cQty > 0 && eQty > cQty;
+    const over = cQty > 0 && eQty > cQty + 0.0005;
     return `<tr>
-      <td class="head" data-l="البند">${core.esc(it.name)}</td>
+      <td class="head" data-l="البند">${core.esc(it.name)} ${over ? '<span class="erp-chip red">⚠️ تجاوز</span>' : ''}</td>
       <td data-l="الوحدة">${core.esc(it.unit)}</td>
-      <td class="r" data-l="كمية العقد">${fmtNum(cQty)}</td>
-      <td class="r" data-l="المنفذ المعتمد"><strong>${fmtNum(eQty)}</strong></td>
-      <td class="r" data-l="المتبقي"><strong style="color:${over ? 'var(--red)' : 'var(--green)'};">${over ? 'زيادة +' + fmtNum(Math.abs(rem)) : fmtNum(rem)}</strong></td>
+      <td class="r" data-l="كمية العقد">${isLump ? '100%' : fmtNum(cQty)}</td>
+      <td class="r" data-l="المنفذ بالموقع"><strong>${fmtQtyByUnit(eQty, it.unit)}</strong></td>
+      <td class="r" data-l="المتبقي"><strong style="color:${over ? 'var(--red)' : 'var(--green)'};">${over ? 'زيادة +' + fmtQtyByUnit(Math.abs(rem), it.unit) : fmtQtyByUnit(rem, it.unit)}</strong></td>
       <td data-l="نسبة الإنجاز">
         <div class="row" style="flex-wrap:nowrap; gap:6px;">
           <div class="erp-bar" style="flex:1; min-width:55px;"><i class="${over ? 'red' : ''}" style="width:${Math.min(100, pct)}%"></i></div>
           <strong style="font-size:11.5px;">${fmtPct(pct)}</strong>
         </div>
       </td>
-      <td data-l="تحديث">${canSubmit ? `<button type="button" class="sm gold" data-es-modal="addQtyReq" data-pid="${core.esc(pid)}" data-bid="${core.esc(it.id)}">+ كمية</button>` : '—'}</td>
+      <td data-l="تحديث">${canSubmit ? `<button type="button" class="sm gold" data-es-modal="addQtyReq" data-pid="${core.esc(pid)}" data-bid="${core.esc(it.id)}">+ ${isLump ? 'نسبة %' : 'كمية'}</button>` : '—'}</td>
     </tr>`;
   }).join('');
 
-  // سجل آخر الطلبات المعالجة لهذا المشروع
   const recentHist = qtyRequests.filter((q) => q.projectId === pid && q.status !== 'pending').slice(0, 8);
   const histHtml = recentHist.length ? `
     <div class="card">
       <h3 style="margin:0 0 6px; font-size:14px;">📜 آخر تحديثات الكميات — ${core.esc(projNameById(pid))}</h3>
-      ${recentHist.map((q) => `
-        <div class="tx-item">
+      ${recentHist.map((q) => {
+        const isLump = isLumpSumUnit(q.unit);
+        return `<div class="tx-item">
           <div style="flex:1;">
             <strong>${core.esc(q.boqItemName || '')}</strong>
             <span class="pill ${q.status === 'approved' ? 'pill-approved' : 'pill-rejected'}">${q.status === 'approved' ? '✅ معتمد' : '❌ مرفوض'}</span><br>
             <small style="color:var(--muted);">${core.esc(q.txDate || '')} • ✍️ ${core.esc(q.createdByName || '')}${q.rejectReason ? ' • سبب الرفض: ' + core.esc(q.rejectReason) : ''}</small>
           </div>
-          <strong style="font-size:13px;">${q.mode === 'cumulative' ? '=' : '+'}${fmtNum(q.qty)} ${core.esc(q.unit || '')}</strong>
-        </div>`).join('')}
+          <strong style="font-size:13px;">${q.mode === 'cumulative' ? '=' : '+'}${fmtQtyByUnit(q.qty, q.unit)}${isLump ? '' : ' ' + core.esc(q.unit || '')}</strong>
+        </div>`;
+      }).join('')}
     </div>` : '';
 
   return `<div class="erp-shell">
@@ -448,7 +577,8 @@ function renderSiteQuantitiesScreen() {
       <select data-es-action="selectSiteProj">
         ${projs.map((p) => `<option value="${core.esc(p.id)}" ${p.id === pid ? 'selected' : ''}>${core.esc(p.name)}</option>`).join('')}
       </select>
-      ${!canErp ? '<small style="display:block; color:var(--muted); margin-top:6px;">🔒 تظهر هنا البنود والكميات فقط دون أسعار البيع — أي كمية ترسلها تصل للإدارة للاعتماد.</small>' : ''}
+      ${isStrictLock ? '<div style="font-size:11.5px; color:var(--red); margin-top:6px; font-weight:700;">🔒 قفل الكميات مفعّل لهذا المشروع (لا يُسمح بتجاوز كمية العقد).</div>' : ''}
+      ${!canErp ? '<small style="display:block; color:var(--muted); margin-top:6px;">🔒 تظهر هنا البنود والكميات فقط دون أسعار البيع — أي كمية ترسلها تصل للإدارة للاعتماد.</small>' : '<small style="display:block; color:var(--muted); margin-top:6px;">💡 اعتماد الكمية هنا يحفظها كـ «منفّذ بالموقع»، ولك حرية إدراجها في المستخلص متى شئت أو تأجيلها.</small>'}
     </div>
     ${pendingBoxHtml}
     <div class="card">
@@ -537,7 +667,7 @@ function openSiteModal(kind, pid, extraBid = '') {
     if (!core.canAccessErp() || !window.ReviseErpContracts) return;
     const c = window.ReviseErpContracts.getContract(pid);
     openErpModal(`✏️ ضبط الميزانية التقديرية — ${projNameById(pid)}`, `
-      <p style="font-size:12px; color:var(--muted); margin-top:0;">أدخل الميزانية التقديرية لكل بند تكلفة (يُقارن بها الصرف الفعلي من دفتر <code>v14</code> لحظياً).</p>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">أدخل الميزانية التقديرية لكل بند تكلفة (تُقارن بالصرف الفعلي والآجل والمعدات لحظياً).</p>
       <form data-es-form="editBudget" data-pid="${core.esc(pid)}">
         ${COST_GROUPS.map((g, idx) => `
           <div class="erp-field">
@@ -558,16 +688,21 @@ function openSiteModal(kind, pid, extraBid = '') {
         <div class="erp-fgrid">
           <div class="erp-field full"><label>البند</label>
             <select name="boqItemId" id="esQtyItemSel">
-              ${items.map((it) => `<option value="${core.esc(it.id)}" ${it.id === selId ? 'selected' : ''}>${core.esc(it.name)} (منفذ: ${fmtNum(it.executedQty)} / عقد: ${fmtNum(it.contractQty)} ${core.esc(it.unit)})</option>`).join('')}
+              ${items.map((it) => `<option value="${core.esc(it.id)}" ${it.id === selId ? 'selected' : ''}>${core.esc(it.name)} (منفذ: ${fmtQtyByUnit(it.executedQty, it.unit)} / عقد: ${isLumpSumUnit(it.unit) ? '100%' : fmtNum(it.contractQty) + ' ' + core.esc(it.unit)})</option>`).join('')}
             </select>
           </div>
           <div class="erp-field full"><label>طريقة الإدخال</label>
             <select name="mode" id="esQtyModeSel">
-              <option value="delta" selected>➕ كمية إضافية جديدة نُفّذت الآن (الافتراضي والأأمن)</option>
+              <option value="delta" selected>➕ كمية / نسبة إضافية نُفّذت الآن (الافتراضي والأأمن)</option>
               <option value="cumulative">📊 الإجمالي التراكمي المنفذ حتى اليوم (حصر هندسي)</option>
             </select>
           </div>
-          <div class="erp-field"><label>الكمية</label><input type="number" name="qty" id="esQtyValInp" step="any" min="0.01" required placeholder="مثلاً: 150"></div>
+          <div class="erp-field"><label id="esQtyValLbl">الكمية</label>
+            <div class="erp-pct-wrap" style="margin-top:4px;">
+              <input type="number" name="qty" id="esQtyValInp" step="any" min="0.01" required placeholder="مثلاً: 150">
+              <span id="esQtyPctBadge" class="erp-pct-suffix hidden">%</span>
+            </div>
+          </div>
           <div class="erp-field"><label>التاريخ</label><input type="date" name="txDate" value="${core.esc(core.getLocalDateStr())}" required></div>
           <div class="erp-field full"><div id="esQtyPreview" class="erp-sumbox" style="margin-top:4px; font-size:12px;"></div></div>
           <div class="erp-field full"><label>تفاصيل / مكان التنفيذ (اختياري)</label><input name="note" placeholder="مثلاً: محارة الدور الرابع الواجهة البحرية"></div>
@@ -600,6 +735,8 @@ function updateQtyReqPreview(pid) {
   const itemSel = document.getElementById('esQtyItemSel');
   const modeSel = document.getElementById('esQtyModeSel');
   const valInp = document.getElementById('esQtyValInp');
+  const valLbl = document.getElementById('esQtyValLbl');
+  const pctBadge = document.getElementById('esQtyPctBadge');
   if (!box || !itemSel || !modeSel || !valInp) return;
 
   let items = siteBoqMap.get(pid)?.items || [];
@@ -608,16 +745,22 @@ function updateQtyReqPreview(pid) {
   }
   const it = items.find((x) => x.id === itemSel.value);
   if (!it) { box.innerHTML = ''; return; }
-  const q = Number(valInp.value || 0);
+  const isLump = isLumpSumUnit(it.unit);
+  if (valLbl) valLbl.innerText = isLump ? 'النسبة المئوية %' : `الكمية (${it.unit})`;
+  if (pctBadge) pctBadge.classList.toggle('hidden', !isLump);
+  valInp.placeholder = isLump ? 'مثلاً: 25 تعني 25%' : 'مثلاً: 150';
+
+  const rawQ = Number(valInp.value || 0);
+  const q = isLump ? round4(rawQ / 100) : rawQ;
   const curExec = Number(it.executedQty || 0);
   const cQty = Number(it.contractQty || 0);
-  const nextExec = modeSel.value === 'cumulative' ? q : core.round2(curExec + q);
-  const over = cQty > 0 && nextExec > cQty;
+  const nextExec = modeSel.value === 'cumulative' ? q : round4(curExec + q);
+  const over = cQty > 0 && nextExec > cQty + 0.0005;
   box.innerHTML = `
-    <div class="erp-sumline"><span>المنفذ المعتمد حالياً</span><strong>${fmtNum(curExec)} ${core.esc(it.unit)}</strong></div>
-    <div class="erp-sumline"><span>كمية العقد</span><strong>${fmtNum(cQty)} ${core.esc(it.unit)}</strong></div>
-    <div class="erp-sumline total"><span>الإجمالي المتوقع بعد الاعتماد</span><strong style="color:${over ? 'var(--red)' : 'var(--green)'};">${fmtNum(nextExec)} ${core.esc(it.unit)}</strong></div>
-    ${over ? `<div style="color:var(--red); font-size:11.5px; font-weight:700;">⚠️ هذه الكمية تتجاوز كمية العقد (${fmtNum(cQty)}) — سيظهر تنبيه للإدارة بضرورة عمل أمر تغييري.</div>` : ''}`;
+    <div class="erp-sumline"><span>المنفذ المعتمد حالياً</span><strong>${fmtQtyByUnit(curExec, it.unit)}${isLump ? '' : ' ' + core.esc(it.unit)}</strong></div>
+    <div class="erp-sumline"><span>كمية العقد</span><strong>${isLump ? '100%' : fmtNum(cQty) + ' ' + core.esc(it.unit)}</strong></div>
+    <div class="erp-sumline total"><span>الإجمالي المتوقع بعد الاعتماد</span><strong style="color:${over ? 'var(--red)' : 'var(--green)'};">${fmtQtyByUnit(nextExec, it.unit)}${isLump ? '' : ' ' + core.esc(it.unit)}</strong></div>
+    ${over ? `<div style="color:var(--red); font-size:11.5px; font-weight:700;">⚠️ هذه الكمية تتجاوز كمية العقد (${isLump ? '100%' : fmtNum(cQty)}) — سيظهر تنبيه للإدارة بضرورة عمل أمر تغييري.</div>` : ''}`;
 }
 
 /* ============ اعتماد / رفض طلب كمية معلّق ============ */
@@ -629,13 +772,21 @@ async function approveQtyRequest(qid, btn) {
   const c = ec.getContract(q.projectId);
   const eff = ec.getEffectiveBoq(q.projectId);
   const boqIt = eff.find((b) => b.id === q.boqItemId);
+  const unit = boqIt?.unit || q.unit || '';
+  const isLump = isLumpSumUnit(unit);
   const sts = ec.getProjectStatements(q.projectId);
   const lastStmtQty = sts.length ? Number(sts[sts.length - 1].qtys?.[q.boqItemId] || 0) : 0;
   const curExec = Math.max(Number(c.approvedSiteQtys?.[q.boqItemId] || 0), lastStmtQty);
-  const nextCumulative = q.mode === 'cumulative' ? core.round2(Number(q.qty || 0)) : core.round2(curExec + Number(q.qty || 0));
+  const nextCumulative = q.mode === 'cumulative'
+    ? (isLump ? round4(Number(q.qty || 0)) : core.round2(Number(q.qty || 0)))
+    : (isLump ? round4(curExec + Number(q.qty || 0)) : core.round2(curExec + Number(q.qty || 0)));
 
-  if (boqIt && boqIt.qty > 0 && nextCumulative > boqIt.qty) {
-    if (!confirm(`⚠️ تنبيه: الكمية الجديدة (${fmtNum(nextCumulative)} ${boqIt.unit}) تتجاوز كمية العقد (${fmtNum(boqIt.qty)} ${boqIt.unit})!\nهل تريد اعتمادها الآن (وتذكّر إضافة أمر تغييري للزيادة)؟`)) return;
+  if (boqIt && boqIt.qty > 0 && nextCumulative > boqIt.qty + 0.0005) {
+    if (c.strictQtyLock) {
+      core.showToast(`🔒 قفل الكميات مفعّل لهذا المشروع — لا يمكن اعتماد كمية (${fmtQtyByUnit(nextCumulative, unit)}) تتجاوز العقد (${fmtQtyByUnit(boqIt.qty, unit)})`, { error: true });
+      return;
+    }
+    if (!confirm(`⚠️ تنبيه: الكمية الجديدة (${fmtQtyByUnit(nextCumulative, unit)}) تتجاوز كمية العقد (${fmtQtyByUnit(boqIt.qty, unit)})!\nهل تريد اعتمادها الآن؟`)) return;
   }
 
   await core.withBusy(btn, 'جاري...', async () => {
@@ -658,11 +809,9 @@ async function approveQtyRequest(qid, btn) {
     });
     batch.set(doc(core.db, 'project_contracts', q.projectId), cleanContract);
     batch.set(doc(core.db, 'project_site_boq', q.projectId), ec.buildSiteBoqPayload(q.projectId, cleanContract));
-    if (core.isAdmin()) {
-      core.addAuditToBatch(batch, 'update', 'project_contracts', q.projectId, null, cleanContract, `اعتماد كمية موقع (${q.boqItemName}): أصبح المنفذ ${fmtNum(nextCumulative)} ${q.unit || ''}`);
-    }
+    core.addAuditToBatch(batch, 'update', 'project_contracts', q.projectId, null, cleanContract, `اعتماد كمية موقع (${q.boqItemName}): أصبح المنفذ ${fmtQtyByUnit(nextCumulative, unit)}`);
     await batch.commit();
-    core.showToast(`✅ تم اعتماد الكمية (${fmtNum(nextCumulative)} ${q.unit || ''}) وستظهر تلقائياً في المستخلص القادم`);
+    core.showToast(`✅ تم اعتماد الكمية بالموقع (${fmtQtyByUnit(nextCumulative, unit)}) — يمكنك إدراجها بالمستخلص متى شئت`);
   });
 }
 
@@ -779,16 +928,20 @@ function bindEvents() {
       } else if (kind === 'addQtyReq') {
         const boqItemId = String(fd.get('boqItemId') || '');
         const mode = String(fd.get('mode') || 'delta');
-        const qty = core.round2(Number(fd.get('qty') || 0));
+        const rawQty = Number(fd.get('qty') || 0);
         const txDate = String(fd.get('txDate') || core.getLocalDateStr());
         const note = String(fd.get('note') || '').trim();
-        if (!boqItemId || qty <= 0) throw new Error('اختر البند وأدخل كمية أكبر من صفر');
+        if (!boqItemId || rawQty <= 0) throw new Error('اختر البند وأدخل قيمة أكبر من صفر');
 
         let items = siteBoqMap.get(pid)?.items || [];
         if (!items.length && core.canAccessErp() && window.ReviseErpContracts) {
           items = window.ReviseErpContracts.buildSiteBoqPayload(pid).items || [];
         }
         const it = items.find((x) => x.id === boqItemId);
+        const isLump = isLumpSumUnit(it?.unit);
+        const qty = isLump ? round4(rawQty / 100) : core.round2(rawQty);
+        if (qty <= 0) throw new Error('القيمة غير صالحة');
+
         let receiptId = null;
         const file = document.getElementById('esQtyReceipt')?.files?.[0];
         if (file) {
@@ -906,7 +1059,6 @@ export function init(reviseCore) {
       core.onErpDataChanged();
     }, onErr));
   } else {
-    // المهندس/الموظف: يقرأ project_site_boq بمستند كل مشروع مسند إليه فقط (متوافق 100% مع pid in myProjects)
     const pList = (core.getAssignedProjects() || []).slice(0, 30);
     pList.forEach((pid) => {
       unsubs.push(onSnapshot(doc(core.db, 'project_site_boq', pid), (snap) => {
@@ -952,8 +1104,12 @@ const api = {
   computeProjectActualCosts,
   countAutoAttendance,
   getPendingQtyRequests,
+  getDrawerBadges,
   computeSmartAlerts,
-  renderHomeAlertsCard
+  renderHomeAlertsCard,
+  getSiteBoqMap: () => siteBoqMap,
+  getAllQtyRequests: () => qtyRequests,
+  getAllDailyReports: () => dailyReports
 };
 
 window.ReviseErpSite = api;
