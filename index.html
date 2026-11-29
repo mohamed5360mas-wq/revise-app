@@ -221,7 +221,7 @@
   <div id="authScreen" class="container" style="margin-top: 45px;">
     <div class="card" style="text-align:center;">
       <h2 style="color:var(--primary); margin-bottom:4px;">REVISE</h2>
-      <p style="color:var(--muted); margin-top:0; font-size:13px;">شركة ريفايس للمقاولات العامة والتشطيبات <span class="pill pill-cat" id="loginVerPill">v15.0.1</span></p>
+      <p style="color:var(--muted); margin-top:0; font-size:13px;">شركة ريفايس للمقاولات العامة والتشطيبات <span class="pill pill-cat" id="loginVerPill">v15.1</span></p>
       <p id="bootStatusMsg" style="color:var(--muted); font-size:11.5px; margin:2px 0 6px;">⏳ جاري تشغيل النظام...</p>
       <div style="text-align:right; margin-top:8px;">
         <div class="between" style="margin-bottom:2px;">
@@ -449,15 +449,25 @@
       </div>
 
       <div id="drwSiteGroup" class="erp-drawer-group hidden">📐 الموقع والتنفيذ</div>
-      <button class="drawer-item hidden" id="drwSiteQty" onclick="closeDrawer(); openErpView('site_quantities')"><span>📐 كميات التنفيذ بالموقع <span class="erp-new-tag">v15</span></span><span id="drwQtyPendCount" class="badge hidden">0</span></button>
+      <button class="drawer-item hidden" id="drwSiteQty" onclick="closeDrawer(); openErpView('site_quantities')"><span>📐 كميات التنفيذ بالموقع</span><span id="drwQtyPendCount" class="badge hidden">0</span></button>
       <button class="drawer-item hidden" id="drwDailyRep" onclick="closeDrawer(); openErpView('daily_reports')"><span>📋 التقرير اليومي للموقع</span></button>
 
-      <div id="drwErpGroup" class="erp-drawer-group hidden">📑 العقود والمستخلصات والميزانية (سري)</div>
-      <button class="drawer-item hidden" id="drwContracts" onclick="closeDrawer(); openErpView('contracts')"><span>📑 العقود والمقايسات والتغييرية <span class="erp-new-tag">v15</span></span></button>
-      <button class="drawer-item hidden" id="drwStatements" onclick="closeDrawer(); openErpView('statements')"><span>🧾 المستخلصات التراكمية</span></button>
+      <div id="drwErpGroup" class="erp-drawer-group hidden">📑 العقود والعملاء والموردين</div>
+      <button class="drawer-item hidden" id="drwContracts" onclick="closeDrawer(); openErpView('contracts')"><span>📑 العقود والمقايسات والتغييرية</span></button>
+      <button class="drawer-item hidden" id="drwStatements" onclick="closeDrawer(); openErpView('statements')"><span>🧾 المستخلصات (مسودة / PDF)</span></button>
       <button class="drawer-item hidden" id="drwClients" onclick="closeDrawer(); openErpView('clients')"><span>🤝 العملاء وحجز الضمان</span></button>
+      <button class="drawer-item hidden" id="drwGuarantees" onclick="closeDrawer(); openErpView('guarantees')"><span>🛡️ التأمينات والضمانات <span class="erp-new-tag">جديد</span></span></button>
       <button class="drawer-item hidden" id="drwBudget" onclick="closeDrawer(); openErpView('budget')"><span>📊 الميزانية والربحية (لحظي)</span></button>
-      <button class="drawer-item hidden" id="drwGuarantees" onclick="closeDrawer(); openErpView('guarantees')"><span>🛡️ خطابات الضمان البنكية</span></button>
+      <button class="drawer-item hidden" id="drwSuppliers" onclick="closeDrawer(); openErpView('suppliers')"><span>🏪 الموردون والشراء الآجل</span></button>
+      <button class="drawer-item hidden" id="drwSubcontractors" onclick="closeDrawer(); openErpView('subcontractors')"><span>👷 مقاولو الباطن وعقودهم</span></button>
+      <button class="drawer-item hidden" id="drwTaxes" onclick="closeDrawer(); openErpView('taxes')"><span>🏛️ ملف الضرائب</span></button>
+      <button class="drawer-item hidden" id="drwTenders" onclick="closeDrawer(); openErpView('tenders')"><span>🎯 تسعير المناقصات والعروض</span></button>
+
+      <div id="drwAdminFinGroup" class="erp-drawer-group hidden">🏦 المالية والشركة (سرّي للمدير فقط)</div>
+      <button class="drawer-item hidden" id="drwTreasury" onclick="closeDrawer(); openErpView('treasury')"><span>🏦 الخزينة والبنوك <span class="erp-new-tag">v15.1</span></span></button>
+      <button class="drawer-item hidden" id="drwChecks" onclick="closeDrawer(); openErpView('checks')"><span>🧾 الشيكات الواردة والصادرة</span><span id="drwChecksCount" class="badge hidden">0</span></button>
+      <button class="drawer-item hidden" id="drwFixedExp" onclick="closeDrawer(); openErpView('fixed_expenses')"><span>🏢 المصاريف الثابتة وصافي الربح</span><span id="drwFixedCount" class="badge hidden">0</span></button>
+      <button class="drawer-item hidden" id="drwEquipment" onclick="closeDrawer(); openErpView('equipment')"><span>🏗️ إيجار المعدات (مارينا/سقالات)</span><span id="drwEquipCount" class="badge hidden">0</span></button>
 
       <div class="erp-drawer-group">⚙️ الإدارة والإعدادات</div>
       <button class="drawer-item hidden" id="drwSettings" onclick="closeDrawer(); openSettingsModal()"><span>🏢 بيانات الشركة وترويسة الـ PDF</span></button>
@@ -469,7 +479,8 @@
       <button class="drawer-item hidden" id="drwBackup" onclick="closeDrawer(); downloadBackup()"><span>⬇️ حفظ نسخة احتياطية (JSON)<br><small style="color:var(--muted); font-weight:normal;">للحسابات فقط (الصور محفوظة على السيرفر)</small></span></button>
       <button class="drawer-item hidden" id="drwRestore" onclick="closeDrawer(); document.getElementById('restoreFile').click()"><span>⬆️ استرجاع نسخة احتياطية (JSON)</span></button>
       <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreBackup(event)">
-      <button class="drawer-item hidden" id="drwDiagnostics" onclick="closeDrawer(); openErrorLogModal()"><span>🩺 فحص الأخطاء والتشخيص (v15)</span><span id="drwErrCount" class="badge hidden">0</span></button>
+      <button class="drawer-item hidden" id="drwDiagnostics" onclick="closeDrawer(); openErrorLogModal()"><span>🩺 فحص الأخطاء والتشخيص (v15.1)</span><span id="drwErrCount" class="badge hidden">0</span></button>
+      <button class="drawer-item" id="drwSwipeReverse" onclick="toggleSwipeReverse()"><span>👆 اتجاه السحب بالإصبع</span><small id="drwSwipeLbl" style="color:var(--primary); font-weight:bold;">عادي</small></button>
       <button class="drawer-item" id="drwChangePass" onclick="closeDrawer(); openChangePassModal()"><span>🔑 تغيير كلمة السر</span></button>
       <button class="drawer-item" id="drwTheme" onclick="toggleTheme()"><span>🌙 تبديل الوضع الليلي / النهاري</span></button>
       <button class="drawer-item" style="color:var(--red);" onclick="doLogout()"><span>🚪 تسجيل الخروج</span></button>
@@ -550,6 +561,10 @@
       <select id="txProject" onchange="populateAccountSelect(); checkNegCustodyNotice();"></select>
       <select id="txAccount"><option value="">عام (داخل التصنيف)</option></select>
       <input type="date" id="txDate" onchange="checkTxDateWarning()">
+      <div id="txBankWrap" class="hidden" style="margin-top:6px;">
+        <small style="color:var(--muted); font-weight:bold; display:block; margin-bottom:2px;">🏦 الخزينة / البنك (لتطابق الكاش الفعلي):</small>
+        <select id="txBankAccount"></select>
+      </div>
       <textarea id="txNote" placeholder="التفاصيل (مثلاً: أسمنت، يومية، بعت 5 جرام...)"></textarea>
 
       <div id="txCostGroupWrap" class="cg-wrap">
@@ -567,7 +582,7 @@
       <div id="txNegCustodyWarn" class="warn-box hidden" style="margin-top:8px;"></div>
 
       <label id="paidNowRow" class="check-row hidden" style="background:rgba(5,150,105,0.08); border-radius:10px; padding:9px 10px; margin-top:8px; border:1px solid var(--green);">
-        <input type="checkbox" id="txPaidNow">
+        <input type="checkbox" id="txPaidNow" onchange="syncTxBankVisibility(true)">
         <span style="color:var(--green); font-weight:bold; font-size:13px;">☑ تم التسليم نقداً الآن (قيدان مترابطان: استحقاق + سداد في مصروف المشروع)</span>
       </label>
 
@@ -1033,6 +1048,10 @@
         <input type="file" id="caReceipt" accept="image/*">
       </div>
       <input type="date" id="caDate">
+      <div id="caBankWrap" class="hidden" style="margin-top:6px;">
+        <small style="color:var(--muted); font-weight:bold; display:block; margin-bottom:2px;">🏦 الخزينة / البنك المرتبط:</small>
+        <select id="caBankAccount"></select>
+      </div>
       <input type="text" id="caNote" placeholder="ملاحظة (اختياري)">
       <div class="row" style="margin-top:12px;">
         <button type="button" id="btnExecCustodyAction" class="green" style="flex:1.5;">تأكيد التنفيذ</button>
@@ -1154,11 +1173,11 @@
       collection, addDoc, setDoc, deleteDoc, onSnapshot, query, where, doc, updateDoc, getDoc, writeBatch, serverTimestamp, terminate, clearIndexedDbPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VER = '15.0.1';
+    const APP_VER = '15.1';
     const FOUNDER_PHONE = '01000227438';
     const FOUNDER_EMAIL = 'mohamed5360mas@gmail.com';
     const ALLOWED_TT_COLS = ['transactions', 'projects', 'accounts'];
-    const ALLOWED_AUDIT_COLS = ['transactions', 'projects', 'accounts', 'project_contracts', 'project_statements'];
+    const ALLOWED_AUDIT_COLS = ['transactions', 'projects', 'accounts', 'project_contracts', 'project_statements', 'suppliers', 'supplier_invoices', 'subcontractors', 'tenders', 'bank_accounts', 'treasury_entries', 'checks', 'fixed_expenses', 'equipment_rentals'];
     const ALL_CACHE_KEYS = [
       'revise_cache_projects', 'revise_cache_accounts', 'revise_cache_users', 'revise_cache_txs',
       'revise_offline_queue', 'revise_uid', 'revise_role', 'revise_assigned', 'revise_perms',
@@ -1199,14 +1218,15 @@
       general: 'عام', daily: 'يومية', overtime: '🌙 سهرة', salary: 'مرتب شهري',
       attendance: 'حضور رقابي', meters: 'أمتار', lump_sum: 'مقطوعية',
       advance: 'واصل / سلفة', deduction: 'خصم', material_purchase: 'فاتورة خامات',
-      custody: 'عُهدة', custody_return: 'رد عُهدة', carry_forward: 'رصيد مرحّل', income: 'إيراد'
+      custody: 'عُهدة', custody_return: 'رد عُهدة', carry_forward: 'رصيد مرحّل', income: 'إيراد',
+      supplier_payment: 'سداد مورد', subcontractor_payment: 'دفعة مقاول باطن'
     };
 
     /* الأساس النقدي المحصّن: استبعاد العُهد وردودها والرصيد المرحّل والسهرات والمرتبات غير المسددة */
     function isProjectCashExpense(t) {
       if (!t || t.deleted === true || t.status !== 'approved' || t.type !== 'out') return false;
       const c = t.category || 'general';
-      return c === 'general' || c === 'advance' || c === 'material_purchase';
+      return c === 'general' || c === 'advance' || c === 'material_purchase' || c === 'subcontractor_payment';
     }
     function isProjectCashIncome(t) {
       if (!t || t.deleted === true || t.status !== 'approved' || t.type !== 'in') return false;
@@ -1415,7 +1435,7 @@
     let staffApprovedOrProjTxs = [], staffSelfWorkerTxs = [];
     let selectedCostGroup = 'مصاريف موقع', costGroupManual = false;
     let currentErpView = null, currentErpOpts = {}, erpPrevTab = 'Home';
-    let erpContractsMod = null, erpSiteMod = null, erpLoadingLock = false;
+    let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpLoadingLock = false;
     const clientErrorLogs = [];
     function logClientError(src, err) {
       const msg = err?.message || err?.reason?.message || String(err || 'خطأ غير معروف');
@@ -1464,7 +1484,7 @@
 
     function addAuditToBatch(batch, action, collectionName, docId, beforeObj, afterObj, summary) {
       if (!currentUser || !ALLOWED_AUDIT_COLS.includes(collectionName)) return;
-      if (userRole !== 'admin' && collectionName !== 'transactions') return;
+      if (userRole !== 'admin' && collectionName !== 'transactions' && !(canAccessErpNow() && ['project_contracts','project_statements','suppliers','supplier_invoices','subcontractors','tenders'].includes(collectionName))) return;
       const logRef = doc(collection(db, "audit_logs"));
       batch.set(logRef, {
         actorUid: currentUser.uid,
@@ -1503,7 +1523,7 @@
       if (!document.getElementById('drawerBackdrop').classList.contains('hidden')) { closeDrawer(); return true; }
       if (currentTab === 'Projects' && projLevel === 3) { currentAccId = null; setProjLevel(2); renderAccounts(); return true; }
       if (currentTab === 'Projects' && projLevel === 2) { currentProjId = null; currentAccId = null; setProjLevel(1); renderProjects(); return true; }
-      if (currentTab === 'Erp') { const ret = erpPrevTab === 'Projects' && currentProjId ? 'Projects' : 'Home'; if (ret === 'Projects') { document.getElementById('tabErp').classList.add('hidden'); document.getElementById('tabProjects').classList.remove('hidden'); currentTab = 'Projects'; document.getElementById('navProjects')?.classList.add('active'); } else { switchTab('Home', false); } return true; }
+      if (currentTab === 'Erp') { document.body.classList.remove('erp-hide-fab'); const ret = erpPrevTab === 'Projects' && currentProjId ? 'Projects' : 'Home'; if (ret === 'Projects') { document.getElementById('tabErp').classList.add('hidden'); document.getElementById('tabProjects').classList.remove('hidden'); currentTab = 'Projects'; document.getElementById('navProjects')?.classList.add('active'); } else { switchTab('Home', false); } return true; }
       if (currentTab !== 'Home') { switchTab('Home', false); return true; }
       return false;
     };
@@ -1582,7 +1602,7 @@
       renderTxs(); renderProjects(); renderAccounts();
     };
 
-    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); } catch (e) {} };
+    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); erpFinanceMod?.dispose?.(); erpTendersMod?.dispose?.(); } catch (e) {} document.body.classList.remove('erp-hide-fab'); };
 
     async function syncOfflineQueue() {
       if (!navigator.onLine || isSyncing || !offlineQueue.length || !auth.currentUser) return;
@@ -1653,7 +1673,7 @@
 
     window.__reviseBooted = true;
     const __bsEl = document.getElementById('bootStatusMsg');
-    if (__bsEl) { __bsEl.style.color = 'var(--green)'; __bsEl.innerText = '✅ النظام جاهز للدخول (v15.0.1)'; }
+    if (__bsEl) { __bsEl.style.color = 'var(--green)'; __bsEl.innerText = '✅ النظام جاهز للدخول (v15.1)'; }
 
     document.getElementById('btnForgotPass').onclick = async () => {
       const btn = document.getElementById('btnForgotPass');
@@ -1735,18 +1755,32 @@
 
     const ERP_VIEW_TITLES = {
       contracts: '📑 العقود والمقايسات والتغييرية',
-      statements: '🧾 المستخلصات التراكمية',
+      statements: '🧾 المستخلصات للعملاء',
       clients: '🤝 العملاء وحجز الضمان',
-      guarantees: '🛡️ خطابات الضمان البنكية',
+      guarantees: '🛡️ التأمينات والضمانات',
       budget: '📊 الميزانية والربحية (لحظي)',
       site_quantities: '📐 كميات التنفيذ بالموقع',
-      daily_reports: '📋 التقرير اليومي للموقع'
+      daily_reports: '📋 التقرير اليومي للموقع',
+      suppliers: '🏪 الموردون والشراء الآجل',
+      subcontractors: '👷 مقاولو الباطن وعقودهم',
+      taxes: '🏛️ ملف الضرائب',
+      tenders: '🎯 تسعير المناقصات والعروض',
+      treasury: '🏦 الخزينة والبنوك',
+      checks: '🧾 الشيكات الواردة والصادرة',
+      fixed_expenses: '🏢 المصاريف الثابتة وصافي الربح',
+      equipment: '🏗️ إيجار المعدات المؤجّرة'
     };
+
+    const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment'];
+    const ERP_CONTRACT_VIEWS = ['contracts', 'statements', 'clients', 'guarantees'];
+    const ERP_FINANCE_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'suppliers', 'subcontractors', 'taxes'];
+    const ERP_TENDERS_VIEWS = ['tenders', 'equipment'];
 
     const ReviseCore = {
       get db() { return db; },
       fs: { collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, query, where, onSnapshot, writeBatch, serverTimestamp },
       isAdmin: () => userRole === 'admin',
+      isFounder: () => isFounderUser,
       isStaff: () => userRole === 'admin' || userRole === 'engineer' || userRole === 'accountant',
       canAccessErp: () => canAccessErpNow(),
       canAdd: () => userRole === 'admin' || ((userRole === 'engineer' || userRole === 'accountant') && myCanAdd),
@@ -1792,8 +1826,22 @@
             erpContractsMod = mCont.default || mCont;
           }
           erpContractsMod.init(ReviseCore);
-        } else if (erpContractsMod) {
-          erpContractsMod.dispose();
+
+          if (!erpFinanceMod) {
+            const mFin = await import('./erp-finance.js');
+            erpFinanceMod = mFin.default || mFin;
+          }
+          erpFinanceMod.init(ReviseCore);
+
+          if (!erpTendersMod) {
+            const mTend = await import('./erp-tenders.js');
+            erpTendersMod = mTend.default || mTend;
+          }
+          erpTendersMod.init(ReviseCore);
+        } else {
+          if (erpContractsMod) erpContractsMod.dispose();
+          if (erpFinanceMod) erpFinanceMod.dispose();
+          if (erpTendersMod) erpTendersMod.dispose();
         }
         onErpDataChanged();
       } catch (e) {
@@ -1803,13 +1851,23 @@
       }
     }
 
+    function setBadgeCount(elId, count) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const n = Number(count || 0);
+      el.innerText = n;
+      el.classList.toggle('hidden', !n);
+    }
+
     function onErpDataChanged() {
       try {
         if (erpSiteMod) {
           erpSiteMod.renderHomeAlertsCard();
-          const pQty = erpSiteMod.getPendingQtyRequests ? erpSiteMod.getPendingQtyRequests().length : 0;
-          const b = document.getElementById('drwQtyPendCount');
-          if (b) { b.innerText = pQty; b.classList.toggle('hidden', !pQty); }
+          const bdg = erpSiteMod.getDrawerBadges ? erpSiteMod.getDrawerBadges() : { qty: erpSiteMod.getPendingQtyRequests ? erpSiteMod.getPendingQtyRequests().length : 0, checks: 0, fixed: 0, equipment: 0 };
+          setBadgeCount('drwQtyPendCount', bdg.qty);
+          setBadgeCount('drwChecksCount', bdg.checks);
+          setBadgeCount('drwFixedCount', bdg.fixed);
+          setBadgeCount('drwEquipCount', bdg.equipment);
         }
         if (currentTab === 'Erp' && currentErpView) renderActiveErpView();
       } catch (e) {
@@ -1817,11 +1875,17 @@
       }
     }
 
+    function resolveErpModule(viewName) {
+      if (ERP_CONTRACT_VIEWS.includes(viewName)) return erpContractsMod;
+      if (ERP_FINANCE_VIEWS.includes(viewName)) return erpFinanceMod;
+      if (ERP_TENDERS_VIEWS.includes(viewName)) return erpTendersMod;
+      return erpSiteMod;
+    }
+
     function renderActiveErpView() {
       const host = document.getElementById('erpViewHost');
       if (!host || !currentErpView) return;
-      const isContractView = ['contracts', 'statements', 'clients', 'guarantees'].includes(currentErpView);
-      const mod = isContractView ? erpContractsMod : erpSiteMod;
+      const mod = resolveErpModule(currentErpView);
       if (!mod) {
         host.innerHTML = '<div class="card"><p style="color:var(--muted); text-align:center;">⏳ جاري تحميل وحدة الإدارة...</p></div>';
         return;
@@ -1835,8 +1899,12 @@
     }
 
     window.openErpView = async (viewName, opts = {}) => {
-      const isContractView = ['contracts', 'statements', 'clients', 'guarantees'].includes(viewName);
-      if ((isContractView || viewName === 'budget') && !canAccessErpNow()) {
+      if (ADMIN_ONLY_ERP_VIEWS.includes(viewName) && userRole !== 'admin') {
+        showToast('🔒 هذه الشاشة سرّية للمدير فقط', { error: true });
+        return;
+      }
+      const needsErp = ERP_CONTRACT_VIEWS.includes(viewName) || ERP_FINANCE_VIEWS.includes(viewName) || ERP_TENDERS_VIEWS.includes(viewName) || viewName === 'budget';
+      if (needsErp && !canAccessErpNow()) {
         showToast('🔒 هذه الشاشة مخصصة للمدير أو المحاسب الموثوق فقط', { error: true });
         return;
       }
@@ -1873,6 +1941,8 @@
         <div class="erp-sumline"><span>إصدار التطبيق</span><strong>v${APP_VER}</strong></div>
         <div class="erp-sumline"><span>الحساب والدور</span><strong>${esc(currentUserName)} (${esc(userRole)})</strong></div>
         <div class="erp-sumline"><span>وحدة العقود (erp-contracts.js)</span><strong>${erpContractsMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
+        <div class="erp-sumline"><span>وحدة المالية (erp-finance.js)</span><strong>${erpFinanceMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
+        <div class="erp-sumline"><span>وحدة المناقصات والمعدات (erp-tenders.js)</span><strong>${erpTendersMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة الموقع (erp-site.js)</span><strong>${erpSiteMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>Service Worker / أوفلاين</span><strong>${swState} • قائمة انتظار: ${offlineQueue.length}</strong></div>`;
       list.innerHTML = clientErrorLogs.length
@@ -1913,7 +1983,17 @@
       document.getElementById('drwClients').classList.toggle('hidden', !canErp);
       document.getElementById('drwBudget').classList.toggle('hidden', !canErp);
       document.getElementById('drwGuarantees').classList.toggle('hidden', !canErp);
+      document.getElementById('drwSuppliers').classList.toggle('hidden', !canErp);
+      document.getElementById('drwSubcontractors').classList.toggle('hidden', !canErp);
+      document.getElementById('drwTaxes').classList.toggle('hidden', !canErp);
+      document.getElementById('drwTenders').classList.toggle('hidden', !canErp);
+      document.getElementById('drwAdminFinGroup').classList.toggle('hidden', !isAdmin);
+      document.getElementById('drwTreasury').classList.toggle('hidden', !isAdmin);
+      document.getElementById('drwChecks').classList.toggle('hidden', !isAdmin);
+      document.getElementById('drwFixedExp').classList.toggle('hidden', !isAdmin);
+      document.getElementById('drwEquipment').classList.toggle('hidden', !isAdmin);
       document.getElementById('drwDiagnostics').classList.toggle('hidden', !isAdmin);
+      if (typeof updateSwipeLabel === 'function') updateSwipeLabel();
       document.getElementById('projErpBar').classList.toggle('hidden', !isStaff);
       document.getElementById('btnProjErpContract').classList.toggle('hidden', !canErp);
       document.getElementById('btnProjErpBudget').classList.toggle('hidden', !canErp);
@@ -3065,6 +3145,46 @@
       }
     };
 
+
+    /* v15.1: ربط حركات الكاش والعُهد وكشف الخميس بالخزينة والبنوك للمدير فقط */
+    function populateAdminBankSelect(selId, selectedBankId = '') {
+      const sel = document.getElementById(selId);
+      if (!sel) return false;
+      const banks = (userRole === 'admin' && window.ReviseErpFinance && typeof window.ReviseErpFinance.getBankAccounts === 'function')
+        ? window.ReviseErpFinance.getBankAccounts() : [];
+      if (!banks.length) {
+        sel.innerHTML = '<option value="">— بدون ربط بخزينة —</option>';
+        return false;
+      }
+      const def = banks.find(b => b.isDefault) || banks[0];
+      const target = selectedBankId === '__none__' ? '' : (selectedBankId || def?.id || '');
+      sel.innerHTML = '<option value="">— بدون تأثير على الخزينة —</option>' + banks.map(b =>
+        `<option value="${esc(b.id)}" ${b.id === target ? 'selected' : ''}>${b.type === 'bank' ? '🏦' : '💵'} ${esc(b.name)}${b.isDefault ? ' (الأساسية)' : ''}</option>`
+      ).join('');
+      return true;
+    }
+    function syncTxBankVisibility(preserveVal = false) {
+      const wrap = document.getElementById('txBankWrap');
+      if (!wrap) return;
+      if (userRole !== 'admin') { wrap.classList.add('hidden'); return; }
+      const c = document.getElementById('txCategory').value;
+      const paidNowOn = document.getElementById('txPaidNow')?.checked;
+      const isCashCat = ['general', 'advance', 'material_purchase', 'custody', 'income'].includes(c) || paidNowOn;
+      if (!isCashCat) { wrap.classList.add('hidden'); return; }
+      const curVal = preserveVal ? (document.getElementById('txBankAccount')?.value || '') : '';
+      const hasBanks = populateAdminBankSelect('txBankAccount', curVal);
+      wrap.classList.toggle('hidden', !hasBanks);
+    }
+    function getSelectedBankPair(selId) {
+      if (userRole !== 'admin') return {};
+      const sel = document.getElementById(selId);
+      const wrap = sel?.parentElement;
+      if (!sel || !sel.value || (wrap && wrap.classList.contains('hidden'))) return {};
+      const banks = window.ReviseErpFinance?.getBankAccounts?.() || [];
+      const b = banks.find(x => x.id === sel.value);
+      return b ? { bankAccountId: b.id, bankAccountName: b.name } : {};
+    }
+
     window.onTxCategoryChange = () => {
       const c = document.getElementById('txCategory').value;
       document.getElementById('calcBox').classList.toggle('hidden', c !== 'daily' && c !== 'meters');
@@ -3079,6 +3199,7 @@
       }
       checkNegCustodyNotice();
       syncCostGroupVisibility();
+      syncTxBankVisibility(true);
     };
 
     window.openQuickOvertime = (uid, pid, dt) => {
@@ -3123,6 +3244,7 @@
       populateAccountSelect(preAccId && preAccId !== '__general__' ? preAccId : '');
       document.getElementById('txExtraDetails').open = !!(preWorkerId || preCategory !== 'general');
       updateWorkerBanner();
+      if (userRole === 'admin') populateAdminBankSelect('txBankAccount', '');
       onTxCategoryChange();
       document.getElementById('txModal').classList.remove('hidden');
       pushNavState();
@@ -3181,6 +3303,7 @@
       const wUserForArch = usersList.find(u => u.id === t.workerId);
       document.getElementById('txArchiveWarn').classList.toggle('hidden', !(userRole === 'admin' && isTxInArchivedPeriod(t, wUserForArch)));
       updateWorkerBanner();
+      if (userRole === 'admin') populateAdminBankSelect('txBankAccount', t.bankAccountId || '__none__');
       onTxCategoryChange();
       document.getElementById('txModal').classList.remove('hidden');
       pushNavState();
@@ -3314,7 +3437,7 @@
             category, projectId, project: pObj ? pObj.name : 'عام',
             accountId, accountName: aObj ? aObj.name : '',
             workerId: workerId || null, workerName: workerObj ? workerObj.name : '',
-            txDate, amount, note, ...(costGroupVal ? { costGroup: costGroupVal } : {}), updatedBy: currentUser.uid, updatedAt: serverTimestamp(), editedAt: serverTimestamp()
+            txDate, amount, note, ...(costGroupVal ? { costGroup: costGroupVal } : {}), ...(userRole === 'admin' ? { bankAccountId: (getSelectedBankPair('txBankAccount').bankAccountId || ''), bankAccountName: (getSelectedBankPair('txBankAccount').bankAccountName || '') } : {}), updatedBy: currentUser.uid, updatedAt: serverTimestamp(), editedAt: serverTimestamp()
           };
           if (userRole === 'admin') {
             updateData.type = type;
@@ -3334,8 +3457,10 @@
           showToast(alsoApprove ? '✅ تم الحفظ والاعتماد' : 'تم حفظ التعديلات');
         } else {
           const isForgiveCreate = saveAsForgiven && userRole === 'admin' && category === 'deduction';
+          const bankPair = (!isForgiveCreate && userRole === 'admin') ? getSelectedBankPair('txBankAccount') : {};
+          const directBankPair = paidNow ? {} : bankPair;
           const payload = {
-            type, category, ...(costGroupVal ? { costGroup: costGroupVal } : {}), projectId, project: pObj ? pObj.name : 'عام',
+            type, category, ...(costGroupVal ? { costGroup: costGroupVal } : {}), ...directBankPair, projectId, project: pObj ? pObj.name : 'عام',
             accountId, accountName: aObj ? aObj.name : '',
             workerId: workerId || null, workerName: workerObj ? workerObj.name : '',
             txDate,
@@ -3380,7 +3505,7 @@
             if (payRef && workerId) {
               const payLabel = category === 'overtime' ? `💵 استلام نقدي للسهرة: ${note || 'سهرة'}` : `سداد نقدي فوري: ${note || catLabels[category]}`;
               const payPayload = {
-                ...payload, type: 'out', category: 'advance', amount, note: payLabel, status: 'approved',
+                ...payload, ...bankPair, type: 'out', category: 'advance', amount, note: payLabel, status: 'approved',
                 linkedTxId: newRef.id, receiptId: null, hasReceipt: false, createdAt: serverTimestamp()
               };
               batch.set(payRef, payPayload);
@@ -3854,6 +3979,11 @@
 
       const isTr = actionType === 'transfer';
       document.getElementById('caTransferFields').classList.toggle('hidden', !isTr);
+      const caBankWrap = document.getElementById('caBankWrap');
+      if (caBankWrap) {
+        const showBank = !isTr && populateAdminBankSelect('caBankAccount', '');
+        caBankWrap.classList.toggle('hidden', !showBank);
+      }
       if (isTr) {
         const staffUsers = usersList.filter(x => x.active !== false && x.role !== 'worker');
         document.getElementById('caTargetUser').innerHTML = staffUsers.map(x => `<option value="${esc(x.id)}" ${x.id === uid ? 'selected' : ''}>${esc(x.name)} (${esc(roleLabels[x.role] || x.role)})</option>`).join('');
@@ -3895,8 +4025,9 @@
         const batch = writeBatch(db);
         if (actionType === 'settle_neg') {
           const ref = doc(collection(db, "transactions"));
+          const caBank = getSelectedBankPair('caBankAccount');
           const payload = {
-            type: 'out', category: 'custody', projectId: pid, project: srcProjName,
+            type: 'out', category: 'custody', ...caBank, projectId: pid, project: srcProjName,
             accountId: null, accountName: '', workerId: uid, workerName: srcUser?.name || '',
             txDate, amount: amt, note: noteIn || 'تسوية فرق عُهدة مدفوع من جيب الموظف (تصفير)',
             isCustodySettlement: true, deleted: false, status: 'approved',
@@ -3907,8 +4038,9 @@
           addAuditToBatch(batch, 'create', 'transactions', ref.id, null, payload, `تسوية فرق عُهدة لـ ${srcUser?.name || ''}: ${amt.toLocaleString()} ج`);
         } else if (actionType === 'return_pos') {
           const ref = doc(collection(db, "transactions"));
+          const caBank = getSelectedBankPair('caBankAccount');
           const payload = {
-            type: 'in', category: 'custody_return', projectId: pid, project: srcProjName,
+            type: 'in', category: 'custody_return', ...caBank, projectId: pid, project: srcProjName,
             accountId: null, accountName: '', workerId: uid, workerName: srcUser?.name || '',
             txDate, amount: amt, note: noteIn || 'رد فائض عُهدة يدوياً للمدير',
             deleted: false, status: 'approved',
@@ -4901,16 +5033,37 @@
       } catch (e) { box.innerHTML = friendlyError(e); }
     };
 
-    window.downloadBackup = () => {
-      const data = { date: new Date().toISOString(), companySettings, projects, accounts, users: usersList, transactions: allTxs, privateTxs };
+    window.downloadBackup = async () => {
+      await ensureErpModulesLoaded();
+      const finData = erpFinanceMod?.getBackupData ? erpFinanceMod.getBackupData() : {};
+      const tendData = erpTendersMod?.getBackupData ? erpTendersMod.getBackupData() : {};
+      const data = {
+        appVersion: APP_VER,
+        date: new Date().toISOString(),
+        companySettings,
+        projects,
+        accounts,
+        users: usersList,
+        transactions: allTxs,
+        privateTxs,
+        contracts: erpContractsMod ? [...erpContractsMod.getAllContractsMap().values()] : [],
+        statements: erpContractsMod ? erpContractsMod.getAllStatements() : [],
+        siteBoqs: erpSiteMod?.getSiteBoqMap ? [...erpSiteMod.getSiteBoqMap().values()] : [],
+        quantityRequests: erpSiteMod?.getAllQtyRequests ? erpSiteMod.getAllQtyRequests() : [],
+        dailyReports: erpSiteMod?.getAllDailyReports ? erpSiteMod.getAllDailyReports() : [],
+        ...finData,
+        ...tendData
+      };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      a.download = `revise-backup-${getLocalDateStr()}.json`; a.click();
+      a.download = `revise-v15.1-backup-${getLocalDateStr()}.json`;
+      a.click();
+      showToast('✅ تم تحميل النسخة الاحتياطية الشاملة (v14 + v15.1)');
     };
     window.restoreBackup = async (ev) => {
       const file = ev.target.files[0];
       if (!file || userRole !== 'admin') return;
-      if (!confirm("استرجاع النسخة الاحتياطية؟")) { ev.target.value = ''; return; }
+      if (!confirm("استرجاع النسخة الاحتياطية الشاملة (v14 + v15.1)؟")) { ev.target.value = ''; return; }
       try {
         const data = JSON.parse(await file.text());
         for (const p of (data.projects || [])) {
@@ -4930,7 +5083,39 @@
           const ref = doc(db, "transactions", id), ex = await getDoc(ref);
           if (!ex.exists()) await setDoc(ref, { ...rest, createdAt: serverTimestamp() });
         }
-        showToast('✅ تم استرجاع النسخة الاحتياطية');
+        // استرجاع بيانات v15.0 و v15.1 الجديدة بأمان
+        const v15Cols = [
+          ['contracts', 'project_contracts'],
+          ['siteBoqs', 'project_site_boq'],
+          ['statements', 'project_statements'],
+          ['suppliers', 'suppliers'],
+          ['supplierInvoices', 'supplier_invoices'],
+          ['subcontractors', 'subcontractors'],
+          ['tenders', 'tenders'],
+          ['bankAccounts', 'bank_accounts'],
+          ['treasuryEntries', 'treasury_entries'],
+          ['checks', 'checks'],
+          ['fixedExpenses', 'fixed_expenses'],
+          ['equipmentRentals', 'equipment_rentals']
+        ];
+        for (const [key, colName] of v15Cols) {
+          for (const item of (data[key] || [])) {
+            const { id, createdAt, updatedAt, ...rest } = item || {};
+            const docId = id || rest.projectId;
+            if (!docId) continue;
+            const ref = doc(db, colName, docId), ex = await getDoc(ref);
+            if (!ex.exists()) await setDoc(ref, { ...rest, updatedAt: serverTimestamp(), createdAt: serverTimestamp() });
+          }
+        }
+        if (isFounderUser) {
+          for (const pt of (data.privateTxs || [])) {
+            const { id, createdAt, ...rest } = pt || {};
+            if (!id) continue;
+            const ref = doc(db, "private_ledger", id), ex = await getDoc(ref);
+            if (!ex.exists()) await setDoc(ref, { ...rest, createdAt: serverTimestamp() });
+          }
+        }
+        showToast('✅ تم استرجاع النسخة الاحتياطية الشاملة بنجاح');
       } catch (e) { showToast(friendlyError(e), { error: true }); }
       ev.target.value = '';
     };
@@ -5191,21 +5376,29 @@
       box.innerHTML = (cards ? `<div class="hero-card" style="padding:10px; margin-bottom:10px;"><div class="between"><span>إجمالي المطلوب تسليمه:</span><strong style="color:#facc15; font-size:18px;">${grandNet.toLocaleString()} ج</strong></div></div>` + cards : '<p style="color:var(--muted); text-align:center;">لا توجد حركات في هذه الفترة</p>');
     };
 
-    window.printThursdayReport = () => {
+    window.printThursdayReport = async () => {
       const from = document.getElementById('thuFrom').value, to = document.getElementById('thuTo').value;
-      const pa = document.getElementById('printArea');
-      pa.innerHTML = `<div dir="rtl" style="padding:16px; font-family:system-ui;">
-        <h2 style="text-align:center; color:#1d4ed8;">${esc(companySettings.nameAr || 'Revise')} — كشف الخميس</h2>
-        <p style="text-align:center; font-size:12px;">الفترة من ${esc(from)} إلى ${esc(to)}</p>
+      const docHtml = `<div class="pdf-doc" dir="rtl">
+        <h2 style="text-align:center; color:#1d4ed8; margin:4px 0;">${esc(companySettings.nameAr || 'Revise')} — كشف الخميس</h2>
+        <p style="text-align:center; font-size:12px; color:#334155;">الفترة من ${esc(from)} إلى ${esc(to)}</p>
         ${document.getElementById('thursdayBody').innerHTML}
       </div>`;
-      pa.classList.remove('hidden');
       closeModal('thursdayModal');
+      if (window.ReviseErpContracts && typeof window.ReviseErpContracts.shareHtmlAsPdf === 'function') {
+        try {
+          await window.ReviseErpContracts.shareHtmlAsPdf(null, docHtml, `كشف-الخميس-${from}-الى-${to}.pdf`, 'كشف الخميس - REVISE');
+          return;
+        } catch (e) {}
+      }
+      const pa = document.getElementById('printArea');
+      pa.innerHTML = docHtml;
+      pa.classList.remove('hidden');
       setTimeout(() => { window.print(); pa.classList.add('hidden'); pa.innerHTML = ''; }, 150);
     };
 
     window.switchTab = (tab, push = true) => {
       currentTab = tab;
+      document.body.classList.remove('erp-hide-fab');
       document.getElementById('tabErp').classList.add('hidden');
       ['Home', 'Projects', 'Workers', 'Team'].forEach(t => {
         document.getElementById('tab' + t).classList.toggle('hidden', t !== tab);
@@ -5215,6 +5408,91 @@
       if (tab === 'Projects') setProjLevel(1);
       if (push && tab !== 'Home') pushNavState();
     };
+
+    /* v15.1: التمرير الذكي بالإصبع (Smart Swipe) — طريقة ب + مفتاح عكس الاتجاه + حماية كاملة */
+    function isSwipeReversed() {
+      return localStorage.getItem('revise_swipe_reverse') === '1';
+    }
+    function updateSwipeLabel() {
+      const lbl = document.getElementById('drwSwipeLbl');
+      if (lbl) lbl.innerText = isSwipeReversed() ? 'معكوس' : 'عادي (طريقة ب)';
+    }
+    window.toggleSwipeReverse = () => {
+      const next = !isSwipeReversed();
+      localStorage.setItem('revise_swipe_reverse', next ? '1' : '0');
+      updateSwipeLabel();
+      showToast(next ? '👆 تم عكس اتجاه التمرير بالإصبع' : '👆 تم ضبط التمرير على الوضع العادي (شمال للتبويبات، يمين للرجوع والقائمة)');
+    };
+    updateSwipeLabel();
+
+    (function initSmartSwipe() {
+      let sx = 0, sy = 0, st = 0, active = false;
+      const hasHorizScrollParent = (el) => {
+        let node = el;
+        while (node && node !== document.body) {
+          if (node.matches && node.matches('input, textarea, select, [data-no-swipe], .fav-strip, .erp-subtabs, .erp-tblwrap, .cg-bar')) return true;
+          if (node.scrollWidth > node.clientWidth + 6) {
+            const ov = getComputedStyle(node).overflowX;
+            if (ov === 'auto' || ov === 'scroll') return true;
+          }
+          node = node.parentElement;
+        }
+        return false;
+      };
+      const getVisibleNavTabs = () => ['Home', 'Projects', 'Workers', 'Team'].filter(t => {
+        const nb = document.getElementById('nav' + t);
+        return nb && !nb.classList.contains('hidden');
+      });
+
+      document.addEventListener('touchstart', (ev) => {
+        active = false;
+        if (!ev.touches || ev.touches.length !== 1) return;
+        const appEl = document.getElementById('appScreen');
+        if (!appEl || appEl.classList.contains('hidden')) return;
+        if (getOpenModalId()) return;
+        const t = ev.touches[0];
+        // تجاهل حواف الشاشة (25px) لحماية إيماءة الرجوع في أندرويد وآيفون
+        if (t.clientX < 25 || t.clientX > window.innerWidth - 25) return;
+        const drawerOpen = !document.getElementById('drawerBackdrop').classList.contains('hidden');
+        if (!drawerOpen) {
+          if (currentTab === 'Erp') return;
+          if (currentTab === 'Projects' && projLevel > 1) return;
+          if (hasHorizScrollParent(ev.target)) return;
+        }
+        sx = t.clientX; sy = t.clientY; st = Date.now(); active = true;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (ev) => {
+        if (!active || !ev.changedTouches || !ev.changedTouches.length) return;
+        active = false;
+        const dt = Date.now() - st;
+        if (dt > 650) return;
+        const t = ev.changedTouches[0];
+        const dx = t.clientX - sx;
+        const dy = t.clientY - sy;
+        if (Math.abs(dx) < 62 || Math.abs(dx) < Math.abs(dy) * 1.55) return;
+
+        const rev = isSwipeReversed();
+        const swipeNext = rev ? (dx > 0) : (dx < 0); // طريقة ب: سحب شمال = التالي
+        const drawerOpen = !document.getElementById('drawerBackdrop').classList.contains('hidden');
+
+        if (drawerOpen) {
+          if (swipeNext) closeDrawer();
+          return;
+        }
+        const tabs = getVisibleNavTabs();
+        if (!tabs.length) return;
+        const curIdx = tabs.indexOf(currentTab);
+        if (curIdx === -1) return;
+
+        if (swipeNext) {
+          if (curIdx < tabs.length - 1) switchTab(tabs[curIdx + 1]);
+        } else {
+          if (curIdx > 0) switchTab(tabs[curIdx - 1]);
+          else if (currentTab === 'Home') document.getElementById('btnOpenDrawer')?.click();
+        }
+      }, { passive: true });
+    })();
 
     if (localStorage.getItem('revise_uid')) {
       try {
