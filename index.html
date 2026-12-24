@@ -204,6 +204,10 @@
     .tp-btn { width: 100%; padding: 10px 0; font-size: 20px; font-weight: 800; border-radius: 12px; margin: 0; background: var(--card); color: var(--primary); border: 1.5px solid var(--border); }
     .tp-sel { width: 100%; text-align: center; font-size: 18px; font-weight: 800; padding: 10px 4px; margin: 0; border-radius: 12px; }
     .ded-pending-box { background: rgba(217,119,6,0.12); border: 1px dashed var(--orange); border-radius: 10px; padding: 8px; margin-top: 6px; font-size: 12px; }
+    #founderMaintBar { position: sticky; top: 0; z-index: 90; background: #b91c1c; color: #fff; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    #founderMaintBar button { width: auto; margin: 0; padding: 5px 10px; font-size: 11.5px; background: #fff; color: #b91c1c; border-radius: 8px; font-weight: 800; white-space: nowrap; }
+    #maintenanceOverlay { position: fixed; inset: 0; z-index: 99990; background: rgba(15,23,42,0.96); color: #fff; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+    #maintenanceOverlay .maint-card { width: 100%; max-width: 390px; background: #1e293b; border: 1.5px solid #ef4444; border-radius: 18px; padding: 24px 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
     @media print {
       body * { visibility: hidden !important; }
       #printArea, #printArea * { visibility: visible !important; }
@@ -215,6 +219,18 @@
 <body>
 
   <div id="offlineBanner" class="hidden">⚠️ وضع عدم الاتصال: العمليات محفوظة محلياً وستُرفع تلقائياً عند عودة الإنترنت</div>
+  <div id="founderMaintBar" class="hidden">
+    <span>🛠️ وضع الصيانة مفعّل — التطبيق مقفول على الفريق</span>
+    <button type="button" onclick="toggleMaintenanceQuick(false)">إيقاف الآن</button>
+  </div>
+  <div id="maintenanceOverlay" class="hidden">
+    <div class="maint-card">
+      <div style="font-size:40px; margin-bottom:10px;">🛠️</div>
+      <h2 style="margin:0 0 8px; color:#fca5a5;">التطبيق في وضع الصيانة حالياً</h2>
+      <p id="maintOverlayMsg" style="margin:0 0 18px; font-size:13.5px; color:#e2e8f0; line-height:1.7;">يتم حالياً إجراء تحديث أو صيانة دورية. يرجى المحاولة لاحقاً.</p>
+      <button type="button" onclick="doLogout()" class="red" style="width:100%;">🚪 تسجيل الخروج</button>
+    </div>
+  </div>
   <div id="toastBox" class="toast hidden"><span id="toastText"></span><button id="toastUndoBtn" class="toast-undo-btn hidden">تراجع ↩️</button></div>
   <div id="pdfOverlay" class="hidden">📄 جاري تجهيز ملف الـ PDF...</div>
 
@@ -473,6 +489,7 @@
       <div class="erp-drawer-group">⚙️ الإدارة والإعدادات</div>
       <button class="drawer-item hidden" id="drwSettings" onclick="closeDrawer(); openSettingsModal()"><span>🏢 بيانات الشركة وترويسة الـ PDF</span></button>
       <button class="drawer-item hidden" id="drwPrivate" onclick="closeDrawer(); openPrivateModal()"><span>🔒 الحساب السري للمدير</span></button>
+      <button class="drawer-item hidden" id="drwMaintenance" onclick="closeDrawer(); openMaintenanceModal()"><span>🛠️ وضع الصيانة</span><small id="drwMaintState" style="color:var(--muted);"></small></button>
       <button class="drawer-item hidden" id="drwTimeTravel" onclick="closeDrawer(); openTimeTravelModal()"><span>⏪ التراجع الزمني (آلة الزمن)</span></button>
       <button class="drawer-item hidden" id="drwTrash" onclick="closeDrawer(); openTrashModal()"><span>🗑️ السلة والتراجعات العكسية</span><span id="drwTrashCount" class="badge hidden">0</span></button>
       <button class="drawer-item hidden" id="drwReports" onclick="closeDrawer(); openReportModal('all')"><span>📊 التقارير العامة (PDF / Excel)</span></button>
@@ -485,6 +502,27 @@
       <button class="drawer-item" id="drwChangePass" onclick="closeDrawer(); openChangePassModal()"><span>🔑 تغيير كلمة السر</span></button>
       <button class="drawer-item" id="drwTheme" onclick="toggleTheme()"><span>🌙 تبديل الوضع الليلي / النهاري</span></button>
       <button class="drawer-item" style="color:var(--red);" onclick="doLogout()"><span>🚪 تسجيل الخروج</span></button>
+    </div>
+  </div>
+
+  <!-- نافذة وضع الصيانة (للمؤسس فقط) -->
+  <div id="maintenanceModal" class="modal center-modal hidden" style="z-index:55;">
+    <div class="modal-content">
+      <div class="between" style="margin-bottom:8px;">
+        <h3 style="margin:0; color:var(--red);">🛠️ وضع الصيانة (للمؤسس فقط)</h3>
+        <button type="button" onclick="closeModal('maintenanceModal')" class="sm secondary">✕</button>
+      </div>
+      <p style="margin:0 0 10px; font-size:12.5px; color:var(--muted); line-height:1.6;">عند التفعيل يُقفل التطبيق بواجهة كاملة على غير المؤسس وتُمنع الكتابة على السيرفر عبر <code>firestore.rules</code>، مع احتفاظ الأجهزة بالعمليات الأوفلاين لحين انتهاء الصيانة.</p>
+      <label class="check-row" style="margin-bottom:10px; font-weight:bold;">
+        <input type="checkbox" id="maintEnabledChk">
+        <span>تفعيل قفل الصيانة الآن</span>
+      </label>
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">رسالة الصيانة (اختيارية)</label>
+      <textarea id="maintMsgInput" rows="3" maxlength="300" placeholder="مثال: جاري تحديث النظام لمدة 15 دقيقة، نعتذر عن الإزعاج..."></textarea>
+      <div class="row" style="margin-top:12px; gap:8px;">
+        <button type="button" id="btnSaveMaint" onclick="saveMaintenanceSettings()" style="flex:1.4; background:var(--red);">💾 حفظ حالة الصيانة</button>
+        <button type="button" onclick="closeModal('maintenanceModal')" class="secondary" style="flex:1;">إغلاق</button>
+      </div>
     </div>
   </div>
 
@@ -1265,9 +1303,18 @@
       if (phone === FOUNDER_PHONE) return [FOUNDER_EMAIL, `${FOUNDER_PHONE}@revise.app`];
       return [`${phone}@revise.app`];
     }
+    const MAINT_OFFLINE_MSG = '🛠️ التطبيق في وضع الصيانة حالياً — تم حفظ عمليتك محلياً وستُرفع تلقائياً فور انتهاء الصيانة';
+    let maintenanceState = (() => { try { return JSON.parse(localStorage.getItem('revise_maint_state') || 'null') || { enabled: false, message: '' }; } catch (e) { return { enabled: false, message: '' }; } })();
+    function isMaintenanceLockedForNonFounder() { return Boolean(maintenanceState?.enabled) && !isFounderUser; }
+    function isMaintenanceDeniedError(e) {
+      const code = e?.code || '';
+      const msg = e?.message || '';
+      return (code === 'permission-denied' || msg.includes('Missing or insufficient permissions')) && isMaintenanceLockedForNonFounder();
+    }
     function friendlyError(e) {
       const code = e?.code || '';
       const msg = e?.message || '';
+      if (isMaintenanceDeniedError(e)) return MAINT_OFFLINE_MSG;
       if (code === 'permission-denied' || msg.includes('Missing or insufficient permissions')) return 'تم رفض العملية (تأكد من نشر قواعد Firebase المحدّثة وصلاحياتك)';
       if (code === 'unavailable' || !navigator.onLine) return 'لا يوجد اتصال بالإنترنت حالياً';
       if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'بيانات الدخول غير صحيحة';
@@ -1514,7 +1561,7 @@
     pushNavState();
 
     function getOpenModalId() {
-      const ids = ['calcModal', 'errorLogModal', 'erpSheetModal', 'approveAmountModal', 'txHistoryModal', 'custodyActionModal', 'salaryModal', 'periodCloseModal', 'exitModal', 'txModal', 'workerMaterialModal', 'attendanceModal', 'thursdayModal', 'timeTravelModal', 'storageModal', 'changePassModal', 'userModal', 'reportModal', 'trashModal', 'settingsModal', 'privateModal', 'receiptModal'];
+      const ids = ['maintenanceModal', 'calcModal', 'errorLogModal', 'erpSheetModal', 'approveAmountModal', 'txHistoryModal', 'custodyActionModal', 'salaryModal', 'periodCloseModal', 'exitModal', 'txModal', 'workerMaterialModal', 'attendanceModal', 'thursdayModal', 'timeTravelModal', 'storageModal', 'changePassModal', 'userModal', 'reportModal', 'trashModal', 'settingsModal', 'privateModal', 'receiptModal'];
       return ids.find(id => !document.getElementById(id).classList.contains('hidden')) || null;
     }
 
@@ -1613,8 +1660,13 @@
 
     async function syncOfflineQueue() {
       if (!navigator.onLine || isSyncing || !offlineQueue.length || !auth.currentUser) return;
+      if (isMaintenanceLockedForNonFounder()) {
+        showToast(MAINT_OFFLINE_MSG, { error: true });
+        return;
+      }
       isSyncing = true;
       const remaining = [];
+      let maintRejected = false;
       for (const item of offlineQueue) {
         try {
           const { localId, pendingSync, receiptData, ...payload } = item;
@@ -1631,11 +1683,15 @@
           batch.set(txRef, finalPayload);
           addAuditToBatch(batch, 'create', 'transactions', txRef.id, null, finalPayload, `إضافة عملية (مزامنة): ${Number(payload.amount||0).toLocaleString()} ج`);
           await batch.commit();
-        } catch (e) { remaining.push(item); }
+        } catch (e) {
+          remaining.push(item);
+          if (isMaintenanceDeniedError(e)) maintRejected = true;
+        }
       }
       offlineQueue = remaining;
       localStorage.setItem('revise_offline_queue', JSON.stringify(offlineQueue));
       isSyncing = false;
+      if (maintRejected) showToast(MAINT_OFFLINE_MSG, { error: true });
       renderTxs();
     }
 
@@ -1728,6 +1784,9 @@
       if (offlineQueue.length && !confirm("يوجد عمليات لم تُرفع بعد، هل تريد الخروج؟")) return;
       clearListeners();
       ALL_CACHE_KEYS.forEach(k => localStorage.removeItem(k));
+      localStorage.removeItem('revise_maint_state');
+      maintenanceState = { enabled: false, message: '' };
+      applyMaintenanceUI();
       projects = []; accounts = []; usersList = []; allTxs = []; offlineQueue = []; privateTxs = []; auditLogs = []; redoSnapshots = [];
       try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
       await signOut(auth);
@@ -1821,7 +1880,9 @@
         const s = erpSchemaMod || window.ReviseSchema;
         return s && typeof s.withSchemaVer === 'function' ? s.withSchemaVer(rec) : rec;
       },
-      getBalanceFingerprint: () => computeBalanceFingerprint()
+      getBalanceFingerprint: () => computeBalanceFingerprint(),
+      isMaintenanceLocked: () => Boolean(maintenanceState?.enabled),
+      isMaintenanceLockedForNonFounder: () => isMaintenanceLockedForNonFounder()
     };
     window.ReviseCore = ReviseCore;
 
@@ -2059,17 +2120,20 @@
       const totalTeamCustody = canSeeTotals() ? getTotalTeamCustody() : 0;
 
       let totalBankBalance = null, totalSupplierBalance = null, totalSubBalance = null;
+      let bankCount = 0, supCount = 0;
       if (finLoaded) {
         const banks = erpFinanceMod.getBankAccounts ? (erpFinanceMod.getBankAccounts() || []) : [];
+        bankCount = banks.length;
         totalBankBalance = round2(banks.reduce((s, acc) => s + Number(erpFinanceMod.calcBankBalance(acc).balance || 0), 0));
         const sups = erpFinanceMod.getSuppliers ? (erpFinanceMod.getSuppliers() || []) : [];
+        supCount = sups.length;
         totalSupplierBalance = round2(sups.reduce((s, sup) => s + Number(erpFinanceMod.calcSupplierAccount(sup.id).balance || 0), 0));
         const subs = erpFinanceMod.getSubcontractors ? (erpFinanceMod.getSubcontractors() || []) : [];
         totalSubBalance = round2(subs.reduce((s, sub) => s + Number(erpFinanceMod.calcSubcontractorAccount(sub).balance || 0), 0));
       }
 
       const workersCount = usersList.filter((u) => u && u.role === 'worker').length;
-      const globalDataHash = `${txTotalCount}:${globalLastModMs}:${supInvs.length}:${treasury.length}:${workersCount}:${finLoaded ? 1 : 0}`;
+      const globalDataHash = `${txTotalCount}:${globalLastModMs}:${supInvs.length}:${treasury.length}:${bankCount}:${supCount}:${workersCount}:${finLoaded ? 1 : 0}`;
 
       return {
         appVersion: APP_VER,
@@ -2288,6 +2352,9 @@
 
       document.getElementById('drwSettings').classList.toggle('hidden', !isAdmin);
       document.getElementById('drwPrivate').classList.toggle('hidden', !isFounderUser);
+      const dm = document.getElementById('drwMaintenance');
+      if (dm) dm.classList.toggle('hidden', !isFounderUser);
+      applyMaintenanceUI();
       document.getElementById('drwTimeTravel').classList.toggle('hidden', !isAdmin);
       document.getElementById('drwTrash').classList.toggle('hidden', !isAdmin);
       document.getElementById('drwReports').classList.toggle('hidden', !isAdmin);
@@ -2318,6 +2385,78 @@
       document.querySelector('.bottom-nav').classList.toggle('hidden', isWorker);
     }
 
+    function applyMaintenanceUI() {
+      const enabled = Boolean(maintenanceState?.enabled);
+      const msgTxt = (maintenanceState?.message || '').trim() || 'يتم حالياً إجراء تحديث أو صيانة دورية. يرجى المحاولة لاحقاً.';
+      const bar = document.getElementById('founderMaintBar');
+      const ov = document.getElementById('maintenanceOverlay');
+      const ovMsg = document.getElementById('maintOverlayMsg');
+      const stLbl = document.getElementById('drwMaintState');
+      if (ovMsg) ovMsg.innerText = msgTxt;
+      if (stLbl) {
+        stLbl.innerText = enabled ? 'مفعّل' : 'متوقف';
+        stLbl.style.color = enabled ? 'var(--red)' : 'var(--green)';
+        stLbl.style.fontWeight = 'bold';
+      }
+      if (!currentUser) {
+        if (bar) bar.classList.add('hidden');
+        if (ov) ov.classList.add('hidden');
+        return;
+      }
+      if (isFounderUser) {
+        if (bar) bar.classList.toggle('hidden', !enabled);
+        if (ov) ov.classList.add('hidden');
+      } else {
+        if (bar) bar.classList.add('hidden');
+        if (ov) ov.classList.toggle('hidden', !enabled);
+      }
+    }
+
+    window.openMaintenanceModal = () => {
+      if (!isFounderUser) { showToast('🔒 وضع الصيانة للمؤسس فقط', { error: true }); return; }
+      const chk = document.getElementById('maintEnabledChk');
+      const inp = document.getElementById('maintMsgInput');
+      if (chk) chk.checked = Boolean(maintenanceState?.enabled);
+      if (inp) inp.value = maintenanceState?.message || '';
+      document.getElementById('maintenanceModal').classList.remove('hidden');
+      pushNavState();
+    };
+
+    async function writeMaintenanceState(enabled, message) {
+      if (!isFounderUser) { showToast('🔒 وضع الصيانة للمؤسس فقط', { error: true }); return; }
+      const cleanMsg = String(message || '').trim().slice(0, 300);
+      const schemaVer = (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1;
+      await setDoc(doc(db, "settings", "maintenance"), {
+        enabled: Boolean(enabled),
+        message: cleanMsg,
+        updatedAt: serverTimestamp(),
+        updatedBy: currentUser?.uid || '',
+        schemaVer
+      });
+    }
+
+    window.saveMaintenanceSettings = async () => {
+      if (!isFounderUser) return;
+      const enabled = Boolean(document.getElementById('maintEnabledChk')?.checked);
+      const msg = document.getElementById('maintMsgInput')?.value || '';
+      await withBusy(document.getElementById('btnSaveMaint'), 'جاري الحفظ...', async () => {
+        await writeMaintenanceState(enabled, msg);
+        closeModal('maintenanceModal');
+        showToast(enabled ? '🛠️ تم تفعيل وضع الصيانة على الفريق' : '✅ تم إيقاف وضع الصيانة وفتح التطبيق للفريق');
+      });
+    };
+
+    window.toggleMaintenanceQuick = async (nextEnabled) => {
+      if (!isFounderUser) return;
+      if (!nextEnabled && !confirm('إيقاف وضع الصيانة وفتح التطبيق للفريق الآن؟')) return;
+      try {
+        await writeMaintenanceState(Boolean(nextEnabled), maintenanceState?.message || '');
+        showToast(nextEnabled ? '🛠️ تم تفعيل وضع الصيانة' : '✅ تم إيقاف وضع الصيانة وفتح التطبيق للفريق');
+      } catch (e) {
+        showToast(friendlyError(e), { error: true });
+      }
+    };
+
     function mergeStaffTxs() {
       const map = new Map();
       [...staffOwnTxs, ...staffCustodyTxs, ...workerOwnMatTxs, ...staffApprovedOrProjTxs, ...staffSelfWorkerTxs].forEach(t => { if (t && t.id) map.set(t.id, t); });
@@ -2339,6 +2478,20 @@
           localStorage.setItem('revise_company_settings', JSON.stringify(companySettings));
         }
       }, onErr));
+
+      // قفل الصيانة اللحظي لجميع المستخدمين النشطين
+      unsubs.push(onSnapshot(doc(db, "settings", "maintenance"), (snap) => {
+        const wasLocked = Boolean(maintenanceState?.enabled);
+        const d = snap.exists() ? (snap.data() || {}) : {};
+        maintenanceState = { enabled: d.enabled === true, message: String(d.message || '') };
+        try { localStorage.setItem('revise_maint_state', JSON.stringify(maintenanceState)); } catch (e) {}
+        applyMaintenanceUI();
+        if (wasLocked && !maintenanceState.enabled) {
+          syncOfflineQueue();
+        }
+      }, (err) => {
+        if (err?.code !== 'permission-denied') console.warn("Maintenance listener:", err?.message || err);
+      }));
 
       if (isFounderUser) {
         unsubs.push(onSnapshot(collection(db, "private_ledger"), (snap) => {
@@ -3761,7 +3914,8 @@
             payload.forgivenBy = currentUser.uid;
             payload.forgivenByName = currentUserName;
           }
-          if (!navigator.onLine || !auth.currentUser) {
+          let savedDueToMaint = false;
+          const queueLocally = () => {
             offlineQueue.unshift({ ...payload, receiptData, localId: Date.now(), pendingSync: true });
             try { localStorage.setItem('revise_offline_queue', JSON.stringify(offlineQueue)); }
             catch (qe) {
@@ -3770,34 +3924,47 @@
               showToast('⚠️ مساحة الأوفلاين ممتلئة — تم حفظ العملية بدون الصورة مؤقتاً', { error: true });
             }
             renderTxs();
+          };
+          if (!navigator.onLine || !auth.currentUser || isMaintenanceLockedForNonFounder()) {
+            savedDueToMaint = isMaintenanceLockedForNonFounder();
+            queueLocally();
           } else {
-            let receiptId = null;
-            if (receiptData) {
-              const rRef = await addDoc(collection(db, "receipts"), { imageData: receiptData, createdBy: currentUser.uid, workerId: workerId || null, createdAt: serverTimestamp() });
-              receiptId = rRef.id;
-            }
-            const batch = writeBatch(db);
-            const newRef = doc(collection(db, "transactions"));
-            const payRef = (paidNow && workerId) ? doc(collection(db, "transactions")) : null;
-            const fullPayload = {
-              ...payload, receiptId, hasReceipt: !!receiptId, createdAt: serverTimestamp(),
-              ...(isForgiveCreate ? { forgivenAt: serverTimestamp() } : {}),
-              ...(payRef ? { linkedTxId: payRef.id } : {})
-            };
-            batch.set(newRef, fullPayload);
-            addAuditToBatch(batch, 'create', 'transactions', newRef.id, null, fullPayload,
-              isForgiveCreate ? `تسجيل عفو فوري لـ ${payload.workerName}: معفى من ${amount.toLocaleString()} ج` : `إضافة عملية: ${amount.toLocaleString()} ج (${note || payload.project})`);
-
-            if (payRef && workerId) {
-              const payLabel = category === 'overtime' ? `💵 استلام نقدي للسهرة: ${note || 'سهرة'}` : `سداد نقدي فوري: ${note || catLabels[category]}`;
-              const payPayload = {
-                ...payload, ...bankPair, type: 'out', category: 'advance', amount, note: payLabel, status: 'approved',
-                linkedTxId: newRef.id, receiptId: null, hasReceipt: false, createdAt: serverTimestamp()
+            try {
+              let receiptId = null;
+              if (receiptData) {
+                const rRef = await addDoc(collection(db, "receipts"), { imageData: receiptData, createdBy: currentUser.uid, workerId: workerId || null, createdAt: serverTimestamp() });
+                receiptId = rRef.id;
+              }
+              const batch = writeBatch(db);
+              const newRef = doc(collection(db, "transactions"));
+              const payRef = (paidNow && workerId) ? doc(collection(db, "transactions")) : null;
+              const fullPayload = {
+                ...payload, receiptId, hasReceipt: !!receiptId, createdAt: serverTimestamp(),
+                ...(isForgiveCreate ? { forgivenAt: serverTimestamp() } : {}),
+                ...(payRef ? { linkedTxId: payRef.id } : {})
               };
-              batch.set(payRef, payPayload);
-              addAuditToBatch(batch, 'create', 'transactions', payRef.id, null, payPayload, `${payLabel} (${amount.toLocaleString()} ج)`);
+              batch.set(newRef, fullPayload);
+              addAuditToBatch(batch, 'create', 'transactions', newRef.id, null, fullPayload,
+                isForgiveCreate ? `تسجيل عفو فوري لـ ${payload.workerName}: معفى من ${amount.toLocaleString()} ج` : `إضافة عملية: ${amount.toLocaleString()} ج (${note || payload.project})`);
+
+              if (payRef && workerId) {
+                const payLabel = category === 'overtime' ? `💵 استلام نقدي للسهرة: ${note || 'سهرة'}` : `سداد نقدي فوري: ${note || catLabels[category]}`;
+                const payPayload = {
+                  ...payload, ...bankPair, type: 'out', category: 'advance', amount, note: payLabel, status: 'approved',
+                  linkedTxId: newRef.id, receiptId: null, hasReceipt: false, createdAt: serverTimestamp()
+                };
+                batch.set(payRef, payPayload);
+                addAuditToBatch(batch, 'create', 'transactions', payRef.id, null, payPayload, `${payLabel} (${amount.toLocaleString()} ج)`);
+              }
+              await batch.commit();
+            } catch (writeErr) {
+              if (isMaintenanceDeniedError(writeErr)) {
+                savedDueToMaint = true;
+                queueLocally();
+              } else {
+                throw writeErr;
+              }
             }
-            await batch.commit();
           }
 
           if (keepOpenForNew) {
@@ -3805,11 +3972,11 @@
             document.getElementById('calcQty').value = ''; document.getElementById('calcRate').value = '';
             document.getElementById('liveTafqeet').innerText = ''; document.getElementById('txNote').value = '';
             document.getElementById('txReceipt').value = ''; document.getElementById('txPaidNow').checked = false;
-            showToast('✅ تم الحفظ — أضف العملية التالية');
+            showToast(savedDueToMaint ? MAINT_OFFLINE_MSG : '✅ تم الحفظ — أضف العملية التالية', savedDueToMaint ? { error: true } : {});
             setTimeout(() => document.getElementById('txAmount').focus(), 80);
           } else {
             closeModal('txModal');
-            showToast(isForgiveCreate ? `🤝 تم تسجيل العفو الرسمي (معفى من ${amount.toLocaleString()} ج)` : (paidNow ? '✅ تم تسجيل الاستحقاق والسداد النقدي معاً' : '✅ تم تسجيل العملية'));
+            showToast(savedDueToMaint ? MAINT_OFFLINE_MSG : (isForgiveCreate ? `🤝 تم تسجيل العفو الرسمي (معفى من ${amount.toLocaleString()} ج)` : (paidNow ? '✅ تم تسجيل الاستحقاق والسداد النقدي معاً' : '✅ تم تسجيل العملية')), savedDueToMaint ? { error: true } : {});
           }
         }
       });

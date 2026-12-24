@@ -1,0 +1,653 @@
+// ⛔ STOP AI: قبل تعديل سطر واحد، اقرأ ملف AGENTS.md بالكامل والتزم بجميع قواعده.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function myDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function hasProfile() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function isActive() { return hasProfile() && myDoc().data.active == true; }
+    function isAdmin()  { return isActive() && myDoc().data.role == 'admin'; }
+    function isFounder() {
+      return isAdmin() && (
+        myDoc().data.get('isFounder', false) == true
+        || request.auth.token.email == 'mohamed5360mas@gmail.com'
+        || request.auth.token.email == '01000227438@revise.app'
+      );
+    }
+    function isMaintenanceLocked() {
+      return exists(/databases/$(database)/documents/settings/maintenance)
+        && get(/databases/$(database)/documents/settings/maintenance).data.get('enabled', false) == true;
+    }
+    function canWriteNow() {
+      return isFounder() || !isMaintenanceLocked();
+    }
+    function isStaff()  { return isActive() && myDoc().data.role in ['engineer', 'accountant']; }
+    function isWorker() { return isActive() && myDoc().data.role == 'worker'; }
+    function myProjects() { return myDoc().data.get('assignedProjects', []); }
+    function myAllowedUsers() { return myDoc().data.get('allowedUsers', []); }
+    function canAdd() { return myDoc().data.get('canAddExpenses', true) == true; }
+
+    function canAccessErp() {
+      return isAdmin() || (
+        isStaff() && myDoc().data.get('permissions', {}).get('canAccessErp', false) == true
+      );
+    }
+
+    function legacyCanApprove() {
+      return myDoc().data.get('permissions', {}).get('canApprove', false) == true;
+    }
+    function myApprovalMode() {
+      return isAdmin() ? 'admin'
+        : (isStaff() ? myDoc().data.get('approvalMode', legacyCanApprove() ? 'review' : 'none') : 'none');
+    }
+    function isReviewer() { return isStaff() && myApprovalMode() == 'review'; }
+    function isFullApprover() { return isStaff() && myApprovalMode() == 'full'; }
+    function canAnyApprove() { return isAdmin() || isReviewer() || isFullApprover(); }
+
+    function hasTargetWorker(data) {
+      return data.get('workerId', null) is string
+        && data.get('workerId', '') != ''
+        && exists(/databases/$(database)/documents/users/$(data.workerId));
+    }
+    function targetWorkerDoc(data) {
+      return get(/databases/$(database)/documents/users/$(data.workerId)).data;
+    }
+    function targetIsStaffOrAdmin(data) {
+      return hasTargetWorker(data)
+        && targetWorkerDoc(data).get('role', '') in ['admin', 'engineer', 'accountant'];
+    }
+    function targetDailyRate(data) {
+      return hasTargetWorker(data) && targetWorkerDoc(data).get('defaultDailyRate', 0) is number
+        ? targetWorkerDoc(data).get('defaultDailyRate', 0) : 0;
+    }
+
+    function validTxAmountCreate() {
+      return request.resource.data.amount is number && (
+        request.resource.data.amount > 0
+        || (request.resource.data.category == 'attendance' && request.resource.data.amount == 0)
+        || (request.resource.data.category == 'daily' && request.resource.data.status == 'pending' && request.resource.data.amount == 0)
+        || (request.resource.data.category == 'deduction' && request.resource.data.status == 'pending' && request.resource.data.amount >= 0)
+        || (isAdmin() && request.resource.data.category == 'deduction' && request.resource.data.status == 'forgiven' && request.resource.data.amount == 0)
+        || (isAdmin() && request.resource.data.category == 'income' && request.resource.data.get('orderDeductionAmt', 0) > 0 && request.resource.data.amount >= 0)
+        || (isAdmin() && request.resource.data.status == 'rejected' && request.resource.data.amount >= 0)
+      );
+    }
+
+    function validTxAmountUpdate() {
+      return request.resource.data.amount is number && (
+        request.resource.data.amount > 0
+        || (request.resource.data.category == 'attendance' && request.resource.data.amount == 0)
+        || (request.resource.data.status == 'forgiven' && request.resource.data.category == 'deduction' && request.resource.data.amount == 0)
+        || (isAdmin() && request.resource.data.category == 'income' && request.resource.data.get('orderDeductionAmt', 0) > 0 && request.resource.data.amount >= 0)
+        || (request.resource.data.status != 'approved' && request.resource.data.category in ['daily', 'deduction'] && request.resource.data.amount >= 0)
+      );
+    }
+
+    match /settings/{docId} {
+      allow read: if (isActive() && docId in ['company', 'maintenance'])
+        || (isFounder() && docId == 'drive_backup');
+      allow create, update: if (
+          docId == 'company'
+          && isAdmin() && canWriteNow()
+          && request.resource.data.keys().hasOnly([
+               'nameAr','nameEn','addressAr','addressEn','phone','email',
+               'logo','stamp','signature','showStamp','showSignature',
+               'workStart','workEnd','graceMinutes','updatedAt','schemaVer'])
+        ) || (
+          docId == 'maintenance'
+          && isFounder()
+          && request.resource.data.keys().hasOnly([
+               'enabled','message','updatedAt','updatedBy','schemaVer'])
+        ) || (
+          docId == 'drive_backup'
+          && isFounder()
+        );
+      allow delete: if isFounder() && docId == 'drive_backup';
+    }
+
+    match /uiPrefs/{uid} {
+      allow read: if (signedIn() && me() == uid) || isFounder();
+      allow create, update: if (isActive() && me() == uid && canWriteNow()) || isFounder();
+      allow delete: if isFounder();
+    }
+
+    match /site_inventory/{invId} {
+      allow read: if isAdmin() || canAccessErp() || (isStaff() && resource.data.projectId in myProjects());
+      allow create, update: if (
+          ((isAdmin() || canAccessErp() || (isStaff() && canAdd() && request.resource.data.projectId in myProjects()))
+            && canWriteNow())
+          || isFounder()
+        )
+        && !request.resource.data.keys().hasAny([
+             'price','unitPrice','cost','unitCost','amount','total','totalCost','rate','vatAmt']);
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    // founder_scope / private_ledgers (strictly isolated)
+    match /private_ledger/{docId} {
+      allow read, write: if isFounder();
+    }
+
+    match /personal_categories/{docId} {
+      allow read, write: if isFounder();
+    }
+
+    match /personal_tx/{docId} {
+      allow read, write: if isFounder();
+    }
+
+    match /users/{uid} {
+      allow read: if (signedIn() && me() == uid)
+        || isAdmin()
+        || (isStaff() && uid in myAllowedUsers())
+        || (isFullApprover() && resource.data.role == 'worker');
+      allow create: if isAdmin() && canWriteNow()
+        && request.resource.data.keys().hasOnly([
+             'name','phone','loginPhone','role','active','canAddExpenses',
+             'assignedProjects','allowedUsers','permissions','defaultDailyRate',
+             'monthlySalary','payMode','attendanceEnabled','approvalMode','createdAt','schemaVer'])
+        && request.resource.data.role in ['admin','engineer','accountant','worker']
+        && request.resource.data.active == true
+        && request.resource.data.name is string
+        && request.resource.data.phone is string;
+      allow update: if (isAdmin() && canWriteNow() && (
+        (
+          me() != uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly([
+                 'active','canAddExpenses','assignedProjects','allowedUsers','permissions',
+                 'name','phone','role','defaultDailyRate','monthlySalary','payMode',
+                 'attendanceEnabled','approvalMode','periodClosedAt','periodClosedDate','periodHistory','schemaVer'])
+          && request.resource.data.role in ['admin','engineer','accountant','worker']
+        ) || (
+          me() == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly([
+                 'name','phone','defaultDailyRate','monthlySalary','payMode',
+                 'attendanceEnabled','periodClosedAt','periodClosedDate','periodHistory','schemaVer'])
+        )
+      )) || isFounder();
+      allow delete: if false;
+    }
+
+    match /projects/{pid} {
+      allow get: if isAdmin() || canAccessErp() || (isStaff() && pid in myProjects()) || (isWorker() && pid in myProjects());
+      allow list: if isAdmin() || canAccessErp() || isStaff() || isWorker();
+      allow create: if (
+          isAdmin() && canWriteNow()
+          && request.resource.data.keys().hasOnly(['name','category','isFavorite','visible','archived','createdAt','schemaVer'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 100
+        ) || isFounder();
+      allow update: if (
+          isAdmin() && canWriteNow()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly([
+                 'name','category','isFavorite','visible','archived',
+                 'frozenSnapshot','frozenAt','frozenBy','unlockedForEdit','unlockReason','unlockedAt','unlockedBy','schemaVer'])
+        ) || isFounder();
+      allow delete: if isFounder();
+    }
+
+    match /accounts/{aid} {
+      allow read: if isAdmin() || canAccessErp() || (isStaff() && resource.data.hiddenFromStaff == false);
+      allow create: if (
+          isAdmin() && canWriteNow()
+          && request.resource.data.keys().hasOnly(['projectId','name','hiddenFromStaff','archived','createdAt','schemaVer'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 100
+        ) || isFounder();
+      allow update: if (
+          isAdmin() && canWriteNow()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','hiddenFromStaff','archived','schemaVer'])
+        ) || isFounder();
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /transactions/{tid} {
+      allow read: if isAdmin()
+        || canAccessErp()
+        || (canAnyApprove() && !isAdmin() && resource.data.deleted == false && (
+              resource.data.projectId in myProjects()
+              || resource.data.createdBy == me()
+              || resource.data.workerId == me()
+           ))
+        || (isStaff() && resource.data.deleted == false && (
+              resource.data.createdBy == me()
+              || resource.data.workerId == me()
+              || (resource.data.workerId in myAllowedUsers() && resource.data.projectId in myProjects())
+           ))
+        || (isWorker() && resource.data.deleted == false && (
+              resource.data.workerId == me()
+              || resource.data.createdBy == me()
+           ));
+
+      allow create: if isFounder() || (canWriteNow() && (
+        (
+          isAdmin()
+          && request.resource.data.keys().hasOnly([
+               'type','category','costGroup','paymentMethod','statementId',
+               'bankAccountId','bankAccountName',
+               'orderDeductionAmt','orderDeductionTaxAmt','orderDeductionExpAmt','orderDeductionNote',
+               'isRetentionRelease','guaranteeId',
+               'supplierId','supplierName','supplierInvoiceId','isSupplierSettlement',
+               'subcontractorId','subcontractorName',
+               'checkId','checkNo',
+               'projectId','project','accountId','accountName',
+               'workerId','workerName','txDate','amount','note','deleted','deletedByName',
+               'status','rejectReason','approvedBy','approvedByName',
+               'forgivenAmount','forgivenAt','forgivenBy','forgivenByName',
+               'reviewState','reviewedBy','reviewedByName','reviewedAt','reviewNote',
+               'linkedTxId','transferPeerId','transferPeerName','transferPeerProjectId',
+               'transferPeerProjectName','transferDirection',
+               'periodTag','isCustodySettlement','rateModifiedByApprover','expectedDailyRate',
+               'isPriorProjectAdjustment','adjustmentReason','schemaVer',
+               'createdBy','createdByName','createdByRole','createdAt','clientTs',
+               'updatedBy','updatedAt','editedByStaff','prevAmount','editedAt',
+               'receiptId','hasReceipt','isAttendance','checkInTime','checkOutTime',
+               'lateMinutes','isLateDeduction'])
+          && request.resource.data.type in ['in','out']
+          && request.resource.data.status in ['approved','pending','rejected','forgiven']
+          && request.resource.data.category in [
+               'general','daily','meters','lump_sum','advance','deduction',
+               'material_purchase','custody','custody_return','carry_forward',
+               'overtime','salary','attendance','income',
+               'supplier_payment','subcontractor_payment','prior_project_adjustment']
+          && validTxAmountCreate()
+        ) || (
+          isStaff() && canAdd()
+          && request.resource.data.keys().hasOnly([
+               'type','category','costGroup','projectId','project','accountId','accountName',
+               'workerId','workerName','txDate','amount','note','deleted',
+               'status','createdBy','createdByName','createdByRole','createdAt',
+               'clientTs','receiptId','hasReceipt','isAttendance','checkInTime',
+               'checkOutTime','lateMinutes','isLateDeduction','schemaVer'])
+          && request.resource.data.createdBy == me()
+          && request.resource.data.createdByName == myDoc().data.name
+          && request.resource.data.createdByRole == myDoc().data.role
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.deleted == false
+          && request.resource.data.status == 'pending'
+          && request.resource.data.type == 'out'
+          && request.resource.data.category in [
+               'general','daily','meters','lump_sum','advance','deduction',
+               'material_purchase','attendance']
+          && validTxAmountCreate()
+          && request.resource.data.note is string
+          && request.resource.data.note.size() <= 500
+          && request.resource.data.projectId in myProjects()
+          && get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.get('archived', false) != true
+        ) || (
+          isWorker()
+          && request.resource.data.keys().hasOnly([
+               'type','category','costGroup','projectId','project','accountId','accountName',
+               'workerId','workerName','txDate','amount','note','deleted',
+               'status','createdBy','createdByName','createdByRole','createdAt',
+               'clientTs','receiptId','hasReceipt','isAttendance','checkInTime',
+               'checkOutTime','lateMinutes','isLateDeduction','schemaVer'])
+          && request.resource.data.createdBy == me()
+          && request.resource.data.createdByName == myDoc().data.name
+          && request.resource.data.createdByRole == 'worker'
+          && request.resource.data.workerId == me()
+          && request.resource.data.workerName == myDoc().data.name
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.deleted == false
+          && request.resource.data.status == 'pending'
+          && request.resource.data.type == 'out'
+          && request.resource.data.category in ['material_purchase','daily','deduction','attendance']
+          && validTxAmountCreate()
+          && request.resource.data.note is string
+          && request.resource.data.note.size() <= 500
+          && request.resource.data.projectId in myProjects()
+          && get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.get('archived', false) != true
+        )
+      ));
+
+      allow update: if isFounder() || (canWriteNow() && (
+        (
+          isAdmin()
+          && validTxAmountUpdate()
+          && !request.resource.data.diff(resource.data).affectedKeys()
+               .hasAny(['createdBy','createdByName','createdAt'])
+        ) || (
+          isReviewer()
+          && resource.data.status == 'pending'
+          && resource.data.deleted == false
+          && resource.data.createdBy != me()
+          && resource.data.projectId in myProjects()
+          && resource.data.get('createdByRole', 'engineer') in ['engineer', 'worker']
+          && !(resource.data.category in ['overtime','salary','custody','custody_return','carry_forward','attendance','supplier_payment','subcontractor_payment'])
+          && !targetIsStaffOrAdmin(resource.data)
+          && request.resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['reviewState','reviewedBy','reviewedByName','reviewedAt','reviewNote','updatedBy','updatedAt','schemaVer'])
+          && request.resource.data.reviewState in ['reviewed','flagged']
+          && request.resource.data.reviewedBy == me()
+          && request.resource.data.reviewedByName == myDoc().data.name
+          && request.resource.data.reviewedAt == request.time
+          && (request.resource.data.reviewState != 'flagged'
+              || (request.resource.data.reviewNote is string
+                  && request.resource.data.reviewNote.size() > 0
+                  && request.resource.data.reviewNote.size() <= 300))
+          && request.resource.data.updatedBy == me()
+          && request.resource.data.updatedAt == request.time
+        ) || (
+          isFullApprover()
+          && resource.data.status == 'pending'
+          && resource.data.deleted == false
+          && resource.data.createdBy != me()
+          && resource.data.projectId in myProjects()
+          && resource.data.get('createdByRole', 'engineer') in ['engineer', 'worker']
+          && !(resource.data.category in ['overtime','salary','custody','custody_return','carry_forward','attendance','supplier_payment','subcontractor_payment'])
+          && !targetIsStaffOrAdmin(resource.data)
+          && request.resource.data.updatedBy == me()
+          && request.resource.data.updatedAt == request.time
+          && (
+            (
+              request.resource.data.status == 'pending'
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['reviewState','reviewedBy','reviewedByName','reviewedAt','reviewNote','updatedBy','updatedAt','schemaVer'])
+              && request.resource.data.reviewState in ['reviewed','flagged']
+              && request.resource.data.reviewedBy == me()
+              && request.resource.data.reviewedByName == myDoc().data.name
+              && request.resource.data.reviewedAt == request.time
+              && (request.resource.data.reviewState != 'flagged'
+                  || (request.resource.data.reviewNote is string
+                      && request.resource.data.reviewNote.size() > 0
+                      && request.resource.data.reviewNote.size() <= 300))
+            ) || (
+              request.resource.data.status in ['approved','rejected']
+              && request.resource.data.approvedBy == me()
+              && request.resource.data.approvedByName == myDoc().data.name
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['status','rejectReason','approvedBy','approvedByName','updatedBy','updatedAt','amount','note','rateModifiedByApprover','expectedDailyRate','schemaVer'])
+              && !(request.resource.data.status == 'rejected' && resource.data.category == 'deduction')
+              && (
+                resource.data.category in ['daily', 'deduction']
+                || !request.resource.data.diff(resource.data).affectedKeys()
+                     .hasAny(['amount','note','rateModifiedByApprover','expectedDailyRate'])
+              )
+              && (
+                request.resource.data.status != 'approved'
+                || (
+                  request.resource.data.amount is number
+                  && request.resource.data.amount > 0
+                  && (
+                    resource.data.category != 'daily'
+                    || (targetDailyRate(resource.data) > 0 && request.resource.data.amount <= targetDailyRate(resource.data))
+                  )
+                )
+              )
+            )
+          )
+        ) || (
+          isStaff() && canAdd()
+          && resource.data.createdBy == me()
+          && resource.data.status == 'pending'
+          && resource.data.deleted == false
+          && request.resource.data.status == 'pending'
+          && request.resource.data.updatedBy == me()
+          && request.resource.data.updatedAt == request.time
+          && get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.get('archived', false) != true
+          && (
+            (
+              request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['category','costGroup','projectId','project','accountId','accountName','workerId','workerName','txDate','amount','note','receiptId','hasReceipt','editedByStaff','prevAmount','editedAt','checkInTime','checkOutTime','lateMinutes','updatedBy','updatedAt','schemaVer'])
+              && request.resource.data.editedByStaff == true
+              && request.resource.data.deleted == false
+              && request.resource.data.category in ['general','daily','meters','lump_sum','advance','deduction','material_purchase','attendance']
+              && validTxAmountUpdate()
+              && request.resource.data.note is string
+              && request.resource.data.note.size() <= 500
+              && request.resource.data.projectId in myProjects()
+            ) || (
+              request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['deleted','deletedByName','updatedBy','updatedAt','schemaVer'])
+              && request.resource.data.deleted == true
+            )
+          )
+        )
+      ));
+
+      allow delete: if (isAdmin() && resource.data.deleted == true && canWriteNow()) || isFounder();
+    }
+
+    match /project_contracts/{pid} {
+      allow read: if canAccessErp();
+      allow create, update: if (canAccessErp() && canWriteNow() && request.resource.data.projectId == pid) || isFounder();
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /project_site_boq/{pid} {
+      allow read: if canAccessErp() || (isStaff() && pid in myProjects());
+      allow create, update: if (canAccessErp() && canWriteNow() && request.resource.data.projectId == pid) || isFounder();
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /project_statements/{sid} {
+      allow read: if canAccessErp();
+      allow create: if (canAccessErp() && canWriteNow()
+        && request.resource.data.projectId is string
+        && request.resource.data.no is number
+        && request.resource.data.no >= 1
+        && (isAdmin() || request.resource.data.get('status', 'draft') == 'draft')) || isFounder();
+      allow update: if (canAccessErp() && canWriteNow()
+        && request.resource.data.projectId == resource.data.projectId
+        && request.resource.data.no is number
+        && request.resource.data.no >= 1
+        && (isAdmin() || (
+              resource.data.get('status', 'draft') != 'locked'
+              && request.resource.data.get('status', 'draft') == 'draft'
+           ))) || isFounder();
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /quantity_requests/{qid} {
+      allow read: if canAccessErp()
+        || (isStaff() && (resource.data.createdBy == me() || resource.data.projectId in myProjects()));
+
+      allow create: if isFounder() || (canWriteNow() && (
+        (
+          canAccessErp()
+          && request.resource.data.projectId is string
+          && request.resource.data.qty is number
+          && request.resource.data.qty > 0
+          && request.resource.data.status in ['pending','approved']
+        ) || (
+          isStaff() && canAdd()
+          && request.resource.data.keys().hasOnly([
+               'projectId','projectName','boqItemId','boqItemName','unit','mode',
+               'qty','txDate','note','status','receiptId','hasReceipt',
+               'createdBy','createdByName','createdByRole','createdAt','schemaVer'])
+          && request.resource.data.createdBy == me()
+          && request.resource.data.createdByName == myDoc().data.name
+          && request.resource.data.createdByRole == myDoc().data.role
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.status == 'pending'
+          && request.resource.data.mode in ['delta','cumulative']
+          && request.resource.data.qty is number
+          && request.resource.data.qty > 0
+          && request.resource.data.boqItemId is string
+          && request.resource.data.projectId in myProjects()
+          && get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.get('archived', false) != true
+        )
+      ));
+
+      allow update: if isFounder() || (canWriteNow() && (
+        (
+          canAccessErp()
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.status in ['pending','approved','rejected']
+        ) || (
+          isStaff() && canAdd()
+          && resource.data.createdBy == me()
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.projectId == resource.data.projectId
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['qty','mode','txDate','note','receiptId','hasReceipt','updatedBy','updatedAt','schemaVer'])
+          && request.resource.data.qty is number
+          && request.resource.data.qty > 0
+          && request.resource.data.updatedBy == me()
+          && request.resource.data.updatedAt == request.time
+        )
+      ));
+
+      allow delete: if isFounder() || (canWriteNow() && (isAdmin() || (isStaff() && resource.data.createdBy == me() && resource.data.status == 'pending')));
+    }
+
+    match /daily_reports/{rid} {
+      allow read: if canAccessErp()
+        || (isStaff() && resource.data.projectId in myProjects());
+
+      allow create: if isFounder() || (canWriteNow() && (
+          isAdmin()
+          || (isStaff() && canAdd() && request.resource.data.projectId in myProjects()
+              && get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.get('archived', false) != true)
+        )
+        && request.resource.data.keys().hasOnly([
+             'projectId','projectName','txDate','works','workersCount','autoWorkersCount',
+             'materials','notes','receiptId','hasReceipt',
+             'createdBy','createdByName','createdByRole','createdAt','schemaVer'])
+        && request.resource.data.createdBy == me()
+        && request.resource.data.createdByName == myDoc().data.name
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.works is string
+        && request.resource.data.works.size() > 0
+        && request.resource.data.works.size() <= 1500);
+
+      allow update: if isFounder() || (canWriteNow() && (isAdmin() || (
+        isStaff() && canAdd()
+        && resource.data.createdBy == me()
+        && resource.data.projectId in myProjects()
+        && request.resource.data.projectId == resource.data.projectId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['works','workersCount','materials','notes','receiptId','hasReceipt','updatedBy','updatedAt','schemaVer'])
+        && request.resource.data.updatedBy == me()
+        && request.resource.data.updatedAt == request.time
+      )));
+
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /suppliers/{supId} {
+      allow read: if canAccessErp();
+      allow create, update: if (canAccessErp() && canWriteNow()) || isFounder();
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /supplier_invoices/{invId} {
+      allow read: if canAccessErp();
+      allow create, update: if (canAccessErp() && canWriteNow()) || isFounder();
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /subcontractors/{subId} {
+      allow read: if canAccessErp()
+        || (isActive() && resource.data.linkedUserId == me());
+      allow create, update: if ((canAccessErp() && canWriteNow()) || isFounder())
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0;
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /tenders/{tid} {
+      allow read: if canAccessErp();
+      allow create, update: if (canAccessErp() && canWriteNow()) || isFounder();
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /bank_accounts/{bid} {
+      allow read: if isAdmin();
+      allow create, update, delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /treasury_entries/{teid} {
+      allow read: if isAdmin();
+      allow create, update, delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /checks/{cid} {
+      allow read: if isAdmin();
+      allow create, update, delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /fixed_expenses/{fid} {
+      allow read: if isAdmin();
+      allow create, update, delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /equipment_rentals/{eid} {
+      allow read: if isAdmin();
+      allow create, update, delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /receipts/{rid} {
+      allow read: if isAdmin()
+        || (resource.data.get('adminOnly', false) != true && (
+              canAccessErp() || canAnyApprove()
+              || (isActive() && resource.data.createdBy == me())
+              || (isWorker() && resource.data.workerId == me())
+           ));
+      allow create: if isFounder() || (isActive() && canWriteNow()
+        && request.resource.data.keys().hasOnly(['imageData','createdBy','workerId','createdAt','adminOnly','schemaVer'])
+        && (!('adminOnly' in request.resource.data) || isAdmin())
+        && request.resource.data.createdBy == me()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.imageData is string
+        && request.resource.data.imageData.size() < 500000);
+      allow update: if isFounder();
+      allow delete: if (isAdmin() && canWriteNow()) || isFounder();
+    }
+
+    match /audit_logs/{lid} {
+      allow read: if isAdmin();
+      allow create: if isActive() && canWriteNow()
+        && request.resource.data.keys().hasOnly([
+             'actorUid','actorName','actorRole','action','collectionName',
+             'docId','before','after','summary','tsMs','reverted','createdAt','schemaVer'])
+        && request.resource.data.actorUid == me()
+        && request.resource.data.actorName == myDoc().data.name
+        && request.resource.data.actorRole == myDoc().data.role
+        && request.resource.data.action in ['create','update','delete']
+        && request.resource.data.collectionName in [
+             'transactions','projects','accounts','project_contracts','project_statements',
+             'suppliers','supplier_invoices','subcontractors','tenders',
+             'bank_accounts','treasury_entries','checks','fixed_expenses','equipment_rentals',
+             'site_inventory','settings']
+        && (
+             isAdmin()
+             || request.resource.data.collectionName == 'transactions'
+             || (isStaff() && request.resource.data.collectionName == 'site_inventory')
+             || (canAccessErp() && request.resource.data.collectionName in [
+                  'project_contracts','project_statements','suppliers',
+                  'supplier_invoices','subcontractors','tenders'])
+           )
+        && request.resource.data.docId is string && request.resource.data.docId.size() <= 120
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 300
+        && request.resource.data.reverted == false
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() && canWriteNow()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reverted','undoneBy','undoneAt','schemaVer'])
+        && request.resource.data.reverted is bool;
+      allow delete: if false;
+    }
+
+    match /redo_snapshots/{rid} {
+      allow read: if isAdmin();
+      allow create, delete: if (isAdmin() && canWriteNow()) || isFounder();
+      allow update: if isFounder();
+    }
+  }
+}
