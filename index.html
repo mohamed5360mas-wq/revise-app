@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- ⛔ STOP AI: قبل تعديل سطر واحد، اقرأ ملف AGENTS.md بالكامل والتزم بجميع قواعده. -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
@@ -1126,8 +1127,10 @@
         <button type="button" onclick="closeModal('errorLogModal')" class="sm secondary">✕</button>
       </div>
       <div id="errDiagSummary" class="erp-sumbox" style="margin-top:0; margin-bottom:10px; font-size:12px;"></div>
+      <div id="balFpDiagBox" class="erp-sumbox hidden" style="margin-top:0; margin-bottom:10px; font-size:12px;"></div>
       <div id="errLogList" style="max-height:260px; overflow-y:auto; font-size:12px;"></div>
-      <div class="row" style="margin-top:12px;">
+      <div class="row" style="margin-top:12px; flex-wrap:wrap; gap:6px;">
+        <button type="button" onclick="runManualBalanceFingerprintCheck()" class="secondary" style="flex:1 1 100%; font-weight:bold;">🔍 فحص بصمة الأرصدة (3-Way)</button>
         <button type="button" onclick="copyErrorLogReport()" class="gold" style="flex:1.4;">📋 نسخ التقرير لإرساله</button>
         <button type="button" onclick="clearErrorLogReport()" class="secondary" style="flex:1;">🗑️ مسح السجل</button>
       </div>
@@ -1174,6 +1177,10 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const APP_VER = '15.1';
+    let erpSchemaMod = null;
+    const erpSchemaReady = import('./erp-schema.js')
+      .then((m) => { erpSchemaMod = m.default || m; window.ReviseSchema = erpSchemaMod; return erpSchemaMod; })
+      .catch((e) => { console.warn('erp-schema load:', e?.message || e); return null; });
     const FOUNDER_PHONE = '01000227438';
     const FOUNDER_EMAIL = 'mohamed5360mas@gmail.com';
     const ALLOWED_TT_COLS = ['transactions', 'projects', 'accounts'];
@@ -1804,7 +1811,17 @@
       logClientError,
       openErpView: (viewName, opts = {}) => window.openErpView(viewName, opts),
       refreshErpView: () => renderActiveErpView(),
-      onErpDataChanged: () => onErpDataChanged()
+      onErpDataChanged: () => onErpDataChanged(),
+      getSchema: () => erpSchemaMod || window.ReviseSchema || null,
+      normalizeRecord: (colName, docData) => {
+        const s = erpSchemaMod || window.ReviseSchema;
+        return s && typeof s.normalizeRecord === 'function' ? s.normalizeRecord(colName, docData) : docData;
+      },
+      withSchemaVer: (rec) => {
+        const s = erpSchemaMod || window.ReviseSchema;
+        return s && typeof s.withSchemaVer === 'function' ? s.withSchemaVer(rec) : rec;
+      },
+      getBalanceFingerprint: () => computeBalanceFingerprint()
     };
     window.ReviseCore = ReviseCore;
 
@@ -1933,18 +1950,286 @@
       window.openErpView(viewName, { projectId: currentProjId });
     };
 
+    let lastBalFpReport = null;
+    let balFpAutoScheduled = false;
+    const BAL_FP_PREFIX = 'revise_bal_fp_v_';
+    const BAL_FP_CHECKED_KEY = () => `revise_bal_fp_checked_${APP_VER}`;
+    const BAL_FP_STORAGE_KEY = () => `${BAL_FP_PREFIX}${APP_VER}`;
+
+    function getTxLastModMs(t) {
+      if (!t) return 0;
+      const uMs = t.updatedAt?.seconds ? t.updatedAt.seconds * 1000 : 0;
+      const cMs = t.createdAt?.seconds ? t.createdAt.seconds * 1000 : 0;
+      const clMs = Number(t.clientTs || 0) || 0;
+      const dMs = t.txDate ? (Date.parse(t.txDate) || 0) : 0;
+      return Math.max(uMs, cMs, clMs, dMs);
+    }
+
+    function getPreviousBalFpBaseline() {
+      try {
+        const curRaw = localStorage.getItem(BAL_FP_STORAGE_KEY());
+        if (curRaw) return JSON.parse(curRaw);
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(BAL_FP_PREFIX) && k !== BAL_FP_STORAGE_KEY()) keys.push(k);
+        }
+        keys.sort().reverse();
+        for (const k of keys) {
+          const raw = localStorage.getItem(k);
+          if (raw) return JSON.parse(raw);
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    // بصمة الأرصدة الثلاثية: تعتمد على دوال الحساب الحالية بدون تعديل أي معادلة محاسبية وبدون لمس private_ledger أو personal_tx
+    function computeBalanceFingerprint() {
+      const finLoaded = Boolean(erpFinanceMod && typeof erpFinanceMod.calcBankBalance === 'function');
+      const supInvs = (finLoaded && typeof erpFinanceMod.getSupplierInvoices === 'function') ? (erpFinanceMod.getSupplierInvoices() || []) : [];
+      const treasury = (finLoaded && typeof erpFinanceMod.getTreasuryEntries === 'function') ? (erpFinanceMod.getTreasuryEntries() || []) : [];
+
+      const projIds = new Set();
+      projects.forEach((p) => { if (p && p.id) projIds.add(p.id); });
+      allTxs.forEach((t) => { if (t && t.deleted !== true && t.projectId) projIds.add(t.projectId); });
+      projIds.add('general');
+
+      const projMap = {};
+      let totalProjIn = 0, totalProjOut = 0, totalProjNet = 0;
+      let txTotalCount = 0, globalLastModMs = 0;
+
+      allTxs.forEach((t) => {
+        if (!t || t.deleted === true) return;
+        txTotalCount += 1;
+        const lm = getTxLastModMs(t);
+        if (lm > globalLastModMs) globalLastModMs = lm;
+      });
+
+      [...projIds].sort().forEach((pid) => {
+        const pObj = projects.find((p) => p.id === pid);
+        const pTxs = allTxs.filter((t) => t && t.deleted !== true && t.projectId === pid);
+        let approvedCount = 0, lastModMs = 0;
+        pTxs.forEach((t) => {
+          if (t.status === 'approved') approvedCount += 1;
+          const lm = getTxLastModMs(t);
+          if (lm > lastModMs) lastModMs = lm;
+        });
+        const pSupInvs = supInvs.filter((inv) => inv && inv.projectId === pid);
+        const dataHash = `${pTxs.length}:${approvedCount}:${lastModMs}:${pSupInvs.length}`;
+
+        let inSum = 0, outSum = 0, net = 0, counted = 0;
+        if (canSeeTotals()) {
+          const genSt = getAccountStats('__general__', pid);
+          inSum = round2(inSum + genSt.inSum);
+          outSum = round2(outSum + genSt.outSum);
+          net = round2(net + genSt.net);
+          counted += genSt.count;
+          accounts.filter((a) => a && a.projectId === pid).forEach((a) => {
+            const st = getAccountStats(a.id, pid);
+            inSum = round2(inSum + st.inSum);
+            outSum = round2(outSum + st.outSum);
+            net = round2(net + st.net);
+            counted += st.count;
+          });
+        }
+        const unpaidCustodyDiff = canSeeTotals() ? getProjectUnpaidCustodyDiff(pid) : 0;
+        const supplierCostTotal = (finLoaded && typeof erpFinanceMod.getProjectSupplierCosts === 'function')
+          ? round2(erpFinanceMod.getProjectSupplierCosts(pid).total)
+          : null;
+
+        projMap[pid] = {
+          name: pObj?.name || (pid === 'general' ? 'عام' : pid),
+          txCount: pTxs.length,
+          approvedCount,
+          lastModMs,
+          dataHash,
+          counted,
+          inSum,
+          outSum,
+          net,
+          unpaidCustodyDiff,
+          supplierCostTotal
+        };
+        totalProjIn = round2(totalProjIn + inSum);
+        totalProjOut = round2(totalProjOut + outSum);
+        totalProjNet = round2(totalProjNet + net);
+      });
+
+      const totalUnpaidWorkers = canSeeTotals() ? getTotalUnpaidWorkers() : 0;
+      const totalTeamCustody = canSeeTotals() ? getTotalTeamCustody() : 0;
+
+      let totalBankBalance = null, totalSupplierBalance = null, totalSubBalance = null;
+      if (finLoaded) {
+        const banks = erpFinanceMod.getBankAccounts ? (erpFinanceMod.getBankAccounts() || []) : [];
+        totalBankBalance = round2(banks.reduce((s, acc) => s + Number(erpFinanceMod.calcBankBalance(acc).balance || 0), 0));
+        const sups = erpFinanceMod.getSuppliers ? (erpFinanceMod.getSuppliers() || []) : [];
+        totalSupplierBalance = round2(sups.reduce((s, sup) => s + Number(erpFinanceMod.calcSupplierAccount(sup.id).balance || 0), 0));
+        const subs = erpFinanceMod.getSubcontractors ? (erpFinanceMod.getSubcontractors() || []) : [];
+        totalSubBalance = round2(subs.reduce((s, sub) => s + Number(erpFinanceMod.calcSubcontractorAccount(sub).balance || 0), 0));
+      }
+
+      const workersCount = usersList.filter((u) => u && u.role === 'worker').length;
+      const globalDataHash = `${txTotalCount}:${globalLastModMs}:${supInvs.length}:${treasury.length}:${workersCount}:${finLoaded ? 1 : 0}`;
+
+      return {
+        appVersion: APP_VER,
+        schemaVer: (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1,
+        generatedAt: new Date().toISOString(),
+        role: userRole,
+        financeLoaded: finLoaded,
+        globalDataHash,
+        summary: {
+          projectCount: Object.keys(projMap).length,
+          txTotalCount,
+          lastModMs: globalLastModMs,
+          totalProjIn,
+          totalProjOut,
+          totalProjNet,
+          totalUnpaidWorkers,
+          totalTeamCustody,
+          totalBankBalance,
+          totalSupplierBalance,
+          totalSubBalance
+        },
+        projects: projMap
+      };
+    }
+
+    function compareBalanceFingerprints(prev, curr) {
+      if (!prev || !prev.projects || !curr || !curr.projects) {
+        return { status: 'baseline_created', mismatches: [], changedProjects: [] };
+      }
+      const mismatches = [];
+      const changedProjects = [];
+      const eps = 0.01;
+      const diffNum = (a, b) => Math.abs(Number(a || 0) - Number(b || 0)) > eps;
+
+      Object.keys(curr.projects).forEach((pid) => {
+        const pPrev = prev.projects[pid];
+        const pCurr = curr.projects[pid];
+        if (!pPrev) {
+          changedProjects.push(pid);
+          return;
+        }
+        if (pPrev.dataHash !== pCurr.dataHash) {
+          changedProjects.push(pid);
+          return;
+        }
+        if (diffNum(pPrev.inSum, pCurr.inSum)) mismatches.push(`${pCurr.name}: وارد المشروع (${pPrev.inSum} ← ${pCurr.inSum})`);
+        if (diffNum(pPrev.outSum, pCurr.outSum)) mismatches.push(`${pCurr.name}: منصرف المشروع (${pPrev.outSum} ← ${pCurr.outSum})`);
+        if (diffNum(pPrev.net, pCurr.net)) mismatches.push(`${pCurr.name}: صافي المشروع (${pPrev.net} ← ${pCurr.net})`);
+        if (diffNum(pPrev.unpaidCustodyDiff, pCurr.unpaidCustodyDiff)) mismatches.push(`${pCurr.name}: فرق العهد (${pPrev.unpaidCustodyDiff} ← ${pCurr.unpaidCustodyDiff})`);
+        if (pPrev.supplierCostTotal !== null && pCurr.supplierCostTotal !== null && diffNum(pPrev.supplierCostTotal, pCurr.supplierCostTotal)) {
+          mismatches.push(`${pCurr.name}: تكلفة الموردين (${pPrev.supplierCostTotal} ← ${pCurr.supplierCostTotal})`);
+        }
+      });
+
+      if (prev.globalDataHash === curr.globalDataHash && prev.financeLoaded === curr.financeLoaded && prev.summary && curr.summary) {
+        if (diffNum(prev.summary.totalUnpaidWorkers, curr.summary.totalUnpaidWorkers)) {
+          mismatches.push(`مستحقات العمالة (${prev.summary.totalUnpaidWorkers} ← ${curr.summary.totalUnpaidWorkers})`);
+        }
+        if (diffNum(prev.summary.totalTeamCustody, curr.summary.totalTeamCustody)) {
+          mismatches.push(`عهد الفريق (${prev.summary.totalTeamCustody} ← ${curr.summary.totalTeamCustody})`);
+        }
+        if (prev.summary.totalBankBalance !== null && curr.summary.totalBankBalance !== null && diffNum(prev.summary.totalBankBalance, curr.summary.totalBankBalance)) {
+          mismatches.push(`رصيد الخزينة/البنوك (${prev.summary.totalBankBalance} ← ${curr.summary.totalBankBalance})`);
+        }
+        if (prev.summary.totalSupplierBalance !== null && curr.summary.totalSupplierBalance !== null && diffNum(prev.summary.totalSupplierBalance, curr.summary.totalSupplierBalance)) {
+          mismatches.push(`رصيد الموردين (${prev.summary.totalSupplierBalance} ← ${curr.summary.totalSupplierBalance})`);
+        }
+        if (prev.summary.totalSubBalance !== null && curr.summary.totalSubBalance !== null && diffNum(prev.summary.totalSubBalance, curr.summary.totalSubBalance)) {
+          mismatches.push(`رصيد مقاولي الباطن (${prev.summary.totalSubBalance} ← ${curr.summary.totalSubBalance})`);
+        }
+      }
+
+      return {
+        status: mismatches.length ? 'mismatch' : 'ok',
+        mismatches,
+        changedProjects
+      };
+    }
+
+    function renderBalFpBox(rep) {
+      const box = document.getElementById('balFpDiagBox');
+      if (!box) return;
+      if (!rep) { box.classList.add('hidden'); return; }
+      const s = rep.fp?.summary || {};
+      const statusTxt = rep.cmp.status === 'mismatch'
+        ? `⚠️ اكتُشف ${rep.cmp.mismatches.length} انحراف بدون تغيّر في dataHash`
+        : (rep.cmp.status === 'baseline_created' ? 'ℹ️ تم تسجيل خط الأساس الأول' : '✅ جميع الأرصدة متطابقة');
+      const statusCol = rep.cmp.status === 'mismatch' ? 'var(--red)' : (rep.cmp.status === 'ok' ? 'var(--green)' : 'var(--primary)');
+      box.innerHTML = `
+        <div class="erp-sumline"><span>بصمة الأرصدة (${esc(rep.mode === 'manual' ? 'يدوي' : 'تلقائي صامت')})</span><strong style="color:${statusCol};">${statusTxt}</strong></div>
+        <div class="erp-sumline"><span>مشاريع مفحوصة / متغيّرة البيانات (تم تجاوزها)</span><strong>${s.projectCount || 0} / ${rep.cmp.changedProjects.length}</strong></div>
+        <div class="erp-sumline"><span>صافي المشاريع / مستحقات عمالة / عهد فريق</span><strong>${Number(s.totalProjNet || 0).toLocaleString()} / ${Number(s.totalUnpaidWorkers || 0).toLocaleString()} / ${Number(s.totalTeamCustody || 0).toLocaleString()}</strong></div>
+        ${rep.fp?.financeLoaded ? `<div class="erp-sumline"><span>خزينة / موردون / باطن</span><strong>${Number(s.totalBankBalance || 0).toLocaleString()} / ${Number(s.totalSupplierBalance || 0).toLocaleString()} / ${Number(s.totalSubBalance || 0).toLocaleString()}</strong></div>` : ''}
+        ${rep.cmp.mismatches.length ? `<div style="margin-top:6px; color:var(--red); font-weight:bold;">${rep.cmp.mismatches.map(m => `• ${esc(m)}`).join('<br>')}</div>` : ''}
+      `;
+      box.classList.remove('hidden');
+    }
+
+    function scheduleSilentBalanceFingerprintCheck() {
+      if (balFpAutoScheduled) return;
+      if (!canSeeTotals()) return;
+      try {
+        if (localStorage.getItem(BAL_FP_CHECKED_KEY()) === '1') return;
+      } catch (e) { return; }
+      balFpAutoScheduled = true;
+      setTimeout(async () => {
+        try {
+          await erpSchemaReady;
+          if (ReviseCore.isStaff()) await ensureErpModulesLoaded();
+          const prev = getPreviousBalFpBaseline();
+          const fp = computeBalanceFingerprint();
+          const cmp = compareBalanceFingerprints(prev, fp);
+          lastBalFpReport = { mode: 'auto', fp, cmp, checkedAt: new Date().toISOString() };
+          if (cmp.status === 'mismatch') {
+            logClientError('balance-fp', cmp.mismatches.join(' | '));
+          } else {
+            localStorage.setItem(BAL_FP_STORAGE_KEY(), JSON.stringify(fp));
+          }
+          localStorage.setItem(BAL_FP_CHECKED_KEY(), '1');
+        } catch (e) {
+          logClientError('balance-fp-auto', e);
+        }
+      }, 1500);
+    }
+
+    window.runManualBalanceFingerprintCheck = async () => {
+      try {
+        await erpSchemaReady;
+        if (ReviseCore.isStaff()) await ensureErpModulesLoaded();
+        const prev = getPreviousBalFpBaseline();
+        const fp = computeBalanceFingerprint();
+        const cmp = compareBalanceFingerprints(prev, fp);
+        lastBalFpReport = { mode: 'manual', fp, cmp, checkedAt: new Date().toISOString() };
+        if (cmp.status !== 'mismatch') {
+          localStorage.setItem(BAL_FP_STORAGE_KEY(), JSON.stringify(fp));
+          localStorage.setItem(BAL_FP_CHECKED_KEY(), '1');
+        }
+        renderBalFpBox(lastBalFpReport);
+        showToast(cmp.status === 'mismatch' ? '⚠️ تم رصد انحراف في بصمة الأرصدة' : '✅ اكتمل فحص بصمة الأرصدة بدون انحراف', { error: cmp.status === 'mismatch' });
+      } catch (e) {
+        logClientError('balance-fp-manual', e);
+        showToast('تعذر تشغيل فحص البصمة: ' + (e?.message || e), { error: true });
+      }
+    };
+
     window.openErrorLogModal = () => {
       const sum = document.getElementById('errDiagSummary');
       const list = document.getElementById('errLogList');
       const swState = ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? 'نشط ✅' : 'غير مفعّل';
+      const schemaLoaded = Boolean(erpSchemaMod || window.ReviseSchema);
       sum.innerHTML = `
         <div class="erp-sumline"><span>إصدار التطبيق</span><strong>v${APP_VER}</strong></div>
         <div class="erp-sumline"><span>الحساب والدور</span><strong>${esc(currentUserName)} (${esc(userRole)})</strong></div>
+        <div class="erp-sumline"><span>مخطط البيانات (erp-schema.js)</span><strong>${schemaLoaded ? 'محمّلة ✅' : 'غير محمّلة ❌'}</strong></div>
         <div class="erp-sumline"><span>وحدة العقود (erp-contracts.js)</span><strong>${erpContractsMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة المالية (erp-finance.js)</span><strong>${erpFinanceMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة المناقصات والمعدات (erp-tenders.js)</span><strong>${erpTendersMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة الموقع (erp-site.js)</span><strong>${erpSiteMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>Service Worker / أوفلاين</span><strong>${swState} • قائمة انتظار: ${offlineQueue.length}</strong></div>`;
+      renderBalFpBox(lastBalFpReport);
       list.innerHTML = clientErrorLogs.length
         ? clientErrorLogs.map((x) => `<div class="tx-item" style="display:block; padding:7px 0;"><strong>⚠️ [${esc(x.ts)}] ${esc(x.src)}</strong><div style="color:var(--red); word-break:break-word;">${esc(x.msg)}</div></div>`).join('')
         : '<p style="color:var(--green); text-align:center; font-weight:bold;">✅ لا توجد أي أخطاء مسجلة منذ فتح التطبيق!</p>';
@@ -1952,7 +2237,8 @@
       pushNavState();
     };
     window.copyErrorLogReport = async () => {
-      const txt = `Revise v${APP_VER} | role=${userRole} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | offline=${offlineQueue.length}\nErrors (${clientErrorLogs.length}):\n`
+      const fpLine = lastBalFpReport ? ` | balFP=${lastBalFpReport.cmp.status}(mm=${lastBalFpReport.cmp.mismatches.length},chg=${lastBalFpReport.cmp.changedProjects.length})` : '';
+      const txt = `Revise v${APP_VER} | role=${userRole} | schema=${!!(erpSchemaMod || window.ReviseSchema)} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | offline=${offlineQueue.length}${fpLine}\nErrors (${clientErrorLogs.length}):\n`
         + (clientErrorLogs.map((x) => `[${x.ts}] ${x.src}: ${x.msg}`).join('\n') || 'None');
       try { await navigator.clipboard.writeText(txt); showToast('✅ تم نسخ تقرير التشخيص'); }
       catch (e) { prompt('انسخ التقرير يدوياً:', txt); }
@@ -2133,14 +2419,14 @@
           allTxs = snap.docs.map(d => ({ id: d.id, pendingSync: d.metadata.hasPendingWrites, ...d.data() }))
             .sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)) || ((b.clientTs || 0) - (a.clientTs || 0)));
           localStorage.setItem('revise_cache_txs', JSON.stringify(allTxs));
-          renderTxs(); renderWorkerLedger(); renderAccounts(); renderLedger(); renderTrash(); onErpDataChanged();
+          renderTxs(); renderWorkerLedger(); renderAccounts(); renderLedger(); renderTrash(); onErpDataChanged(); scheduleSilentBalanceFingerprintCheck();
         }, onErr));
       } else if (canAccessErpNow()) {
         unsubs.push(onSnapshot(query(collection(db, "transactions"), where("deleted", "==", false)), (snap) => {
           allTxs = snap.docs.map(d => ({ id: d.id, pendingSync: d.metadata.hasPendingWrites, ...d.data() }))
             .sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)) || ((b.clientTs || 0) - (a.clientTs || 0)));
           localStorage.setItem('revise_cache_txs', JSON.stringify(allTxs));
-          renderTxs(); renderWorkerLedger(); renderAccounts(); renderLedger(); onErpDataChanged();
+          renderTxs(); renderWorkerLedger(); renderAccounts(); renderLedger(); onErpDataChanged(); scheduleSilentBalanceFingerprintCheck();
         }, onErr));
       } else if (canApproveNow()) {
         const pList = myAssignedProjects.slice(0, 30);
@@ -5034,11 +5320,14 @@
     };
 
     window.downloadBackup = async () => {
+      await erpSchemaReady;
       await ensureErpModulesLoaded();
       const finData = erpFinanceMod?.getBackupData ? erpFinanceMod.getBackupData() : {};
       const tendData = erpTendersMod?.getBackupData ? erpTendersMod.getBackupData() : {};
+      const balanceFingerprint = computeBalanceFingerprint();
       const data = {
         appVersion: APP_VER,
+        schemaVer: (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1,
         date: new Date().toISOString(),
         companySettings,
         projects,
@@ -5052,7 +5341,8 @@
         quantityRequests: erpSiteMod?.getAllQtyRequests ? erpSiteMod.getAllQtyRequests() : [],
         dailyReports: erpSiteMod?.getAllDailyReports ? erpSiteMod.getAllDailyReports() : [],
         ...finData,
-        ...tendData
+        ...tendData,
+        balanceFingerprint
       };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));

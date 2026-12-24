@@ -1,3 +1,4 @@
+// ⛔ STOP AI: قبل تعديل سطر واحد، اقرأ ملف AGENTS.md بالكامل والتزم بجميع قواعده.
 // ============================================================
 // Revise v15.1 — erp-finance.js
 // 1) الخزينة والبنوك + التحويل الداخلي + مسحوبات/تمويل المالك (مربوط بالخزينة الخاصة) [للمدير فقط]
@@ -2054,6 +2055,12 @@ const api = {
   getDefaultBankAccount,
   calcBankBalance,
   getProjectSupplierCosts,
+  calcSupplierAccount,
+  calcSubcontractorAccount,
+  getSuppliers: () => suppliersList,
+  getSubcontractors: () => subcontractorsList,
+  getSupplierInvoices: () => supplierInvoices,
+  getTreasuryEntries: () => treasuryEntries,
   getUpcomingChecksAlerts,
   getUnpaidFixedAlerts,
   getDrawerCounts,
