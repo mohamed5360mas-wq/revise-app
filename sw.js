@@ -1,10 +1,10 @@
 // ⛔ STOP AI: قبل تعديل سطر واحد، اقرأ ملف AGENTS.md بالكامل والتزم بجميع قواعده.
 // ============================================================
-// Revise v15.1 — Service Worker (sw.js)
-// تحديث الكاش لجميع ملفات v15.1 + تخزين مكتبة html2pdf للعمل أوفلاين
+// Revise v15.2 — Service Worker (sw.js)
+// تحديث الكاش لجميع ملفات v15.2 + خطوط Cairo أوفلاين + تخزين مكتبة html2pdf للعمل أوفلاين
 // ============================================================
 
-const CACHE_NAME = 'revise-cache-v15.1';
+const CACHE_NAME = 'revise-cache-v15.2';
 
 const CORE_ASSETS = [
   './',
@@ -12,10 +12,17 @@ const CORE_ASSETS = [
   './manifest.json',
   './icon.svg',
   './erp-v15.css',
+  './erp-schema.js',
   './erp-contracts.js',
   './erp-site.js',
   './erp-finance.js',
-  './erp-tenders.js'
+  './erp-tenders.js',
+  './erp-tools.js',
+  './erp-backup.js',
+  './fonts/cairo-arabic-400-normal.woff2',
+  './fonts/cairo-arabic-700-normal.woff2',
+  './fonts/cairo-latin-400-normal.woff2',
+  './fonts/cairo-latin-700-normal.woff2'
 ];
 
 const EXTERNAL_CDN_ASSETS = [

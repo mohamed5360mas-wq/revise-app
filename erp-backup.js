@@ -679,8 +679,19 @@ async function executePendingExactSync() {
     }
 
     if (backup?.companySettings && typeof backup.companySettings === 'object' && Object.keys(backup.companySettings).length) {
-      const cs = stripTransientFields(backup.companySettings);
-      ops.push((b) => b.set(doc(core.db, 'settings', 'company'), { ...cs, schemaVer: getSchemaVer(), updatedAt: serverTimestamp() }));
+      const COMPANY_ALLOWED_KEYS = [
+        'nameAr','nameEn','addressAr','addressEn','phone','email',
+        'logo','stamp','signature','showStamp','showSignature',
+        'workStart','workEnd','graceMinutes'
+      ];
+      const rawCs = stripTransientFields(backup.companySettings);
+      const filteredCs = {};
+      COMPANY_ALLOWED_KEYS.forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(rawCs, k)) filteredCs[k] = rawCs[k];
+      });
+      if (Object.keys(filteredCs).length) {
+        ops.push((b) => b.set(doc(core.db, 'settings', 'company'), { ...filteredCs, schemaVer: getSchemaVer(), updatedAt: serverTimestamp() }));
+      }
     }
 
     if (prog) prog.innerText = `⏳ جاري تنفيذ ${ops.length} عملية في دفعات آمنة...`;
