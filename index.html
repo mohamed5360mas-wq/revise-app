@@ -826,7 +826,8 @@
         <small id="stPercentTxt" style="color:#cbd5e1; font-size:11px;">أقل من 1% مستخدم</small>
       </div>
       <div id="stBreakdown" style="font-size:13px;"></div>
-      <button onclick="closeModal('storageModal'); openTrashModal()" class="secondary" style="margin-top:12px;">🗑️ فتح السلة لتفريغ المساحة</button>
+      <button type="button" onclick="closeModal('storageModal'); openErpView('photo_manager')" style="margin-top:12px;">🗂️ مدير الصور والأرشفة (ZIP)</button>
+      <button onclick="closeModal('storageModal'); openTrashModal()" class="secondary" style="margin-top:8px;">🗑️ فتح السلة لتفريغ المساحة</button>
     </div>
   </div>
 
@@ -1302,7 +1303,7 @@
     const FOUNDER_PHONE = '01000227438';
     const FOUNDER_EMAIL = 'mohamed5360mas@gmail.com';
     const ALLOWED_TT_COLS = ['transactions', 'projects', 'accounts'];
-    const ALLOWED_AUDIT_COLS = ['transactions', 'projects', 'accounts', 'project_contracts', 'project_statements', 'suppliers', 'supplier_invoices', 'subcontractors', 'tenders', 'bank_accounts', 'treasury_entries', 'checks', 'fixed_expenses', 'equipment_rentals'];
+    const ALLOWED_AUDIT_COLS = ['transactions', 'projects', 'accounts', 'project_contracts', 'project_statements', 'suppliers', 'supplier_invoices', 'subcontractors', 'tenders', 'bank_accounts', 'treasury_entries', 'checks', 'fixed_expenses', 'equipment_rentals', 'site_inventory', 'settings'];
     const ALL_CACHE_KEYS = [
       'revise_cache_projects', 'revise_cache_accounts', 'revise_cache_users', 'revise_cache_txs',
       'revise_offline_queue', 'revise_uid', 'revise_role', 'revise_assigned', 'revise_perms',
@@ -1583,7 +1584,7 @@
     let staffApprovedOrProjTxs = [], staffSelfWorkerTxs = [];
     let selectedCostGroup = 'مصاريف موقع', costGroupManual = false;
     let currentErpView = null, currentErpOpts = {}, erpPrevTab = 'Home', currentHubView = null, hubPrevView = null;
-    let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpLoadingLock = false;
+    let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpToolsMod = null, erpLoadingLock = false;
     const clientErrorLogs = [];
     function logClientError(src, err) {
       const msg = err?.message || err?.reason?.message || String(err || 'خطأ غير معروف');
@@ -1633,7 +1634,7 @@
 
     function addAuditToBatch(batch, action, collectionName, docId, beforeObj, afterObj, summary) {
       if (!currentUser || !ALLOWED_AUDIT_COLS.includes(collectionName)) return;
-      if (userRole !== 'admin' && collectionName !== 'transactions' && !(canAccessErpNow() && ['project_contracts','project_statements','suppliers','supplier_invoices','subcontractors','tenders'].includes(collectionName))) return;
+      if (userRole !== 'admin' && collectionName !== 'transactions' && !(collectionName === 'site_inventory' && (userRole === 'engineer' || userRole === 'accountant')) && !(canAccessErpNow() && ['project_contracts','project_statements','suppliers','supplier_invoices','subcontractors','tenders'].includes(collectionName))) return;
       const logRef = doc(collection(db, "audit_logs"));
       batch.set(logRef, {
         actorUid: currentUser.uid,
@@ -1733,7 +1734,7 @@
     window.closeDrawer = () => document.getElementById('drawerBackdrop').classList.add('hidden');
 
     function getHubBadgeCounts() {
-      let qty = 0, checks = 0, fixed = 0, equipment = 0;
+      let qty = 0, checks = 0, fixed = 0, equipment = 0, lowStock = 0;
       try {
         if (erpSiteMod) {
           const bdg = erpSiteMod.getDrawerBadges ? erpSiteMod.getDrawerBadges() : { qty: erpSiteMod.getPendingQtyRequests ? erpSiteMod.getPendingQtyRequests().length : 0, checks: 0, fixed: 0, equipment: 0 };
@@ -1742,10 +1743,13 @@
           fixed = Number(bdg.fixed || 0);
           equipment = Number(bdg.equipment || 0);
         }
+        if (erpToolsMod && typeof erpToolsMod.getLowStockCount === 'function') {
+          lowStock = Number(erpToolsMod.getLowStockCount() || 0);
+        }
       } catch (e) {}
       const trash = allTxs.filter(t => t.deleted === true).length + redoSnapshots.length;
       const err = clientErrorLogs.length;
-      return { qty, checks, fixed, equipment, trash, err, finance: checks + fixed, project: qty + equipment, settings: trash + err };
+      return { qty, checks, fixed, equipment, lowStock, trash, err, finance: checks + fixed, project: qty + equipment + lowStock, settings: trash + err };
     }
 
     function updateDrawerIndicators() {
@@ -1799,7 +1803,7 @@
       renderTxs(); renderProjects(); renderAccounts();
     };
 
-    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); erpFinanceMod?.dispose?.(); erpTendersMod?.dispose?.(); } catch (e) {} document.body.classList.remove('erp-hide-fab'); };
+    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); erpFinanceMod?.dispose?.(); erpTendersMod?.dispose?.(); erpToolsMod?.dispose?.(); } catch (e) {} document.body.classList.remove('erp-hide-fab'); };
 
     async function syncOfflineQueue() {
       if (!navigator.onLine || isSyncing || !offlineQueue.length || !auth.currentUser) return;
@@ -1979,13 +1983,16 @@
       treasury: '🏦 الخزينة والبنوك',
       checks: '🧾 الشيكات الواردة والصادرة',
       fixed_expenses: '🏢 المصاريف الثابتة وصافي الربح',
-      equipment: '🏗️ إيجار المعدات المؤجّرة'
+      equipment: '🏗️ إيجار المعدات المؤجّرة',
+      site_inventory: '📦 مخزون الموقع (كميات فقط)',
+      photo_manager: '🗂️ مدير الصور والأرشفة (ZIP)'
     };
 
-    const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment'];
+    const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment', 'photo_manager'];
     const ERP_CONTRACT_VIEWS = ['contracts', 'statements', 'clients', 'guarantees'];
     const ERP_FINANCE_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'suppliers', 'subcontractors', 'taxes'];
     const ERP_TENDERS_VIEWS = ['tenders', 'equipment'];
+    const ERP_TOOLS_VIEWS = ['site_inventory', 'photo_manager'];
 
     const ReviseCore = {
       get db() { return db; },
@@ -2042,6 +2049,12 @@
           erpSiteMod = mSite.default || mSite;
         }
         erpSiteMod.init(ReviseCore);
+
+        if (!erpToolsMod) {
+          const mTools = await import('./erp-tools.js');
+          erpToolsMod = mTools.default || mTools;
+        }
+        erpToolsMod.init(ReviseCore);
 
         if (canAccessErpNow()) {
           if (!erpContractsMod) {
@@ -2102,6 +2115,7 @@
     }
 
     function resolveErpModule(viewName) {
+      if (ERP_TOOLS_VIEWS.includes(viewName)) return erpToolsMod;
       if (ERP_CONTRACT_VIEWS.includes(viewName)) return erpContractsMod;
       if (ERP_FINANCE_VIEWS.includes(viewName)) return erpFinanceMod;
       if (ERP_TENDERS_VIEWS.includes(viewName)) return erpTendersMod;
@@ -2441,6 +2455,7 @@
         <div class="erp-sumline"><span>وحدة المالية (erp-finance.js)</span><strong>${erpFinanceMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة المناقصات والمعدات (erp-tenders.js)</span><strong>${erpTendersMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة الموقع (erp-site.js)</span><strong>${erpSiteMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
+        <div class="erp-sumline"><span>أدوات الموقع والأرشفة (erp-tools.js)</span><strong>${erpToolsMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>Service Worker / أوفلاين</span><strong>${swState} • قائمة انتظار: ${offlineQueue.length}</strong></div>`;
       renderBalFpBox(lastBalFpReport);
       list.innerHTML = clientErrorLogs.length
@@ -2451,7 +2466,7 @@
     };
     window.copyErrorLogReport = async () => {
       const fpLine = lastBalFpReport ? ` | balFP=${lastBalFpReport.cmp.status}(mm=${lastBalFpReport.cmp.mismatches.length},chg=${lastBalFpReport.cmp.changedProjects.length})` : '';
-      const txt = `Revise v${APP_VER} | role=${userRole} | schema=${!!(erpSchemaMod || window.ReviseSchema)} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | offline=${offlineQueue.length}${fpLine}\nErrors (${clientErrorLogs.length}):\n`
+      const txt = `Revise v${APP_VER} | role=${userRole} | schema=${!!(erpSchemaMod || window.ReviseSchema)} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | tools=${!!erpToolsMod} | offline=${offlineQueue.length}${fpLine}\nErrors (${clientErrorLogs.length}):\n`
         + (clientErrorLogs.map((x) => `[${x.ts}] ${x.src}: ${x.msg}`).join('\n') || 'None');
       try { await navigator.clipboard.writeText(txt); showToast('✅ تم نسخ تقرير التشخيص'); }
       catch (e) { prompt('انسخ التقرير يدوياً:', txt); }
@@ -2606,6 +2621,7 @@
         { id: 'equipment', hub: 'project', icon: '🏗️', title: 'إيجار المعدات', sub: 'مارينا / سقالات', allow: isAdmin, badge: b.equipment, action: () => openErpView('equipment') },
         { id: 'site_quantities', hub: 'project', icon: '📐', title: 'كميات التنفيذ', sub: 'بالموقع', allow: isStaff, badge: b.qty, action: () => openErpView('site_quantities') },
         { id: 'daily_reports', hub: 'project', icon: '📋', title: 'التقرير اليومي', sub: 'للموقع', allow: isStaff, action: () => openErpView('daily_reports') },
+        { id: 'site_inventory', hub: 'project', icon: '📦', title: 'مخزون الموقع', sub: 'كميات فقط', allow: isStaff, badge: b.lowStock, action: () => openErpView('site_inventory') },
 
         // ⚙️ الإعدادات
         { id: 'ui_prefs', hub: 'settings', icon: '🎛️', title: 'تخصيص شاشتي', sub: 'اختصارات وإظهار', allow: true, lockVisible: true, action: () => openHub('ui_prefs') },
@@ -2616,6 +2632,7 @@
         { id: 'trash', hub: 'settings', icon: '🗑️', title: 'السلة', sub: 'والتراجعات العكسية', allow: isAdmin, badge: b.trash, action: () => openTrashModal() },
         { id: 'reports', hub: 'settings', icon: '📊', title: 'التقارير العامة', sub: 'PDF / Excel', allow: isAdmin, action: () => openReportModal('all') },
         { id: 'storage', hub: 'settings', icon: '💾', title: 'حالة المساحة', sub: stMb, allow: isAdmin, action: () => openStorageModal() },
+        { id: 'photo_manager', hub: 'settings', icon: '🗂️', title: 'مدير الصور (ZIP)', sub: 'أرشفة وحذف آمن', allow: isAdmin, action: () => openErpView('photo_manager') },
         { id: 'backup', hub: 'settings', icon: '⬇️', title: 'نسخة احتياطية', sub: 'حفظ JSON', allow: isAdmin, action: () => downloadBackup() },
         { id: 'restore', hub: 'settings', icon: '⬆️', title: 'استرجاع نسخة', sub: 'رفع JSON', allow: isAdmin, action: () => document.getElementById('restoreFile')?.click() },
         { id: 'diagnostics', hub: 'settings', icon: '🩺', title: 'التشخيص', sub: 'فحص الأخطاء والبصمة', allow: isAdmin, badge: b.err, action: () => openErrorLogModal() },
@@ -2844,7 +2861,20 @@
       if (erpContractsMod && typeof erpContractsMod.getAllStatements === 'function') {
         const stList = erpContractsMod.getAllStatements() || [];
         stCount = stList.length;
-        stTotal = round2(stList.reduce((s, x) => s + Number(x.netAmount ?? x.grossAmount ?? 0), 0));
+        if (typeof erpContractsMod.calcStatementDue === 'function') {
+          stTotal = round2(stList.reduce((s, x) => {
+            try { return s + Number(erpContractsMod.calcStatementDue(x.projectId, x)?.dueNow || 0); }
+            catch (e) { return s; }
+          }, 0));
+        } else if (typeof erpContractsMod.getProjectFinancials === 'function') {
+          const pIds = [...new Set(stList.map((x) => x.projectId).filter(Boolean))];
+          stTotal = round2(pIds.reduce((s, pid) => {
+            try { return s + Number(erpContractsMod.getProjectFinancials(pid)?.balance || 0); }
+            catch (e) { return s; }
+          }, 0));
+        } else {
+          stTotal = 0;
+        }
       }
       let chkAlerts = null;
       if (erpFinanceMod && typeof erpFinanceMod.getUpcomingChecksAlerts === 'function') {
