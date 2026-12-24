@@ -267,7 +267,7 @@ function openAddInventoryItemModal(defaultPid) {
     return;
   }
   const html = `
-    <form id="etAddInvForm" data-et-form="addInv">
+    <form id="etAddInvForm" data-etool-form="addInv">
       <p style="margin:0 0 8px; font-size:12px; color:var(--muted); background:rgba(29,78,216,0.08); padding:8px 10px; border-radius:10px;">
         📦 يسجّل هذا المخزون <strong>الكميات والوحدات فقط</strong> بدون أي أسعار أو تكاليف.
       </p>
@@ -292,7 +292,7 @@ function openInvMoveModal(invId, kind) {
   const links = isIn ? getOptionalLinkCandidates(it.projectId) : [];
   const linkOpts = links.map((l) => `<option value="${core.esc(l.value)}">${core.esc(l.label)}</option>`).join('');
   const html = `
-    <form id="etMoveInvForm" data-et-form="moveInv" data-inv-id="${core.esc(invId)}" data-kind="${kind}">
+    <form id="etMoveInvForm" data-etool-form="moveInv" data-inv-id="${core.esc(invId)}" data-kind="${kind}">
       <div class="erp-sumbox" style="margin-top:0; margin-bottom:10px; font-size:12.5px;">
         <div class="erp-sumline"><span>الصنف</span><strong>${core.esc(it.itemName)}</strong></div>
         <div class="erp-sumline"><span>المشروع</span><strong>${core.esc(getProjectName(it.projectId))}</strong></div>
@@ -322,7 +322,7 @@ function openEditInvModal(invId) {
   const it = invList.find((x) => x.id === invId);
   if (!it) return;
   const html = `
-    <form id="etEditInvForm" data-et-form="editInv" data-inv-id="${core.esc(invId)}">
+    <form id="etEditInvForm" data-etool-form="editInv" data-inv-id="${core.esc(invId)}">
       <div class="erp-field"><label>اسم الصنف</label><input name="itemName" required maxlength="100" value="${core.esc(it.itemName)}"></div>
       <div class="row" style="gap:8px;">
         <div class="erp-field" style="flex:1;"><label>الوحدة</label><input name="unit" required maxlength="30" value="${core.esc(it.unit)}"></div>
@@ -389,11 +389,11 @@ function renderSiteInventoryScreen(opts = {}) {
         </div>
       </div>
       <div class="row" style="margin-top:10px; gap:6px; flex-wrap:wrap;">
-        ${canAddInv ? `<button type="button" class="sm green" style="flex:1;" data-et-act="moveIn" data-id="${core.esc(it.id)}">➕ وارد</button>` : ''}
-        ${canAddInv ? `<button type="button" class="sm red" style="flex:1;" data-et-act="moveOut" data-id="${core.esc(it.id)}">➖ صرف</button>` : ''}
-        <button type="button" class="sm secondary" data-et-act="toggleLog" data-id="${core.esc(it.id)}">📜 السجل (${Array.isArray(it.movements) ? it.movements.length : 0})</button>
-        ${canAddInv ? `<button type="button" class="sm secondary" data-et-act="editInv" data-id="${core.esc(it.id)}">✏️</button>` : ''}
-        ${core.isAdmin() ? `<button type="button" class="sm secondary" style="color:var(--red);" data-et-act="delInv" data-id="${core.esc(it.id)}">🗑️</button>` : ''}
+        ${canAddInv ? `<button type="button" class="sm green" style="flex:1;" data-etool-act="moveIn" data-id="${core.esc(it.id)}">➕ وارد</button>` : ''}
+        ${canAddInv ? `<button type="button" class="sm red" style="flex:1;" data-etool-act="moveOut" data-id="${core.esc(it.id)}">➖ صرف</button>` : ''}
+        <button type="button" class="sm secondary" data-etool-act="toggleLog" data-id="${core.esc(it.id)}">📜 السجل (${Array.isArray(it.movements) ? it.movements.length : 0})</button>
+        ${canAddInv ? `<button type="button" class="sm secondary" data-etool-act="editInv" data-id="${core.esc(it.id)}">✏️</button>` : ''}
+        ${core.isAdmin() ? `<button type="button" class="sm secondary" style="color:var(--red);" data-etool-act="delInv" data-id="${core.esc(it.id)}">🗑️</button>` : ''}
       </div>
       ${logHtml}
     </div>`;
@@ -406,10 +406,10 @@ function renderSiteInventoryScreen(opts = {}) {
           <strong style="color:var(--primary); font-size:14.5px;">📦 مخزون الموقع (كميات فقط)</strong>
           <div style="font-size:11px; color:var(--muted);">بدون أي أسعار أو تكاليف — لا يؤثر على أرباح أو مصروفات المشاريع.</div>
         </div>
-        ${canAddInv ? `<button type="button" class="sm green" data-et-act="openAddInv" data-pid="${core.esc(activePid === '__all__' ? '' : activePid)}">+ إضافة صنف</button>` : ''}
+        ${canAddInv ? `<button type="button" class="sm green" data-etool-act="openAddInv" data-pid="${core.esc(activePid === '__all__' ? '' : activePid)}">+ إضافة صنف</button>` : ''}
       </div>
       <div class="row" style="gap:8px; align-items:center;">
-        <select id="etInvProjSel" data-et-change="invProj" style="flex:1; margin:0;">${projOpts}</select>
+        <select id="etInvProjSel" data-etool-change="invProj" style="flex:1; margin:0;">${projOpts}</select>
         <span class="erp-chip ${lowCount > 0 ? 'red' : 'green'}">${lowCount > 0 ? `⚠️ ${lowCount} منخفض` : `✅ ${filtered.length} صنف`}</span>
       </div>
     </div>
@@ -561,7 +561,7 @@ function renderPhotoManagerScreen() {
     return `<div class="card" style="padding:10px 12px; margin-bottom:8px; border-right:4px solid ${x.protected ? 'var(--orange)' : (isDl ? 'var(--green)' : 'var(--primary)')};">
       <div class="between" style="align-items:flex-start; gap:8px;">
         <label style="display:flex; align-items:flex-start; gap:8px; flex:1; cursor:${x.protected ? 'not-allowed' : 'pointer'};">
-          <input type="checkbox" ${isSel ? 'checked' : ''} ${x.protected || pmBusy ? 'disabled' : ''} data-et-chk="pmSel" data-rid="${core.esc(x.receiptId)}" style="width:18px; height:18px; margin-top:2px; flex-shrink:0;">
+          <input type="checkbox" ${isSel ? 'checked' : ''} ${x.protected || pmBusy ? 'disabled' : ''} data-etool-chk="pmSel" data-rid="${core.esc(x.receiptId)}" style="width:18px; height:18px; margin-top:2px; flex-shrink:0;">
           <div>
             <strong style="font-size:13px;">${core.esc(x.title)}</strong>
             <div style="font-size:11px; color:var(--muted); margin-top:2px;">${core.esc(x.sourceLabel)} • ${core.esc(x.projectName)} • ${core.esc(x.txDate || 'بدون تاريخ')}</div>
@@ -590,17 +590,17 @@ function renderPhotoManagerScreen() {
         <div class="erp-sumline"><span>المحدد الآن (الحد الأقصى ${MAX_ZIP_BATCH})</span><strong>${pmSelected.size} / ${MAX_ZIP_BATCH}</strong></div>
       </div>
       <div class="erp-subtabs" data-no-swipe="1" style="margin-bottom:8px;">
-        <button type="button" class="erp-tab ${pmFilter === 'all' ? 'active' : ''}" data-et-act="pmFilter" data-val="all">الكل (${all.length})</button>
-        <button type="button" class="erp-tab ${pmFilter === 'deletable' ? 'active' : ''}" data-et-act="pmFilter" data-val="deletable">قابلة للحذف (${delCount})</button>
-        <button type="button" class="erp-tab ${pmFilter === 'protected' ? 'active' : ''}" data-et-act="pmFilter" data-val="protected">🔒 محمية (${protCount})</button>
+        <button type="button" class="erp-tab ${pmFilter === 'all' ? 'active' : ''}" data-etool-act="pmFilter" data-val="all">الكل (${all.length})</button>
+        <button type="button" class="erp-tab ${pmFilter === 'deletable' ? 'active' : ''}" data-etool-act="pmFilter" data-val="deletable">قابلة للحذف (${delCount})</button>
+        <button type="button" class="erp-tab ${pmFilter === 'protected' ? 'active' : ''}" data-etool-act="pmFilter" data-val="protected">🔒 محمية (${protCount})</button>
       </div>
       <div class="row" style="gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-        <button type="button" class="sm secondary" data-et-act="pmSelect50" ${pmBusy ? 'disabled' : ''}>☑️ تحديد أول ${MAX_ZIP_BATCH}</button>
-        <button type="button" class="sm secondary" data-et-act="pmClearSel" ${pmBusy ? 'disabled' : ''}>مسح التحديد</button>
+        <button type="button" class="sm secondary" data-etool-act="pmSelect50" ${pmBusy ? 'disabled' : ''}>☑️ تحديد أول ${MAX_ZIP_BATCH}</button>
+        <button type="button" class="sm secondary" data-etool-act="pmClearSel" ${pmBusy ? 'disabled' : ''}>مسح التحديد</button>
       </div>
       <div class="row" style="gap:8px; flex-wrap:wrap;">
-        <button type="button" class="green" style="flex:1;" data-et-act="pmDownloadZip" ${pmBusy || !pmSelected.size ? 'disabled' : ''}>⬇️ تنزيل ZIP (${pmSelected.size})</button>
-        <button type="button" class="red" style="flex:1;" data-et-act="pmDeleteSelected" ${pmBusy || !pmSelected.size ? 'disabled' : ''}>🗑️ حذف الصور المحددة</button>
+        <button type="button" class="green" style="flex:1;" data-etool-act="pmDownloadZip" ${pmBusy || !pmSelected.size ? 'disabled' : ''}>⬇️ تنزيل ZIP (${pmSelected.size})</button>
+        <button type="button" class="red" style="flex:1;" data-etool-act="pmDeleteSelected" ${pmBusy || !pmSelected.size ? 'disabled' : ''}>🗑️ حذف الصور المحددة</button>
       </div>
       <div id="pmProgressTxt" style="margin-top:6px; font-size:12px; color:var(--primary); font-weight:bold; text-align:center;"></div>
     </div>
@@ -726,9 +726,9 @@ export function renderView(viewName, opts = {}) {
 // ============================================================
 function bindEvents() {
   document.addEventListener('click', async (e) => {
-    const btn = e.target.closest?.('[data-et-act]');
+    const btn = e.target.closest?.('[data-etool-act]');
     if (!btn || !core) return;
-    const act = btn.dataset.etAct;
+    const act = btn.dataset.etoolAct;
     if (act === 'openAddInv') {
       openAddInventoryItemModal(btn.dataset.pid || '');
     } else if (act === 'moveIn') {
@@ -777,13 +777,13 @@ function bindEvents() {
   });
 
   document.addEventListener('change', (e) => {
-    const sel = e.target.closest?.('[data-et-change="invProj"]');
+    const sel = e.target.closest?.('[data-etool-change="invProj"]');
     if (sel) {
       invProjFilter = sel.value || '';
       core?.refreshErpView?.();
       return;
     }
-    const chk = e.target.closest?.('[data-et-chk="pmSel"]');
+    const chk = e.target.closest?.('[data-etool-chk="pmSel"]');
     if (chk) {
       const rid = chk.dataset.rid;
       const item = buildPhotoIndex().find((x) => x.receiptId === rid);
@@ -807,11 +807,11 @@ function bindEvents() {
   });
 
   document.addEventListener('submit', async (e) => {
-    const form = e.target.closest?.('[data-et-form]');
+    const form = e.target.closest?.('[data-etool-form]');
     if (!form || !core) return;
     e.preventDefault();
     if (isMaintBlocked()) return;
-    const fKind = form.dataset.etForm;
+    const fKind = form.dataset.etoolForm;
     const fd = new FormData(form);
     const { collection, doc, writeBatch, serverTimestamp } = core.fs;
     const btn = form.querySelector('button[type="submit"]');

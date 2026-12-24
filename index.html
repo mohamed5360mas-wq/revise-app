@@ -1292,7 +1292,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-      collection, addDoc, setDoc, deleteDoc, onSnapshot, query, where, doc, updateDoc, getDoc, writeBatch, serverTimestamp, terminate, clearIndexedDbPersistence
+      collection, addDoc, setDoc, deleteDoc, onSnapshot, query, where, doc, updateDoc, getDoc, getDocs, writeBatch, serverTimestamp, terminate, clearIndexedDbPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const APP_VER = '15.1';
@@ -1584,7 +1584,7 @@
     let staffApprovedOrProjTxs = [], staffSelfWorkerTxs = [];
     let selectedCostGroup = 'مصاريف موقع', costGroupManual = false;
     let currentErpView = null, currentErpOpts = {}, erpPrevTab = 'Home', currentHubView = null, hubPrevView = null;
-    let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpToolsMod = null, erpLoadingLock = false;
+    let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpToolsMod = null, erpBackupMod = null, erpLoadingLock = false;
     const clientErrorLogs = [];
     function logClientError(src, err) {
       const msg = err?.message || err?.reason?.message || String(err || 'خطأ غير معروف');
@@ -1803,7 +1803,7 @@
       renderTxs(); renderProjects(); renderAccounts();
     };
 
-    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); erpFinanceMod?.dispose?.(); erpTendersMod?.dispose?.(); erpToolsMod?.dispose?.(); } catch (e) {} document.body.classList.remove('erp-hide-fab'); };
+    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); erpFinanceMod?.dispose?.(); erpTendersMod?.dispose?.(); erpToolsMod?.dispose?.(); erpBackupMod?.dispose?.(); } catch (e) {} document.body.classList.remove('erp-hide-fab'); };
 
     async function syncOfflineQueue() {
       if (!navigator.onLine || isSyncing || !offlineQueue.length || !auth.currentUser) return;
@@ -1985,18 +1985,20 @@
       fixed_expenses: '🏢 المصاريف الثابتة وصافي الربح',
       equipment: '🏗️ إيجار المعدات المؤجّرة',
       site_inventory: '📦 مخزون الموقع (كميات فقط)',
-      photo_manager: '🗂️ مدير الصور والأرشفة (ZIP)'
+      photo_manager: '🗂️ مدير الصور والأرشفة (ZIP)',
+      backup_manager: '💾 النسخ التلقائي وExact Sync'
     };
 
-    const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment', 'photo_manager'];
+    const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment', 'photo_manager', 'backup_manager'];
     const ERP_CONTRACT_VIEWS = ['contracts', 'statements', 'clients', 'guarantees'];
     const ERP_FINANCE_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'suppliers', 'subcontractors', 'taxes'];
     const ERP_TENDERS_VIEWS = ['tenders', 'equipment'];
     const ERP_TOOLS_VIEWS = ['site_inventory', 'photo_manager'];
+    const ERP_BACKUP_VIEWS = ['backup_manager'];
 
     const ReviseCore = {
       get db() { return db; },
-      fs: { collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, query, where, onSnapshot, writeBatch, serverTimestamp },
+      fs: { collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, query, where, onSnapshot, writeBatch, serverTimestamp },
       isAdmin: () => userRole === 'admin',
       isFounder: () => isFounderUser,
       isStaff: () => userRole === 'admin' || userRole === 'engineer' || userRole === 'accountant',
@@ -2007,6 +2009,10 @@
       getUserRole: () => userRole,
       getAssignedProjects: () => myAssignedProjects,
       getProjects: () => projects,
+      getAllAccounts: () => accounts,
+      getPrivateTxs: () => privateTxs,
+      getAppVersion: () => APP_VER,
+      getMyUiPrefsDoc: () => (currentUser ? { id: currentUser.uid, ...uiPrefs } : null),
       getVisibleProjects: () => getVisibleProjects(),
       getUsers: () => usersList,
       getAllTxs: () => allTxs,
@@ -2079,6 +2085,17 @@
           if (erpFinanceMod) erpFinanceMod.dispose();
           if (erpTendersMod) erpTendersMod.dispose();
         }
+
+        if (ReviseCore.isAdmin()) {
+          if (!erpBackupMod) {
+            const mBk = await import('./erp-backup.js');
+            erpBackupMod = mBk.default || mBk;
+          }
+          erpBackupMod.init(ReviseCore);
+          erpBackupMod.scheduleAutoBackupIfDue?.();
+        } else if (erpBackupMod) {
+          erpBackupMod.dispose();
+        }
         onErpDataChanged();
       } catch (e) {
         logClientError('erp-loader', e);
@@ -2115,6 +2132,7 @@
     }
 
     function resolveErpModule(viewName) {
+      if (ERP_BACKUP_VIEWS.includes(viewName)) return erpBackupMod;
       if (ERP_TOOLS_VIEWS.includes(viewName)) return erpToolsMod;
       if (ERP_CONTRACT_VIEWS.includes(viewName)) return erpContractsMod;
       if (ERP_FINANCE_VIEWS.includes(viewName)) return erpFinanceMod;
@@ -2456,6 +2474,7 @@
         <div class="erp-sumline"><span>وحدة المناقصات والمعدات (erp-tenders.js)</span><strong>${erpTendersMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة الموقع (erp-site.js)</span><strong>${erpSiteMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>أدوات الموقع والأرشفة (erp-tools.js)</span><strong>${erpToolsMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
+        <div class="erp-sumline"><span>النسخ الاحتياطي (erp-backup.js)</span><strong>${erpBackupMod ? 'محمّلة ✅' : (ReviseCore.isAdmin() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>Service Worker / أوفلاين</span><strong>${swState} • قائمة انتظار: ${offlineQueue.length}</strong></div>`;
       renderBalFpBox(lastBalFpReport);
       list.innerHTML = clientErrorLogs.length
@@ -2466,7 +2485,7 @@
     };
     window.copyErrorLogReport = async () => {
       const fpLine = lastBalFpReport ? ` | balFP=${lastBalFpReport.cmp.status}(mm=${lastBalFpReport.cmp.mismatches.length},chg=${lastBalFpReport.cmp.changedProjects.length})` : '';
-      const txt = `Revise v${APP_VER} | role=${userRole} | schema=${!!(erpSchemaMod || window.ReviseSchema)} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | tools=${!!erpToolsMod} | offline=${offlineQueue.length}${fpLine}\nErrors (${clientErrorLogs.length}):\n`
+      const txt = `Revise v${APP_VER} | role=${userRole} | schema=${!!(erpSchemaMod || window.ReviseSchema)} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | tools=${!!erpToolsMod} | backup=${!!erpBackupMod} | offline=${offlineQueue.length}${fpLine}\nErrors (${clientErrorLogs.length}):\n`
         + (clientErrorLogs.map((x) => `[${x.ts}] ${x.src}: ${x.msg}`).join('\n') || 'None');
       try { await navigator.clipboard.writeText(txt); showToast('✅ تم نسخ تقرير التشخيص'); }
       catch (e) { prompt('انسخ التقرير يدوياً:', txt); }
@@ -2633,6 +2652,7 @@
         { id: 'reports', hub: 'settings', icon: '📊', title: 'التقارير العامة', sub: 'PDF / Excel', allow: isAdmin, action: () => openReportModal('all') },
         { id: 'storage', hub: 'settings', icon: '💾', title: 'حالة المساحة', sub: stMb, allow: isAdmin, action: () => openStorageModal() },
         { id: 'photo_manager', hub: 'settings', icon: '🗂️', title: 'مدير الصور (ZIP)', sub: 'أرشفة وحذف آمن', allow: isAdmin, action: () => openErpView('photo_manager') },
+        { id: 'backup_manager', hub: 'settings', icon: '💾', title: 'النسخ التلقائي وExact Sync', sub: 'IndexedDB / Drive / SHA-256', allow: isAdmin, action: () => openErpView('backup_manager') },
         { id: 'backup', hub: 'settings', icon: '⬇️', title: 'نسخة احتياطية', sub: 'حفظ JSON', allow: isAdmin, action: () => downloadBackup() },
         { id: 'restore', hub: 'settings', icon: '⬆️', title: 'استرجاع نسخة', sub: 'رفع JSON', allow: isAdmin, action: () => document.getElementById('restoreFile')?.click() },
         { id: 'diagnostics', hub: 'settings', icon: '🩺', title: 'التشخيص', sub: 'فحص الأخطاء والبصمة', allow: isAdmin, badge: b.err, action: () => openErrorLogModal() },
@@ -6043,6 +6063,10 @@
     window.downloadBackup = async () => {
       await erpSchemaReady;
       await ensureErpModulesLoaded();
+      if (erpBackupMod && typeof erpBackupMod.downloadFullBackup === 'function') {
+        await erpBackupMod.downloadFullBackup();
+        return;
+      }
       const finData = erpFinanceMod?.getBackupData ? erpFinanceMod.getBackupData() : {};
       const tendData = erpTendersMod?.getBackupData ? erpTendersMod.getBackupData() : {};
       const balanceFingerprint = computeBalanceFingerprint();
@@ -6074,9 +6098,20 @@
     window.restoreBackup = async (ev) => {
       const file = ev.target.files[0];
       if (!file || userRole !== 'admin') return;
-      if (!confirm("استرجاع النسخة الاحتياطية الشاملة (v14 + v15.1)؟")) { ev.target.value = ''; return; }
       try {
         const data = JSON.parse(await file.text());
+        await ensureErpModulesLoaded();
+        let shaWarn = '';
+        if (erpBackupMod && typeof erpBackupMod.verifyBackupIntegrity === 'function') {
+          const v = await erpBackupMod.verifyBackupIntegrity(data);
+          if (!v.ok) {
+            showToast(v.message, { error: true });
+            ev.target.value = '';
+            return;
+          }
+          if (v.status === 'legacy_no_hash') shaWarn = '\n' + v.message;
+        }
+        if (!confirm(`استرجاع النسخة الاحتياطية (إضافي آمن بدون حذف)؟${shaWarn}`)) { ev.target.value = ''; return; }
         for (const p of (data.projects || [])) {
           const { id, ...rest } = p; if (!id) continue;
           const ref = doc(db, "projects", id), ex = await getDoc(ref);
