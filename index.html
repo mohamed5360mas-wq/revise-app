@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- ⛔ STOP AI: قبل تعديل سطر واحد، اقرأ ملف AGENTS.md بالكامل والتزم بجميع قواعده. -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
@@ -9,6 +10,38 @@
   <link rel="stylesheet" href="erp-v15.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
   <style>
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('./fonts/cairo-arabic-400-normal.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+    }
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('./fonts/cairo-latin-400-normal.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./fonts/cairo-arabic-700-normal.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+    }
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./fonts/cairo-latin-700-normal.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
     :root {
       --primary: #1d4ed8; --primary-dark: #1e3a8a; --gold: #eab308;
       --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
@@ -25,15 +58,45 @@
       --hero-border: rgba(59,130,246,0.38);
       --hero-sub: rgba(255,255,255,0.06);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; font-family: 'Cairo', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; transition: background 0.2s, color 0.2s; }
     .hidden { display: none !important; }
     #offlineBanner { background: var(--red); color: #fff; text-align: center; padding: 6px; font-size: 12px; font-weight: bold; }
-    header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.16); }
-    .hdr-right { display: flex; align-items: center; gap: 10px; }
-    header h1 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 7px; letter-spacing: 0.3px; }
-    .menu-btn { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.16); color: #fff; border: none; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin: 0; }
+    header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.16); }
+    .hdr-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .hdr-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .hdr-icon-btn { width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,0.16); color: #fff; border: none; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin: 0; }
+    .hdr-icon-btn:active { background: rgba(255,255,255,0.28); }
+    header h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.2px; white-space: nowrap; }
+    .menu-btn { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.16); color: #fff; border: none; font-size: 19px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin: 0; flex-shrink: 0; }
     .badge { background: var(--gold); color: #111; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
+    .hub-badge { background: var(--red); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 12px; font-weight: 700; min-width: 20px; text-align: center; }
+    .home-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 520px) { .home-kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .home-kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 10px; cursor: pointer; text-align: right; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); transition: transform 0.1s; }
+    .home-kpi-card:active { transform: scale(0.98); }
+    .home-kpi-card small { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .home-kpi-card strong { font-size: 14px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .home-kpi-card span { font-size: 10.5px; color: var(--muted); }
+    .shortcuts-strip { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 6px; margin-bottom: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .shortcuts-strip::-webkit-scrollbar { display: none; }
+    .shortcut-pill { width: auto; margin: 0; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .quick-cat-bar { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 6px; margin: 6px 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .quick-cat-bar::-webkit-scrollbar { display: none; }
+    .quick-cat-chip { width: auto; margin: 0; flex-shrink: 0; border-radius: 18px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .quick-cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .hub-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 11px; cursor: pointer; text-align: right; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 76px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .hub-card:active { transform: scale(0.98); }
+    .hub-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .hub-card-icon { font-size: 20px; line-height: 1; }
+    .hub-card-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .hub-card-sub { font-size: 10.5px; color: var(--muted); }
+    .hub-drw-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 13px 12px; border-radius: 13px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 700; margin-bottom: 8px; width: 100%; cursor: pointer; }
+    .pref-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    .pref-row:last-child { border-bottom: none; }
+    .pref-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .pref-actions label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); cursor: pointer; }
     .container { padding: 14px; max-width: 700px; margin: auto; }
     .card { background: var(--card); border-radius: 16px; padding: 15px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
 
@@ -153,7 +216,7 @@
     /* v14: إصلاح إزاحة الـ PDF على الموبايل + قفل نسب الأعمدة وتكرار الرأس */
     #pdfOverlay { position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 95; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 15px; }
     #pdfRenderHost { position: fixed; left: 0; top: 0; width: 750px; min-width: 750px; max-width: 750px; margin: 0; padding: 0; direction: ltr; background: #fff; z-index: 85; pointer-events: none; overflow: visible; }
-    .pdf-doc { width: 750px; min-width: 750px; max-width: 750px; box-sizing: border-box; background: #fff; color: #0f172a; padding: 18px 16px; direction: rtl; font-family: system-ui, -apple-system, sans-serif; }
+    .pdf-doc { width: 750px; min-width: 750px; max-width: 750px; box-sizing: border-box; background: #fff; color: #0f172a; padding: 18px 16px; direction: rtl; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
     .pdf-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 12px; gap: 10px; }
     .pdf-header img { max-height: 58px; max-width: 90px; object-fit: contain; }
     .pdf-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; margin-top: 8px; }
@@ -203,6 +266,10 @@
     .tp-btn { width: 100%; padding: 10px 0; font-size: 20px; font-weight: 800; border-radius: 12px; margin: 0; background: var(--card); color: var(--primary); border: 1.5px solid var(--border); }
     .tp-sel { width: 100%; text-align: center; font-size: 18px; font-weight: 800; padding: 10px 4px; margin: 0; border-radius: 12px; }
     .ded-pending-box { background: rgba(217,119,6,0.12); border: 1px dashed var(--orange); border-radius: 10px; padding: 8px; margin-top: 6px; font-size: 12px; }
+    #founderMaintBar { position: sticky; top: 0; z-index: 90; background: #b91c1c; color: #fff; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    #founderMaintBar button { width: auto; margin: 0; padding: 5px 10px; font-size: 11.5px; background: #fff; color: #b91c1c; border-radius: 8px; font-weight: 800; white-space: nowrap; }
+    #maintenanceOverlay { position: fixed; inset: 0; z-index: 99990; background: rgba(15,23,42,0.96); color: #fff; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+    #maintenanceOverlay .maint-card { width: 100%; max-width: 390px; background: #1e293b; border: 1.5px solid #ef4444; border-radius: 18px; padding: 24px 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
     @media print {
       body * { visibility: hidden !important; }
       #printArea, #printArea * { visibility: visible !important; }
@@ -214,6 +281,18 @@
 <body>
 
   <div id="offlineBanner" class="hidden">⚠️ وضع عدم الاتصال: العمليات محفوظة محلياً وستُرفع تلقائياً عند عودة الإنترنت</div>
+  <div id="founderMaintBar" class="hidden">
+    <span>🛠️ وضع الصيانة مفعّل — التطبيق مقفول على الفريق</span>
+    <button type="button" onclick="toggleMaintenanceQuick(false)">إيقاف الآن</button>
+  </div>
+  <div id="maintenanceOverlay" class="hidden">
+    <div class="maint-card">
+      <div style="font-size:40px; margin-bottom:10px;">🛠️</div>
+      <h2 style="margin:0 0 8px; color:#fca5a5;">التطبيق في وضع الصيانة حالياً</h2>
+      <p id="maintOverlayMsg" style="margin:0 0 18px; font-size:13.5px; color:#e2e8f0; line-height:1.7;">يتم حالياً إجراء تحديث أو صيانة دورية. يرجى المحاولة لاحقاً.</p>
+      <button type="button" onclick="doLogout()" class="red" style="width:100%;">🚪 تسجيل الخروج</button>
+    </div>
+  </div>
   <div id="toastBox" class="toast hidden"><span id="toastText"></span><button id="toastUndoBtn" class="toast-undo-btn hidden">تراجع ↩️</button></div>
   <div id="pdfOverlay" class="hidden">📄 جاري تجهيز ملف الـ PDF...</div>
 
@@ -221,7 +300,7 @@
   <div id="authScreen" class="container" style="margin-top: 45px;">
     <div class="card" style="text-align:center;">
       <h2 style="color:var(--primary); margin-bottom:4px;">REVISE</h2>
-      <p style="color:var(--muted); margin-top:0; font-size:13px;">شركة ريفايس للمقاولات العامة والتشطيبات <span class="pill pill-cat" id="loginVerPill">v15.1</span></p>
+      <p style="color:var(--muted); margin-top:0; font-size:13px;">شركة ريفايس للمقاولات العامة والتشطيبات <span class="pill pill-cat" id="loginVerPill">v15.2</span></p>
       <p id="bootStatusMsg" style="color:var(--muted); font-size:11.5px; margin:2px 0 6px;">⏳ جاري تشغيل النظام...</p>
       <div style="text-align:right; margin-top:8px;">
         <div class="between" style="margin-bottom:2px;">
@@ -244,7 +323,12 @@
         <button class="menu-btn" id="btnOpenDrawer" title="القائمة والإعدادات">☰</button>
         <h1>REVISE <span id="roleBadge" class="badge">...</span></h1>
       </div>
-      <span id="hdrPendingPill" class="badge hidden" style="cursor:pointer;" onclick="scrollToApprovals()">0 معلق</span>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-icon-btn" onclick="focusQuickSearch()" title="بحث سريع">🔍</button>
+        <button type="button" class="hdr-icon-btn" onclick="openCalcFor('')" title="الآلة الحاسبة">🧮</button>
+        <button type="button" class="hdr-icon-btn" id="hdrThemeBtn" onclick="toggleTheme()" title="الوضع الليلي / النهاري">🌙</button>
+        <span id="hdrPendingPill" class="badge hidden" style="cursor:pointer;" onclick="scrollToApprovals()">0 معلق</span>
+      </div>
     </header>
 
     <div class="container">
@@ -254,11 +338,17 @@
       <div id="tabHome">
         <div id="favSection" class="hidden"><div id="favBar" class="fav-bar"></div></div>
 
+        <!-- شريط الاختصارات المخصصة (حتى 6 اختصارات من uiPrefs) -->
+        <div id="homeShortcutsBar" class="shortcuts-strip hidden" data-no-swipe="1"></div>
+
         <!-- تنبيه استلام عُهدة محوّلة حديثاً -->
         <div id="transferNotifBox" class="hidden"></div>
 
         <!-- رادار المدير / نسخة مصغرة للمحاسب والمهندس / شاشة الصنايعي -->
         <div id="radarCard" class="hero-card hidden"></div>
+
+        <!-- v15.2: الكروت المالية الـ 4 المضغوطة للمدير (قراءة حقيقية من erpFinanceMod / erpContractsMod) -->
+        <div id="homeKpiGrid" class="home-kpi-grid hidden"></div>
 
         <!-- أزرار الحضور وكشف الخميس وفاتورة الخامات -->
         <div id="homeQuickActions" class="row" style="margin-bottom:10px;">
@@ -423,6 +513,18 @@
         </div>
         <div id="erpViewHost"></div>
       </div>
+
+      <!-- v15.2: شاشات التجميع الأم (المالية / المشروع / الإعدادات / تخصيص شاشتي) -->
+      <div id="tabHub" class="hidden">
+        <div class="card" style="padding:10px 12px; margin-bottom:10px;">
+          <div class="between">
+            <button type="button" onclick="goBackStep()" class="sm secondary">← رجوع</button>
+            <strong id="hubHeaderTitle" style="color:var(--primary); font-size:15px;">القائمة</strong>
+            <button type="button" onclick="switchTab('Home', false)" class="sm secondary">🏠</button>
+          </div>
+        </div>
+        <div id="hubViewHost"></div>
+      </div>
     </div>
 
     <button class="fab" id="btnFabAdd" title="إضافة ذكية">+</button>
@@ -435,55 +537,59 @@
     </nav>
   </div>
 
-  <!-- القائمة الجانبية (☰) -->
+  <!-- القائمة الجانبية المبسّطة (☰) — 3 شاشات أم -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="if(event.target===this) closeDrawer()">
     <div class="drawer">
       <div class="between" style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
-        <strong style="color:var(--primary); font-size:16px;">⚙️ إعدادات REVISE</strong>
+        <strong style="color:var(--primary); font-size:16px;">☰ قائمة REVISE</strong>
         <button onclick="closeDrawer()" class="sm secondary">✕</button>
       </div>
 
-      <div id="drawerQuickProjBox" style="padding:8px 0 12px; border-bottom:1px solid var(--border);">
+      <div id="drawerQuickProjBox" style="padding:8px 0 12px; border-bottom:1px solid var(--border); margin-bottom:12px;">
         <small style="color:var(--muted); font-weight:bold;">⚡ المشروع الافتراضي لزر الإضافة السريعة (+):</small>
         <select id="defaultQuickProjSel" onchange="saveDefaultQuickProj()" style="margin-top:6px;"></select>
       </div>
 
-      <div id="drwSiteGroup" class="erp-drawer-group hidden">📐 الموقع والتنفيذ</div>
-      <button class="drawer-item hidden" id="drwSiteQty" onclick="closeDrawer(); openErpView('site_quantities')"><span>📐 كميات التنفيذ بالموقع</span><span id="drwQtyPendCount" class="badge hidden">0</span></button>
-      <button class="drawer-item hidden" id="drwDailyRep" onclick="closeDrawer(); openErpView('daily_reports')"><span>📋 التقرير اليومي للموقع</span></button>
+      <button type="button" class="hub-drw-btn hidden" id="drwHubFinance" onclick="closeDrawer(); openHub('finance')">
+        <span>💰 المالية</span>
+        <span id="hubFinBadge" class="hub-badge hidden">0</span>
+      </button>
+      <button type="button" class="hub-drw-btn hidden" id="drwHubProject" onclick="closeDrawer(); openHub('project')">
+        <span>🏗️ المشروع</span>
+        <span id="hubProjBadge" class="hub-badge hidden">0</span>
+      </button>
+      <button type="button" class="hub-drw-btn" id="drwHubSettings" onclick="closeDrawer(); openHub('settings')">
+        <span>⚙️ الإعدادات</span>
+        <span id="hubSetBadge" class="hub-badge hidden">0</span>
+      </button>
 
-      <div id="drwErpGroup" class="erp-drawer-group hidden">📑 العقود والعملاء والموردين</div>
-      <button class="drawer-item hidden" id="drwContracts" onclick="closeDrawer(); openErpView('contracts')"><span>📑 العقود والمقايسات والتغييرية</span></button>
-      <button class="drawer-item hidden" id="drwStatements" onclick="closeDrawer(); openErpView('statements')"><span>🧾 المستخلصات (مسودة / PDF)</span></button>
-      <button class="drawer-item hidden" id="drwClients" onclick="closeDrawer(); openErpView('clients')"><span>🤝 العملاء وحجز الضمان</span></button>
-      <button class="drawer-item hidden" id="drwGuarantees" onclick="closeDrawer(); openErpView('guarantees')"><span>🛡️ التأمينات والضمانات <span class="erp-new-tag">جديد</span></span></button>
-      <button class="drawer-item hidden" id="drwBudget" onclick="closeDrawer(); openErpView('budget')"><span>📊 الميزانية والربحية (لحظي)</span></button>
-      <button class="drawer-item hidden" id="drwSuppliers" onclick="closeDrawer(); openErpView('suppliers')"><span>🏪 الموردون والشراء الآجل</span></button>
-      <button class="drawer-item hidden" id="drwSubcontractors" onclick="closeDrawer(); openErpView('subcontractors')"><span>👷 مقاولو الباطن وعقودهم</span></button>
-      <button class="drawer-item hidden" id="drwTaxes" onclick="closeDrawer(); openErpView('taxes')"><span>🏛️ ملف الضرائب</span></button>
-      <button class="drawer-item hidden" id="drwTenders" onclick="closeDrawer(); openErpView('tenders')"><span>🎯 تسعير المناقصات والعروض</span></button>
-
-      <div id="drwAdminFinGroup" class="erp-drawer-group hidden">🏦 المالية والشركة (سرّي للمدير فقط)</div>
-      <button class="drawer-item hidden" id="drwTreasury" onclick="closeDrawer(); openErpView('treasury')"><span>🏦 الخزينة والبنوك <span class="erp-new-tag">v15.1</span></span></button>
-      <button class="drawer-item hidden" id="drwChecks" onclick="closeDrawer(); openErpView('checks')"><span>🧾 الشيكات الواردة والصادرة</span><span id="drwChecksCount" class="badge hidden">0</span></button>
-      <button class="drawer-item hidden" id="drwFixedExp" onclick="closeDrawer(); openErpView('fixed_expenses')"><span>🏢 المصاريف الثابتة وصافي الربح</span><span id="drwFixedCount" class="badge hidden">0</span></button>
-      <button class="drawer-item hidden" id="drwEquipment" onclick="closeDrawer(); openErpView('equipment')"><span>🏗️ إيجار المعدات (مارينا/سقالات)</span><span id="drwEquipCount" class="badge hidden">0</span></button>
-
-      <div class="erp-drawer-group">⚙️ الإدارة والإعدادات</div>
-      <button class="drawer-item hidden" id="drwSettings" onclick="closeDrawer(); openSettingsModal()"><span>🏢 بيانات الشركة وترويسة الـ PDF</span></button>
-      <button class="drawer-item hidden" id="drwPrivate" onclick="closeDrawer(); openPrivateModal()"><span>🔒 الحساب السري للمدير</span></button>
-      <button class="drawer-item hidden" id="drwTimeTravel" onclick="closeDrawer(); openTimeTravelModal()"><span>⏪ التراجع الزمني (آلة الزمن)</span></button>
-      <button class="drawer-item hidden" id="drwTrash" onclick="closeDrawer(); openTrashModal()"><span>🗑️ السلة والتراجعات العكسية</span><span id="drwTrashCount" class="badge hidden">0</span></button>
-      <button class="drawer-item hidden" id="drwReports" onclick="closeDrawer(); openReportModal('all')"><span>📊 التقارير العامة (PDF / Excel)</span></button>
-      <button class="drawer-item hidden" id="drwStorage" onclick="closeDrawer(); openStorageModal()"><span>💾 حالة المساحة</span><small id="drwStorageMini" style="color:var(--muted);"></small></button>
-      <button class="drawer-item hidden" id="drwBackup" onclick="closeDrawer(); downloadBackup()"><span>⬇️ حفظ نسخة احتياطية (JSON)<br><small style="color:var(--muted); font-weight:normal;">للحسابات فقط (الصور محفوظة على السيرفر)</small></span></button>
-      <button class="drawer-item hidden" id="drwRestore" onclick="closeDrawer(); document.getElementById('restoreFile').click()"><span>⬆️ استرجاع نسخة احتياطية (JSON)</span></button>
       <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreBackup(event)">
-      <button class="drawer-item hidden" id="drwDiagnostics" onclick="closeDrawer(); openErrorLogModal()"><span>🩺 فحص الأخطاء والتشخيص (v15.1)</span><span id="drwErrCount" class="badge hidden">0</span></button>
-      <button class="drawer-item" id="drwSwipeReverse" onclick="toggleSwipeReverse()"><span>👆 اتجاه السحب بالإصبع</span><small id="drwSwipeLbl" style="color:var(--primary); font-weight:bold;">عادي</small></button>
-      <button class="drawer-item" id="drwChangePass" onclick="closeDrawer(); openChangePassModal()"><span>🔑 تغيير كلمة السر</span></button>
-      <button class="drawer-item" id="drwTheme" onclick="toggleTheme()"><span>🌙 تبديل الوضع الليلي / النهاري</span></button>
-      <button class="drawer-item" style="color:var(--red);" onclick="doLogout()"><span>🚪 تسجيل الخروج</span></button>
+
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+        <button type="button" class="drawer-item" onclick="closeDrawer(); openHub('ui_prefs')"><span>🎛️ تخصيص شاشتي</span></button>
+        <button type="button" class="drawer-item" style="color:var(--red);" onclick="doLogout()"><span>🚪 تسجيل الخروج</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة وضع الصيانة (للمؤسس فقط) -->
+  <div id="maintenanceModal" class="modal center-modal hidden" style="z-index:55;">
+    <div class="modal-content">
+      <div class="between" style="margin-bottom:8px;">
+        <h3 style="margin:0; color:var(--red);">🛠️ وضع الصيانة (للمؤسس فقط)</h3>
+        <button type="button" onclick="closeModal('maintenanceModal')" class="sm secondary">✕</button>
+      </div>
+      <p style="margin:0 0 10px; font-size:12.5px; color:var(--muted); line-height:1.6;">عند التفعيل يُقفل التطبيق بواجهة كاملة على غير المؤسس وتُمنع الكتابة على السيرفر عبر <code>firestore.rules</code>، مع احتفاظ الأجهزة بالعمليات الأوفلاين لحين انتهاء الصيانة.</p>
+      <label class="check-row" style="margin-bottom:10px; font-weight:bold;">
+        <input type="checkbox" id="maintEnabledChk">
+        <span>تفعيل قفل الصيانة الآن</span>
+      </label>
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">رسالة الصيانة (اختيارية)</label>
+      <textarea id="maintMsgInput" rows="3" maxlength="300" placeholder="مثال: جاري تحديث النظام لمدة 15 دقيقة، نعتذر عن الإزعاج..."></textarea>
+      <div class="row" style="margin-top:12px; gap:8px;">
+        <button type="button" id="btnSaveMaint" onclick="saveMaintenanceSettings()" style="flex:1.4; background:var(--red);">💾 حفظ حالة الصيانة</button>
+        <button type="button" onclick="closeModal('maintenanceModal')" class="secondary" style="flex:1;">إغلاق</button>
+      </div>
     </div>
   </div>
 
@@ -547,16 +653,29 @@
         <button type="button" onclick="clearTxWorkerSelection()" class="sm secondary" style="padding:3px 8px; font-size:11px;">إلغاء</button>
       </div>
 
-      <div id="dirToggleBox" class="dir-grid">
-        <button type="button" id="btnDirOut" class="dir-btn out active" onclick="setTxDir('out')">↓ مصروف (عليه)</button>
-        <button type="button" id="btnDirIn" class="dir-btn in" onclick="setTxDir('in')">↑ وارد (له)</button>
-      </div>
-
       <div class="amt-wrap">
         <input type="number" id="txAmount" placeholder="المبلغ (جنيه)" inputmode="decimal" oninput="updateLiveTafqeet(); checkNegCustodyNotice();">
         <button type="button" class="calc-trigger" onclick="openCalcFor('txAmount')" title="آلة حاسبة">🧮</button>
       </div>
       <div id="liveTafqeet" class="tafqeet-live"></div>
+
+      <div id="txQuickCatBar" class="quick-cat-bar" data-no-swipe="1">
+        <button type="button" class="quick-cat-chip active" data-qcat="general" onclick="selectTxQuickCat('general')">📌 عام</button>
+        <button type="button" class="quick-cat-chip" data-qcat="daily" onclick="selectTxQuickCat('daily')">👷 يومية</button>
+        <button type="button" class="quick-cat-chip" data-qcat="material_purchase" onclick="selectTxQuickCat('material_purchase')">🧱 خامات</button>
+        <button type="button" class="quick-cat-chip" data-qcat="advance" onclick="selectTxQuickCat('advance')">💸 سلفة</button>
+        <button type="button" class="quick-cat-chip" data-qcat="custody" id="qcatCustody" onclick="selectTxQuickCat('custody')">💼 عُهدة</button>
+        <button type="button" class="quick-cat-chip" data-qcat="income" id="qcatIncome" onclick="selectTxQuickCat('income')">📈 إيراد</button>
+        <button type="button" class="quick-cat-chip" data-qcat="deduction" onclick="selectTxQuickCat('deduction')">✂️ خصم</button>
+        <button type="button" class="quick-cat-chip" data-qcat="meters" onclick="selectTxQuickCat('meters')">📏 متر</button>
+        <button type="button" class="quick-cat-chip" data-qcat="lump_sum" onclick="selectTxQuickCat('lump_sum')">📦 مقطوعية</button>
+        <button type="button" class="quick-cat-chip" data-qcat="overtime" id="qcatOvertime" onclick="selectTxQuickCat('overtime')">🌙 سهرة</button>
+      </div>
+
+      <div id="dirToggleBox" class="dir-grid">
+        <button type="button" id="btnDirOut" class="dir-btn out active" onclick="setTxDir('out')">↓ مصروف (عليه)</button>
+        <button type="button" id="btnDirIn" class="dir-btn in" onclick="setTxDir('in')">↑ وارد (له)</button>
+      </div>
 
       <select id="txProject" onchange="populateAccountSelect(); checkNegCustodyNotice();"></select>
       <select id="txAccount"><option value="">عام (داخل التصنيف)</option></select>
@@ -707,7 +826,8 @@
         <small id="stPercentTxt" style="color:#cbd5e1; font-size:11px;">أقل من 1% مستخدم</small>
       </div>
       <div id="stBreakdown" style="font-size:13px;"></div>
-      <button onclick="closeModal('storageModal'); openTrashModal()" class="secondary" style="margin-top:12px;">🗑️ فتح السلة لتفريغ المساحة</button>
+      <button type="button" onclick="closeModal('storageModal'); openErpView('photo_manager')" style="margin-top:12px;">🗂️ مدير الصور والأرشفة (ZIP)</button>
+      <button onclick="closeModal('storageModal'); openTrashModal()" class="secondary" style="margin-top:8px;">🗑️ فتح السلة لتفريغ المساحة</button>
     </div>
   </div>
 
@@ -1118,16 +1238,51 @@
     </div>
   </div>
 
-  <!-- v15: شاشة فحص الأخطاء والتشخيص (بديل F12 للموبايل) -->
+  <!-- v15.2: نافذة إدارة تجميد المشروع المنتهي والتسوية اللاحقة (للمؤسس فقط) -->
+  <div id="projFreezeModal" class="modal center-modal hidden" style="z-index:54;">
+    <div class="modal-content">
+      <div class="between" style="margin-bottom:8px;">
+        <h3 style="margin:0; color:var(--primary);">🔓 إدارة تجميد المشروع المنتهي</h3>
+        <button type="button" onclick="closeModal('projFreezeModal')" class="sm secondary">✕</button>
+      </div>
+      <div id="pfProjInfo" class="erp-sumbox" style="margin-top:0; margin-bottom:10px; font-size:12px;"></div>
+
+      <div style="border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px;">
+        <strong style="display:block; color:var(--green); font-size:13.5px; margin-bottom:6px;">المسار (أ): 🧾 تسوية لاحقة لمشروع سابق (تاريخ اليوم)</strong>
+        <p style="margin:0 0 8px; font-size:11.5px; color:var(--muted); line-height:1.5;">لضريبة متأخرة / رد ضمان / غرامة بعد سنوات — تُسجَّل بتاريخ اليوم وتؤثر على خزينة اليوم دون فك تجميد حركات المشروع القديم ودون تشويه أرباح السنة الحالية.</p>
+        <div class="row" style="gap:6px; margin-bottom:6px;">
+          <select id="pfAdjDir" style="flex:1; margin:0;">
+            <option value="out">↓ صرف (ضريبة / غرامة / تسوية عليه)</option>
+            <option value="in">↑ وارد (رد ضمان / تحصيل لاحق)</option>
+          </select>
+          <input type="number" id="pfAdjAmt" placeholder="المبلغ" min="0.01" step="any" inputmode="decimal" style="flex:1; margin:0;">
+        </div>
+        <select id="pfAdjBank" style="margin-bottom:6px;"><option value="">-- بدون ربط بخزينة/بنك --</option></select>
+        <textarea id="pfAdjReason" rows="2" maxlength="300" placeholder="سبب التسوية اللاحقة (إجباري) — مثال: رد تأمين نهائي من الجهة..." style="margin-bottom:6px;"></textarea>
+        <button type="button" id="btnPfSaveAdj" class="green" onclick="submitPriorProjectAdjustment()">💾 تسجيل تسوية مشروع سابق (اليوم)</button>
+      </div>
+
+      <div style="border:1px solid var(--orange); border-radius:12px; padding:10px; background:rgba(217,119,6,0.06);">
+        <strong style="display:block; color:var(--orange); font-size:13.5px; margin-bottom:6px;">المسار (ب): 🔓 فك التجميد الكامل للتعديل</strong>
+        <p style="margin:0 0 8px; font-size:11.5px; color:var(--muted); line-height:1.5;">يُحتفظ باللقطة السابقة في <code>previousSnapshot</code> ويُسجّل السبب في سجل الرقابة <code>audit_logs</code>، مع إظهار شريط تنبيه أصفر لإعادة التجميد.</p>
+        <textarea id="pfUnlockReason" rows="2" maxlength="300" placeholder="سبب التدقيق لفك التجميد (إجباري)..." style="margin-bottom:6px;"></textarea>
+        <button type="button" id="btnPfUnlockFull" class="gold" onclick="submitFullProjectUnlock()">🔓 فك التجميد الكامل الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v15.2: شاشة فحص الأخطاء والتشخيص (بديل F12 للموبايل) -->
   <div id="errorLogModal" class="modal hidden" style="z-index:52;">
     <div class="modal-content">
       <div class="between" style="margin-bottom:8px;">
-        <h3 style="margin:0; color:var(--primary);">🩺 فحص الأخطاء والتشخيص (v15)</h3>
+        <h3 style="margin:0; color:var(--primary);">🩺 فحص الأخطاء والتشخيص (v15.2)</h3>
         <button type="button" onclick="closeModal('errorLogModal')" class="sm secondary">✕</button>
       </div>
       <div id="errDiagSummary" class="erp-sumbox" style="margin-top:0; margin-bottom:10px; font-size:12px;"></div>
+      <div id="balFpDiagBox" class="erp-sumbox hidden" style="margin-top:0; margin-bottom:10px; font-size:12px;"></div>
       <div id="errLogList" style="max-height:260px; overflow-y:auto; font-size:12px;"></div>
-      <div class="row" style="margin-top:12px;">
+      <div class="row" style="margin-top:12px; flex-wrap:wrap; gap:6px;">
+        <button type="button" onclick="runManualBalanceFingerprintCheck()" class="secondary" style="flex:1 1 100%; font-weight:bold;">🔍 فحص بصمة الأرصدة (3-Way)</button>
         <button type="button" onclick="copyErrorLogReport()" class="gold" style="flex:1.4;">📋 نسخ التقرير لإرساله</button>
         <button type="button" onclick="clearErrorLogReport()" class="secondary" style="flex:1;">🗑️ مسح السجل</button>
       </div>
@@ -1170,14 +1325,18 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-      collection, addDoc, setDoc, deleteDoc, onSnapshot, query, where, doc, updateDoc, getDoc, writeBatch, serverTimestamp, terminate, clearIndexedDbPersistence
+      collection, addDoc, setDoc, deleteDoc, onSnapshot, query, where, doc, updateDoc, getDoc, getDocs, writeBatch, serverTimestamp, terminate, clearIndexedDbPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VER = '15.1';
+    const APP_VER = '15.2';
+    let erpSchemaMod = null;
+    const erpSchemaReady = import('./erp-schema.js')
+      .then((m) => { erpSchemaMod = m.default || m; window.ReviseSchema = erpSchemaMod; return erpSchemaMod; })
+      .catch((e) => { console.warn('erp-schema load:', e?.message || e); return null; });
     const FOUNDER_PHONE = '01000227438';
     const FOUNDER_EMAIL = 'mohamed5360mas@gmail.com';
     const ALLOWED_TT_COLS = ['transactions', 'projects', 'accounts'];
-    const ALLOWED_AUDIT_COLS = ['transactions', 'projects', 'accounts', 'project_contracts', 'project_statements', 'suppliers', 'supplier_invoices', 'subcontractors', 'tenders', 'bank_accounts', 'treasury_entries', 'checks', 'fixed_expenses', 'equipment_rentals'];
+    const ALLOWED_AUDIT_COLS = ['transactions', 'projects', 'accounts', 'project_contracts', 'project_statements', 'suppliers', 'supplier_invoices', 'subcontractors', 'tenders', 'bank_accounts', 'treasury_entries', 'checks', 'fixed_expenses', 'equipment_rentals', 'site_inventory', 'settings'];
     const ALL_CACHE_KEYS = [
       'revise_cache_projects', 'revise_cache_accounts', 'revise_cache_users', 'revise_cache_txs',
       'revise_offline_queue', 'revise_uid', 'revise_role', 'revise_assigned', 'revise_perms',
@@ -1219,19 +1378,22 @@
       attendance: 'حضور رقابي', meters: 'أمتار', lump_sum: 'مقطوعية',
       advance: 'واصل / سلفة', deduction: 'خصم', material_purchase: 'فاتورة خامات',
       custody: 'عُهدة', custody_return: 'رد عُهدة', carry_forward: 'رصيد مرحّل', income: 'إيراد',
-      supplier_payment: 'سداد مورد', subcontractor_payment: 'دفعة مقاول باطن'
+      supplier_payment: 'سداد مورد', subcontractor_payment: 'دفعة مقاول باطن',
+      prior_project_adjustment: 'تسوية مشروع سابق'
     };
 
-    /* الأساس النقدي المحصّن: استبعاد العُهد وردودها والرصيد المرحّل والسهرات والمرتبات غير المسددة */
+    /* الأساس النقدي المحصّن: استبعاد العُهد وردودها والرصيد المرحّل والسهرات والمرتبات غير المسددة وتسويات المشاريع السابقة */
     function isProjectCashExpense(t) {
       if (!t || t.deleted === true || t.status !== 'approved' || t.type !== 'out') return false;
+      if (t.isPriorProjectAdjustment === true || t.category === 'prior_project_adjustment') return false;
       const c = t.category || 'general';
       return c === 'general' || c === 'advance' || c === 'material_purchase' || c === 'subcontractor_payment';
     }
     function isProjectCashIncome(t) {
       if (!t || t.deleted === true || t.status !== 'approved' || t.type !== 'in') return false;
+      if (t.isPriorProjectAdjustment === true || t.category === 'prior_project_adjustment') return false;
       const c = t.category || 'general';
-      return !['custody', 'custody_return', 'carry_forward', 'overtime', 'salary', 'attendance', 'daily', 'meters', 'lump_sum', 'deduction'].includes(c);
+      return !['custody', 'custody_return', 'carry_forward', 'overtime', 'salary', 'attendance', 'daily', 'meters', 'lump_sum', 'deduction', 'prior_project_adjustment'].includes(c);
     }
 
     function getLocalDateStr(d = new Date()) {
@@ -1258,9 +1420,18 @@
       if (phone === FOUNDER_PHONE) return [FOUNDER_EMAIL, `${FOUNDER_PHONE}@revise.app`];
       return [`${phone}@revise.app`];
     }
+    const MAINT_OFFLINE_MSG = '🛠️ التطبيق في وضع الصيانة حالياً — تم حفظ عمليتك محلياً وستُرفع تلقائياً فور انتهاء الصيانة';
+    let maintenanceState = (() => { try { return JSON.parse(localStorage.getItem('revise_maint_state') || 'null') || { enabled: false, message: '' }; } catch (e) { return { enabled: false, message: '' }; } })();
+    function isMaintenanceLockedForNonFounder() { return Boolean(maintenanceState?.enabled) && !isFounderUser; }
+    function isMaintenanceDeniedError(e) {
+      const code = e?.code || '';
+      const msg = e?.message || '';
+      return (code === 'permission-denied' || msg.includes('Missing or insufficient permissions')) && isMaintenanceLockedForNonFounder();
+    }
     function friendlyError(e) {
       const code = e?.code || '';
       const msg = e?.message || '';
+      if (isMaintenanceDeniedError(e)) return MAINT_OFFLINE_MSG;
       if (code === 'permission-denied' || msg.includes('Missing or insufficient permissions')) return 'تم رفض العملية (تأكد من نشر قواعد Firebase المحدّثة وصلاحياتك)';
       if (code === 'unavailable' || !navigator.onLine) return 'لا يوجد اتصال بالإنترنت حالياً';
       if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'بيانات الدخول غير صحيحة';
@@ -1423,8 +1594,22 @@
       if (calcTargetId) {
         const el = document.getElementById(calcTargetId);
         if (el) { el.value = finalVal; el.dispatchEvent(new Event('input')); }
+        closeModal('calcModal');
+      } else {
+        calcExpr = String(finalVal);
+        document.getElementById('calcDisplay').innerText = calcExpr;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(calcExpr).catch(() => {});
+        }
+        showToast(`🧮 الناتج: ${finalVal.toLocaleString()}`);
+        closeModal('calcModal');
       }
-      closeModal('calcModal');
+    };
+    window.focusQuickSearch = () => {
+      const sb = document.getElementById('searchBox');
+      if (!sb) return;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => sb.focus(), 120);
     };
 
     let currentUser = null, currentUserName = 'المدير', userRole = 'worker', isFounderUser = false;
@@ -1434,8 +1619,8 @@
     let workerArchiveExpanded = false;
     let staffApprovedOrProjTxs = [], staffSelfWorkerTxs = [];
     let selectedCostGroup = 'مصاريف موقع', costGroupManual = false;
-    let currentErpView = null, currentErpOpts = {}, erpPrevTab = 'Home';
-    let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpLoadingLock = false;
+    let currentErpView = null, currentErpOpts = {}, erpPrevTab = 'Home', currentHubView = null, hubPrevView = null;
+    let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpToolsMod = null, erpBackupMod = null, erpLoadingLock = false;
     const clientErrorLogs = [];
     function logClientError(src, err) {
       const msg = err?.message || err?.reason?.message || String(err || 'خطأ غير معروف');
@@ -1444,6 +1629,7 @@
       if (clientErrorLogs.length > 40) clientErrorLogs.pop();
       const b = document.getElementById('drwErrCount');
       if (b) { b.innerText = clientErrorLogs.length; b.classList.toggle('hidden', !clientErrorLogs.length); }
+      if (typeof updateDrawerIndicators === 'function') updateDrawerIndicators();
     }
     window.addEventListener('error', (ev) => logClientError(ev.filename ? ev.filename.split('/').pop() + ':' + ev.lineno : 'window', ev.error || ev.message));
     window.addEventListener('unhandledrejection', (ev) => logClientError('promise', ev.reason));
@@ -1484,7 +1670,7 @@
 
     function addAuditToBatch(batch, action, collectionName, docId, beforeObj, afterObj, summary) {
       if (!currentUser || !ALLOWED_AUDIT_COLS.includes(collectionName)) return;
-      if (userRole !== 'admin' && collectionName !== 'transactions' && !(canAccessErpNow() && ['project_contracts','project_statements','suppliers','supplier_invoices','subcontractors','tenders'].includes(collectionName))) return;
+      if (userRole !== 'admin' && collectionName !== 'transactions' && !(collectionName === 'site_inventory' && (userRole === 'engineer' || userRole === 'accountant')) && !(canAccessErpNow() && ['project_contracts','project_statements','suppliers','supplier_invoices','subcontractors','tenders'].includes(collectionName))) return;
       const logRef = doc(collection(db, "audit_logs"));
       batch.set(logRef, {
         actorUid: currentUser.uid,
@@ -1507,7 +1693,7 @@
     pushNavState();
 
     function getOpenModalId() {
-      const ids = ['calcModal', 'errorLogModal', 'erpSheetModal', 'approveAmountModal', 'txHistoryModal', 'custodyActionModal', 'salaryModal', 'periodCloseModal', 'exitModal', 'txModal', 'workerMaterialModal', 'attendanceModal', 'thursdayModal', 'timeTravelModal', 'storageModal', 'changePassModal', 'userModal', 'reportModal', 'trashModal', 'settingsModal', 'privateModal', 'receiptModal'];
+      const ids = ['projFreezeModal', 'maintenanceModal', 'calcModal', 'errorLogModal', 'erpSheetModal', 'approveAmountModal', 'txHistoryModal', 'custodyActionModal', 'salaryModal', 'periodCloseModal', 'exitModal', 'txModal', 'workerMaterialModal', 'attendanceModal', 'thursdayModal', 'timeTravelModal', 'storageModal', 'changePassModal', 'userModal', 'reportModal', 'trashModal', 'settingsModal', 'privateModal', 'receiptModal'];
       return ids.find(id => !document.getElementById(id).classList.contains('hidden')) || null;
     }
 
@@ -1523,7 +1709,29 @@
       if (!document.getElementById('drawerBackdrop').classList.contains('hidden')) { closeDrawer(); return true; }
       if (currentTab === 'Projects' && projLevel === 3) { currentAccId = null; setProjLevel(2); renderAccounts(); return true; }
       if (currentTab === 'Projects' && projLevel === 2) { currentProjId = null; currentAccId = null; setProjLevel(1); renderProjects(); return true; }
-      if (currentTab === 'Erp') { document.body.classList.remove('erp-hide-fab'); const ret = erpPrevTab === 'Projects' && currentProjId ? 'Projects' : 'Home'; if (ret === 'Projects') { document.getElementById('tabErp').classList.add('hidden'); document.getElementById('tabProjects').classList.remove('hidden'); currentTab = 'Projects'; document.getElementById('navProjects')?.classList.add('active'); } else { switchTab('Home', false); } return true; }
+      if (currentTab === 'Erp') {
+        document.body.classList.remove('erp-hide-fab');
+        if (erpPrevTab === 'Hub' && currentHubView && typeof window.openHub === 'function') {
+          window.openHub(currentHubView, false);
+        } else if (erpPrevTab === 'Projects' && currentProjId) {
+          document.getElementById('tabErp').classList.add('hidden');
+          document.getElementById('tabHub')?.classList.add('hidden');
+          document.getElementById('tabProjects').classList.remove('hidden');
+          currentTab = 'Projects';
+          document.getElementById('navProjects')?.classList.add('active');
+        } else {
+          switchTab('Home', false);
+        }
+        return true;
+      }
+      if (currentTab === 'Hub') {
+        if (currentHubView === 'ui_prefs' && hubPrevView && hubPrevView !== 'ui_prefs' && typeof window.openHub === 'function') {
+          window.openHub(hubPrevView, false);
+        } else {
+          switchTab('Home', false);
+        }
+        return true;
+      }
       if (currentTab !== 'Home') { switchTab('Home', false); return true; }
       return false;
     };
@@ -1540,10 +1748,17 @@
       pushNavState();
     });
 
+    function syncThemeIcon() {
+      const btn = document.getElementById('hdrThemeBtn');
+      if (btn) btn.innerText = document.body.classList.contains('dark') ? '☀️' : '🌙';
+    }
     if (localStorage.getItem('revise_dark') === '1') document.body.classList.add('dark');
+    syncThemeIcon();
     window.toggleTheme = () => {
       document.body.classList.toggle('dark');
       localStorage.setItem('revise_dark', document.body.classList.contains('dark') ? '1' : '0');
+      syncThemeIcon();
+      if (currentTab === 'Hub' && currentHubView === 'settings' && typeof renderHub === 'function') renderHub('settings');
     };
 
     document.getElementById('btnOpenDrawer').onclick = () => {
@@ -1554,12 +1769,34 @@
     };
     window.closeDrawer = () => document.getElementById('drawerBackdrop').classList.add('hidden');
 
+    function getHubBadgeCounts() {
+      let qty = 0, checks = 0, fixed = 0, equipment = 0, lowStock = 0;
+      try {
+        if (erpSiteMod) {
+          const bdg = erpSiteMod.getDrawerBadges ? erpSiteMod.getDrawerBadges() : { qty: erpSiteMod.getPendingQtyRequests ? erpSiteMod.getPendingQtyRequests().length : 0, checks: 0, fixed: 0, equipment: 0 };
+          qty = Number(bdg.qty || 0);
+          checks = Number(bdg.checks || 0);
+          fixed = Number(bdg.fixed || 0);
+          equipment = Number(bdg.equipment || 0);
+        }
+        if (erpToolsMod && typeof erpToolsMod.getLowStockCount === 'function') {
+          lowStock = Number(erpToolsMod.getLowStockCount() || 0);
+        }
+      } catch (e) {}
+      const trash = allTxs.filter(t => t.deleted === true).length + redoSnapshots.length;
+      const err = clientErrorLogs.length;
+      return { qty, checks, fixed, equipment, lowStock, trash, err, finance: checks + fixed, project: qty + equipment + lowStock, settings: trash + err };
+    }
+
     function updateDrawerIndicators() {
-      const trashedCount = allTxs.filter(t => t.deleted === true).length + redoSnapshots.length;
+      const c = getHubBadgeCounts();
       const pill = document.getElementById('drwTrashCount');
-      pill.innerText = trashedCount;
-      pill.classList.toggle('hidden', !trashedCount);
-      document.getElementById('drwStorageMini').innerText = `${estimateStorageUsage().totalMb.toFixed(1)} MB`;
+      if (pill) { pill.innerText = c.trash; pill.classList.toggle('hidden', !c.trash); }
+      const stMini = document.getElementById('drwStorageMini');
+      if (stMini) stMini.innerText = `${estimateStorageUsage().totalMb.toFixed(1)} MB`;
+      setBadgeCount('hubFinBadge', c.finance);
+      setBadgeCount('hubProjBadge', c.project);
+      setBadgeCount('hubSetBadge', c.settings);
     }
 
     function estimateStorageUsage() {
@@ -1602,12 +1839,17 @@
       renderTxs(); renderProjects(); renderAccounts();
     };
 
-    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); erpFinanceMod?.dispose?.(); erpTendersMod?.dispose?.(); } catch (e) {} document.body.classList.remove('erp-hide-fab'); };
+    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); erpFinanceMod?.dispose?.(); erpTendersMod?.dispose?.(); erpToolsMod?.dispose?.(); erpBackupMod?.dispose?.(); } catch (e) {} document.body.classList.remove('erp-hide-fab'); };
 
     async function syncOfflineQueue() {
       if (!navigator.onLine || isSyncing || !offlineQueue.length || !auth.currentUser) return;
+      if (isMaintenanceLockedForNonFounder()) {
+        showToast(MAINT_OFFLINE_MSG, { error: true });
+        return;
+      }
       isSyncing = true;
       const remaining = [];
+      let maintRejected = false;
       for (const item of offlineQueue) {
         try {
           const { localId, pendingSync, receiptData, ...payload } = item;
@@ -1624,11 +1866,15 @@
           batch.set(txRef, finalPayload);
           addAuditToBatch(batch, 'create', 'transactions', txRef.id, null, finalPayload, `إضافة عملية (مزامنة): ${Number(payload.amount||0).toLocaleString()} ج`);
           await batch.commit();
-        } catch (e) { remaining.push(item); }
+        } catch (e) {
+          remaining.push(item);
+          if (isMaintenanceDeniedError(e)) maintRejected = true;
+        }
       }
       offlineQueue = remaining;
       localStorage.setItem('revise_offline_queue', JSON.stringify(offlineQueue));
       isSyncing = false;
+      if (maintRejected) showToast(MAINT_OFFLINE_MSG, { error: true });
       renderTxs();
     }
 
@@ -1673,7 +1919,7 @@
 
     window.__reviseBooted = true;
     const __bsEl = document.getElementById('bootStatusMsg');
-    if (__bsEl) { __bsEl.style.color = 'var(--green)'; __bsEl.innerText = '✅ النظام جاهز للدخول (v15.1)'; }
+    if (__bsEl) { __bsEl.style.color = 'var(--green)'; __bsEl.innerText = '✅ النظام جاهز للدخول (v15.2)'; }
 
     document.getElementById('btnForgotPass').onclick = async () => {
       const btn = document.getElementById('btnForgotPass');
@@ -1721,6 +1967,11 @@
       if (offlineQueue.length && !confirm("يوجد عمليات لم تُرفع بعد، هل تريد الخروج؟")) return;
       clearListeners();
       ALL_CACHE_KEYS.forEach(k => localStorage.removeItem(k));
+      localStorage.removeItem('revise_maint_state');
+      maintenanceState = { enabled: false, message: '' };
+      uiPrefs = { shortcuts: [], hiddenScreens: [] };
+      currentHubView = null; hubPrevView = null;
+      applyMaintenanceUI();
       projects = []; accounts = []; usersList = []; allTxs = []; offlineQueue = []; privateTxs = []; auditLogs = []; redoSnapshots = [];
       try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
       await signOut(auth);
@@ -1768,17 +2019,22 @@
       treasury: '🏦 الخزينة والبنوك',
       checks: '🧾 الشيكات الواردة والصادرة',
       fixed_expenses: '🏢 المصاريف الثابتة وصافي الربح',
-      equipment: '🏗️ إيجار المعدات المؤجّرة'
+      equipment: '🏗️ إيجار المعدات المؤجّرة',
+      site_inventory: '📦 مخزون الموقع (كميات فقط)',
+      photo_manager: '🗂️ مدير الصور والأرشفة (ZIP)',
+      backup_manager: '💾 النسخ التلقائي وExact Sync'
     };
 
-    const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment'];
+    const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment', 'photo_manager', 'backup_manager'];
     const ERP_CONTRACT_VIEWS = ['contracts', 'statements', 'clients', 'guarantees'];
     const ERP_FINANCE_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'suppliers', 'subcontractors', 'taxes'];
     const ERP_TENDERS_VIEWS = ['tenders', 'equipment'];
+    const ERP_TOOLS_VIEWS = ['site_inventory', 'photo_manager'];
+    const ERP_BACKUP_VIEWS = ['backup_manager'];
 
     const ReviseCore = {
       get db() { return db; },
-      fs: { collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, query, where, onSnapshot, writeBatch, serverTimestamp },
+      fs: { collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, query, where, onSnapshot, writeBatch, serverTimestamp },
       isAdmin: () => userRole === 'admin',
       isFounder: () => isFounderUser,
       isStaff: () => userRole === 'admin' || userRole === 'engineer' || userRole === 'accountant',
@@ -1789,6 +2045,10 @@
       getUserRole: () => userRole,
       getAssignedProjects: () => myAssignedProjects,
       getProjects: () => projects,
+      getAllAccounts: () => accounts,
+      getPrivateTxs: () => privateTxs,
+      getAppVersion: () => APP_VER,
+      getMyUiPrefsDoc: () => (currentUser ? { id: currentUser.uid, ...uiPrefs } : null),
       getVisibleProjects: () => getVisibleProjects(),
       getUsers: () => usersList,
       getAllTxs: () => allTxs,
@@ -1804,7 +2064,19 @@
       logClientError,
       openErpView: (viewName, opts = {}) => window.openErpView(viewName, opts),
       refreshErpView: () => renderActiveErpView(),
-      onErpDataChanged: () => onErpDataChanged()
+      onErpDataChanged: () => onErpDataChanged(),
+      getSchema: () => erpSchemaMod || window.ReviseSchema || null,
+      normalizeRecord: (colName, docData) => {
+        const s = erpSchemaMod || window.ReviseSchema;
+        return s && typeof s.normalizeRecord === 'function' ? s.normalizeRecord(colName, docData) : docData;
+      },
+      withSchemaVer: (rec) => {
+        const s = erpSchemaMod || window.ReviseSchema;
+        return s && typeof s.withSchemaVer === 'function' ? s.withSchemaVer(rec) : rec;
+      },
+      getBalanceFingerprint: () => computeBalanceFingerprint(),
+      isMaintenanceLocked: () => Boolean(maintenanceState?.enabled),
+      isMaintenanceLockedForNonFounder: () => isMaintenanceLockedForNonFounder()
     };
     window.ReviseCore = ReviseCore;
 
@@ -1819,6 +2091,12 @@
           erpSiteMod = mSite.default || mSite;
         }
         erpSiteMod.init(ReviseCore);
+
+        if (!erpToolsMod) {
+          const mTools = await import('./erp-tools.js');
+          erpToolsMod = mTools.default || mTools;
+        }
+        erpToolsMod.init(ReviseCore);
 
         if (canAccessErpNow()) {
           if (!erpContractsMod) {
@@ -1842,6 +2120,17 @@
           if (erpContractsMod) erpContractsMod.dispose();
           if (erpFinanceMod) erpFinanceMod.dispose();
           if (erpTendersMod) erpTendersMod.dispose();
+        }
+
+        if (ReviseCore.isAdmin()) {
+          if (!erpBackupMod) {
+            const mBk = await import('./erp-backup.js');
+            erpBackupMod = mBk.default || mBk;
+          }
+          erpBackupMod.init(ReviseCore);
+          erpBackupMod.scheduleAutoBackupIfDue?.();
+        } else if (erpBackupMod) {
+          erpBackupMod.dispose();
         }
         onErpDataChanged();
       } catch (e) {
@@ -1869,6 +2158,9 @@
           setBadgeCount('drwFixedCount', bdg.fixed);
           setBadgeCount('drwEquipCount', bdg.equipment);
         }
+        if (typeof updateDrawerIndicators === 'function') updateDrawerIndicators();
+        if (typeof renderHomeKpis === 'function') renderHomeKpis();
+        if (currentTab === 'Hub' && currentHubView && typeof renderHub === 'function') renderHub(currentHubView);
         if (currentTab === 'Erp' && currentErpView) renderActiveErpView();
       } catch (e) {
         logClientError('erp-refresh', e);
@@ -1876,6 +2168,8 @@
     }
 
     function resolveErpModule(viewName) {
+      if (ERP_BACKUP_VIEWS.includes(viewName)) return erpBackupMod;
+      if (ERP_TOOLS_VIEWS.includes(viewName)) return erpToolsMod;
       if (ERP_CONTRACT_VIEWS.includes(viewName)) return erpContractsMod;
       if (ERP_FINANCE_VIEWS.includes(viewName)) return erpFinanceMod;
       if (ERP_TENDERS_VIEWS.includes(viewName)) return erpTendersMod;
@@ -1920,6 +2214,7 @@
         document.getElementById('tab' + t).classList.add('hidden');
         document.getElementById('nav' + t)?.classList.remove('active');
       });
+      document.getElementById('tabHub')?.classList.add('hidden');
       document.getElementById('tabErp').classList.remove('hidden');
       document.getElementById('erpHeaderTitle').innerText = ERP_VIEW_TITLES[viewName] || 'إدارة المشاريع';
       pushNavState();
@@ -1933,18 +2228,291 @@
       window.openErpView(viewName, { projectId: currentProjId });
     };
 
+    let lastBalFpReport = null;
+    let balFpAutoScheduled = false;
+    const BAL_FP_PREFIX = 'revise_bal_fp_v_';
+    const BAL_FP_CHECKED_KEY = () => `revise_bal_fp_checked_${APP_VER}`;
+    const BAL_FP_STORAGE_KEY = () => `${BAL_FP_PREFIX}${APP_VER}`;
+
+    function getTxLastModMs(t) {
+      if (!t) return 0;
+      const uMs = t.updatedAt?.seconds ? t.updatedAt.seconds * 1000 : 0;
+      const cMs = t.createdAt?.seconds ? t.createdAt.seconds * 1000 : 0;
+      const clMs = Number(t.clientTs || 0) || 0;
+      const dMs = t.txDate ? (Date.parse(t.txDate) || 0) : 0;
+      return Math.max(uMs, cMs, clMs, dMs);
+    }
+
+    function getPreviousBalFpBaseline() {
+      try {
+        const curRaw = localStorage.getItem(BAL_FP_STORAGE_KEY());
+        if (curRaw) return JSON.parse(curRaw);
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(BAL_FP_PREFIX) && k !== BAL_FP_STORAGE_KEY()) keys.push(k);
+        }
+        keys.sort().reverse();
+        for (const k of keys) {
+          const raw = localStorage.getItem(k);
+          if (raw) return JSON.parse(raw);
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    // بصمة الأرصدة الثلاثية: تعتمد على دوال الحساب الحالية بدون تعديل أي معادلة محاسبية وبدون لمس private_ledger أو personal_tx
+    function computeBalanceFingerprint() {
+      const finLoaded = Boolean(erpFinanceMod && typeof erpFinanceMod.calcBankBalance === 'function');
+      const supInvs = (finLoaded && typeof erpFinanceMod.getSupplierInvoices === 'function') ? (erpFinanceMod.getSupplierInvoices() || []) : [];
+      const treasury = (finLoaded && typeof erpFinanceMod.getTreasuryEntries === 'function') ? (erpFinanceMod.getTreasuryEntries() || []) : [];
+
+      const projIds = new Set();
+      projects.forEach((p) => { if (p && p.id) projIds.add(p.id); });
+      allTxs.forEach((t) => { if (t && t.deleted !== true && t.projectId) projIds.add(t.projectId); });
+      projIds.add('general');
+
+      const projMap = {};
+      let totalProjIn = 0, totalProjOut = 0, totalProjNet = 0;
+      let txTotalCount = 0, globalLastModMs = 0;
+
+      allTxs.forEach((t) => {
+        if (!t || t.deleted === true) return;
+        txTotalCount += 1;
+        const lm = getTxLastModMs(t);
+        if (lm > globalLastModMs) globalLastModMs = lm;
+      });
+
+      [...projIds].sort().forEach((pid) => {
+        const pObj = projects.find((p) => p.id === pid);
+        const pTxs = allTxs.filter((t) => t && t.deleted !== true && t.projectId === pid);
+        let approvedCount = 0, lastModMs = 0;
+        pTxs.forEach((t) => {
+          if (t.status === 'approved') approvedCount += 1;
+          const lm = getTxLastModMs(t);
+          if (lm > lastModMs) lastModMs = lm;
+        });
+        const pSupInvs = supInvs.filter((inv) => inv && inv.projectId === pid);
+        const dataHash = `${pTxs.length}:${approvedCount}:${lastModMs}:${pSupInvs.length}`;
+
+        let inSum = 0, outSum = 0, net = 0, counted = 0;
+        if (canSeeTotals()) {
+          const genSt = getAccountStats('__general__', pid);
+          inSum = round2(inSum + genSt.inSum);
+          outSum = round2(outSum + genSt.outSum);
+          net = round2(net + genSt.net);
+          counted += genSt.count;
+          accounts.filter((a) => a && a.projectId === pid).forEach((a) => {
+            const st = getAccountStats(a.id, pid);
+            inSum = round2(inSum + st.inSum);
+            outSum = round2(outSum + st.outSum);
+            net = round2(net + st.net);
+            counted += st.count;
+          });
+        }
+        const unpaidCustodyDiff = canSeeTotals() ? getProjectUnpaidCustodyDiff(pid) : 0;
+        const supplierCostTotal = (finLoaded && typeof erpFinanceMod.getProjectSupplierCosts === 'function')
+          ? round2(erpFinanceMod.getProjectSupplierCosts(pid).total)
+          : null;
+
+        projMap[pid] = {
+          name: pObj?.name || (pid === 'general' ? 'عام' : pid),
+          txCount: pTxs.length,
+          approvedCount,
+          lastModMs,
+          dataHash,
+          counted,
+          inSum,
+          outSum,
+          net,
+          unpaidCustodyDiff,
+          supplierCostTotal
+        };
+        totalProjIn = round2(totalProjIn + inSum);
+        totalProjOut = round2(totalProjOut + outSum);
+        totalProjNet = round2(totalProjNet + net);
+      });
+
+      const totalUnpaidWorkers = canSeeTotals() ? getTotalUnpaidWorkers() : 0;
+      const totalTeamCustody = canSeeTotals() ? getTotalTeamCustody() : 0;
+
+      let totalBankBalance = null, totalSupplierBalance = null, totalSubBalance = null;
+      let bankCount = 0, supCount = 0;
+      if (finLoaded) {
+        const banks = erpFinanceMod.getBankAccounts ? (erpFinanceMod.getBankAccounts() || []) : [];
+        bankCount = banks.length;
+        totalBankBalance = round2(banks.reduce((s, acc) => s + Number(erpFinanceMod.calcBankBalance(acc).balance || 0), 0));
+        const sups = erpFinanceMod.getSuppliers ? (erpFinanceMod.getSuppliers() || []) : [];
+        supCount = sups.length;
+        totalSupplierBalance = round2(sups.reduce((s, sup) => s + Number(erpFinanceMod.calcSupplierAccount(sup.id).balance || 0), 0));
+        const subs = erpFinanceMod.getSubcontractors ? (erpFinanceMod.getSubcontractors() || []) : [];
+        totalSubBalance = round2(subs.reduce((s, sub) => s + Number(erpFinanceMod.calcSubcontractorAccount(sub).balance || 0), 0));
+      }
+
+      const workersCount = usersList.filter((u) => u && u.role === 'worker').length;
+      const globalDataHash = `${txTotalCount}:${globalLastModMs}:${supInvs.length}:${treasury.length}:${bankCount}:${supCount}:${workersCount}:${finLoaded ? 1 : 0}`;
+
+      return {
+        appVersion: APP_VER,
+        schemaVer: (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1,
+        generatedAt: new Date().toISOString(),
+        role: userRole,
+        financeLoaded: finLoaded,
+        globalDataHash,
+        summary: {
+          projectCount: Object.keys(projMap).length,
+          txTotalCount,
+          lastModMs: globalLastModMs,
+          totalProjIn,
+          totalProjOut,
+          totalProjNet,
+          totalUnpaidWorkers,
+          totalTeamCustody,
+          totalBankBalance,
+          totalSupplierBalance,
+          totalSubBalance
+        },
+        projects: projMap
+      };
+    }
+
+    function compareBalanceFingerprints(prev, curr) {
+      if (!prev || !prev.projects || !curr || !curr.projects) {
+        return { status: 'baseline_created', mismatches: [], changedProjects: [] };
+      }
+      const mismatches = [];
+      const changedProjects = [];
+      const eps = 0.01;
+      const diffNum = (a, b) => Math.abs(Number(a || 0) - Number(b || 0)) > eps;
+
+      Object.keys(curr.projects).forEach((pid) => {
+        const pPrev = prev.projects[pid];
+        const pCurr = curr.projects[pid];
+        if (!pPrev) {
+          changedProjects.push(pid);
+          return;
+        }
+        if (pPrev.dataHash !== pCurr.dataHash) {
+          changedProjects.push(pid);
+          return;
+        }
+        if (diffNum(pPrev.inSum, pCurr.inSum)) mismatches.push(`${pCurr.name}: وارد المشروع (${pPrev.inSum} ← ${pCurr.inSum})`);
+        if (diffNum(pPrev.outSum, pCurr.outSum)) mismatches.push(`${pCurr.name}: منصرف المشروع (${pPrev.outSum} ← ${pCurr.outSum})`);
+        if (diffNum(pPrev.net, pCurr.net)) mismatches.push(`${pCurr.name}: صافي المشروع (${pPrev.net} ← ${pCurr.net})`);
+        if (diffNum(pPrev.unpaidCustodyDiff, pCurr.unpaidCustodyDiff)) mismatches.push(`${pCurr.name}: فرق العهد (${pPrev.unpaidCustodyDiff} ← ${pCurr.unpaidCustodyDiff})`);
+        if (pPrev.supplierCostTotal !== null && pCurr.supplierCostTotal !== null && diffNum(pPrev.supplierCostTotal, pCurr.supplierCostTotal)) {
+          mismatches.push(`${pCurr.name}: تكلفة الموردين (${pPrev.supplierCostTotal} ← ${pCurr.supplierCostTotal})`);
+        }
+      });
+
+      if (prev.globalDataHash === curr.globalDataHash && prev.financeLoaded === curr.financeLoaded && prev.summary && curr.summary) {
+        if (diffNum(prev.summary.totalUnpaidWorkers, curr.summary.totalUnpaidWorkers)) {
+          mismatches.push(`مستحقات العمالة (${prev.summary.totalUnpaidWorkers} ← ${curr.summary.totalUnpaidWorkers})`);
+        }
+        if (diffNum(prev.summary.totalTeamCustody, curr.summary.totalTeamCustody)) {
+          mismatches.push(`عهد الفريق (${prev.summary.totalTeamCustody} ← ${curr.summary.totalTeamCustody})`);
+        }
+        if (prev.summary.totalBankBalance !== null && curr.summary.totalBankBalance !== null && diffNum(prev.summary.totalBankBalance, curr.summary.totalBankBalance)) {
+          mismatches.push(`رصيد الخزينة/البنوك (${prev.summary.totalBankBalance} ← ${curr.summary.totalBankBalance})`);
+        }
+        if (prev.summary.totalSupplierBalance !== null && curr.summary.totalSupplierBalance !== null && diffNum(prev.summary.totalSupplierBalance, curr.summary.totalSupplierBalance)) {
+          mismatches.push(`رصيد الموردين (${prev.summary.totalSupplierBalance} ← ${curr.summary.totalSupplierBalance})`);
+        }
+        if (prev.summary.totalSubBalance !== null && curr.summary.totalSubBalance !== null && diffNum(prev.summary.totalSubBalance, curr.summary.totalSubBalance)) {
+          mismatches.push(`رصيد مقاولي الباطن (${prev.summary.totalSubBalance} ← ${curr.summary.totalSubBalance})`);
+        }
+      }
+
+      return {
+        status: mismatches.length ? 'mismatch' : 'ok',
+        mismatches,
+        changedProjects
+      };
+    }
+
+    function renderBalFpBox(rep) {
+      const box = document.getElementById('balFpDiagBox');
+      if (!box) return;
+      if (!rep) { box.classList.add('hidden'); return; }
+      const s = rep.fp?.summary || {};
+      const statusTxt = rep.cmp.status === 'mismatch'
+        ? `⚠️ اكتُشف ${rep.cmp.mismatches.length} انحراف بدون تغيّر في dataHash`
+        : (rep.cmp.status === 'baseline_created' ? 'ℹ️ تم تسجيل خط الأساس الأول' : '✅ جميع الأرصدة متطابقة');
+      const statusCol = rep.cmp.status === 'mismatch' ? 'var(--red)' : (rep.cmp.status === 'ok' ? 'var(--green)' : 'var(--primary)');
+      box.innerHTML = `
+        <div class="erp-sumline"><span>بصمة الأرصدة (${esc(rep.mode === 'manual' ? 'يدوي' : 'تلقائي صامت')})</span><strong style="color:${statusCol};">${statusTxt}</strong></div>
+        <div class="erp-sumline"><span>مشاريع مفحوصة / متغيّرة البيانات (تم تجاوزها)</span><strong>${s.projectCount || 0} / ${rep.cmp.changedProjects.length}</strong></div>
+        <div class="erp-sumline"><span>صافي المشاريع / مستحقات عمالة / عهد فريق</span><strong>${Number(s.totalProjNet || 0).toLocaleString()} / ${Number(s.totalUnpaidWorkers || 0).toLocaleString()} / ${Number(s.totalTeamCustody || 0).toLocaleString()}</strong></div>
+        ${rep.fp?.financeLoaded ? `<div class="erp-sumline"><span>خزينة / موردون / باطن</span><strong>${Number(s.totalBankBalance || 0).toLocaleString()} / ${Number(s.totalSupplierBalance || 0).toLocaleString()} / ${Number(s.totalSubBalance || 0).toLocaleString()}</strong></div>` : ''}
+        ${rep.cmp.mismatches.length ? `<div style="margin-top:6px; color:var(--red); font-weight:bold;">${rep.cmp.mismatches.map(m => `• ${esc(m)}`).join('<br>')}</div>` : ''}
+      `;
+      box.classList.remove('hidden');
+    }
+
+    function scheduleSilentBalanceFingerprintCheck() {
+      if (balFpAutoScheduled) return;
+      if (!canSeeTotals()) return;
+      try {
+        if (localStorage.getItem(BAL_FP_CHECKED_KEY()) === '1') return;
+      } catch (e) { return; }
+      balFpAutoScheduled = true;
+      setTimeout(async () => {
+        try {
+          await erpSchemaReady;
+          if (ReviseCore.isStaff()) await ensureErpModulesLoaded();
+          const prev = getPreviousBalFpBaseline();
+          const fp = computeBalanceFingerprint();
+          const cmp = compareBalanceFingerprints(prev, fp);
+          lastBalFpReport = { mode: 'auto', fp, cmp, checkedAt: new Date().toISOString() };
+          if (cmp.status === 'mismatch') {
+            logClientError('balance-fp', cmp.mismatches.join(' | '));
+          } else {
+            localStorage.setItem(BAL_FP_STORAGE_KEY(), JSON.stringify(fp));
+          }
+          localStorage.setItem(BAL_FP_CHECKED_KEY(), '1');
+        } catch (e) {
+          logClientError('balance-fp-auto', e);
+        }
+      }, 1500);
+    }
+
+    window.runManualBalanceFingerprintCheck = async () => {
+      try {
+        await erpSchemaReady;
+        if (ReviseCore.isStaff()) await ensureErpModulesLoaded();
+        const prev = getPreviousBalFpBaseline();
+        const fp = computeBalanceFingerprint();
+        const cmp = compareBalanceFingerprints(prev, fp);
+        lastBalFpReport = { mode: 'manual', fp, cmp, checkedAt: new Date().toISOString() };
+        if (cmp.status !== 'mismatch') {
+          localStorage.setItem(BAL_FP_STORAGE_KEY(), JSON.stringify(fp));
+          localStorage.setItem(BAL_FP_CHECKED_KEY(), '1');
+        }
+        renderBalFpBox(lastBalFpReport);
+        showToast(cmp.status === 'mismatch' ? '⚠️ تم رصد انحراف في بصمة الأرصدة' : '✅ اكتمل فحص بصمة الأرصدة بدون انحراف', { error: cmp.status === 'mismatch' });
+      } catch (e) {
+        logClientError('balance-fp-manual', e);
+        showToast('تعذر تشغيل فحص البصمة: ' + (e?.message || e), { error: true });
+      }
+    };
+
     window.openErrorLogModal = () => {
       const sum = document.getElementById('errDiagSummary');
       const list = document.getElementById('errLogList');
       const swState = ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? 'نشط ✅' : 'غير مفعّل';
+      const schemaLoaded = Boolean(erpSchemaMod || window.ReviseSchema);
       sum.innerHTML = `
         <div class="erp-sumline"><span>إصدار التطبيق</span><strong>v${APP_VER}</strong></div>
         <div class="erp-sumline"><span>الحساب والدور</span><strong>${esc(currentUserName)} (${esc(userRole)})</strong></div>
+        <div class="erp-sumline"><span>مخطط البيانات (erp-schema.js)</span><strong>${schemaLoaded ? 'محمّلة ✅' : 'غير محمّلة ❌'}</strong></div>
         <div class="erp-sumline"><span>وحدة العقود (erp-contracts.js)</span><strong>${erpContractsMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة المالية (erp-finance.js)</span><strong>${erpFinanceMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة المناقصات والمعدات (erp-tenders.js)</span><strong>${erpTendersMod ? 'محمّلة ✅' : (canAccessErpNow() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>وحدة الموقع (erp-site.js)</span><strong>${erpSiteMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
+        <div class="erp-sumline"><span>أدوات الموقع والأرشفة (erp-tools.js)</span><strong>${erpToolsMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
+        <div class="erp-sumline"><span>النسخ الاحتياطي (erp-backup.js)</span><strong>${erpBackupMod ? 'محمّلة ✅' : (ReviseCore.isAdmin() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>Service Worker / أوفلاين</span><strong>${swState} • قائمة انتظار: ${offlineQueue.length}</strong></div>`;
+      renderBalFpBox(lastBalFpReport);
       list.innerHTML = clientErrorLogs.length
         ? clientErrorLogs.map((x) => `<div class="tx-item" style="display:block; padding:7px 0;"><strong>⚠️ [${esc(x.ts)}] ${esc(x.src)}</strong><div style="color:var(--red); word-break:break-word;">${esc(x.msg)}</div></div>`).join('')
         : '<p style="color:var(--green); text-align:center; font-weight:bold;">✅ لا توجد أي أخطاء مسجلة منذ فتح التطبيق!</p>';
@@ -1952,7 +2520,8 @@
       pushNavState();
     };
     window.copyErrorLogReport = async () => {
-      const txt = `Revise v${APP_VER} | role=${userRole} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | offline=${offlineQueue.length}\nErrors (${clientErrorLogs.length}):\n`
+      const fpLine = lastBalFpReport ? ` | balFP=${lastBalFpReport.cmp.status}(mm=${lastBalFpReport.cmp.mismatches.length},chg=${lastBalFpReport.cmp.changedProjects.length})` : '';
+      const txt = `Revise v${APP_VER} | role=${userRole} | schema=${!!(erpSchemaMod || window.ReviseSchema)} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | tools=${!!erpToolsMod} | backup=${!!erpBackupMod} | offline=${offlineQueue.length}${fpLine}\nErrors (${clientErrorLogs.length}):\n`
         + (clientErrorLogs.map((x) => `[${x.ts}] ${x.src}: ${x.msg}`).join('\n') || 'None');
       try { await navigator.clipboard.writeText(txt); showToast('✅ تم نسخ تقرير التشخيص'); }
       catch (e) { prompt('انسخ التقرير يدوياً:', txt); }
@@ -1971,66 +2540,503 @@
       const canErp = canAccessErpNow();
       const allowAdd = isAdmin || (isStaff && myCanAdd);
       const myAttOn = getUserAttendanceEnabled({ role: userRole, payMode: myProfile?.payMode, attendanceEnabled: myProfile?.attendanceEnabled });
-      document.getElementById('roleBadge').innerText = roleLabels[userRole] || userRole;
+      const setHidden = (id, h) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !!h); };
 
-      // قوائم v15 في الدرج وداخل صفحة المشروع
-      document.getElementById('drwSiteGroup').classList.toggle('hidden', !isStaff);
-      document.getElementById('drwSiteQty').classList.toggle('hidden', !isStaff);
-      document.getElementById('drwDailyRep').classList.toggle('hidden', !isStaff);
-      document.getElementById('drwErpGroup').classList.toggle('hidden', !canErp);
-      document.getElementById('drwContracts').classList.toggle('hidden', !canErp);
-      document.getElementById('drwStatements').classList.toggle('hidden', !canErp);
-      document.getElementById('drwClients').classList.toggle('hidden', !canErp);
-      document.getElementById('drwBudget').classList.toggle('hidden', !canErp);
-      document.getElementById('drwGuarantees').classList.toggle('hidden', !canErp);
-      document.getElementById('drwSuppliers').classList.toggle('hidden', !canErp);
-      document.getElementById('drwSubcontractors').classList.toggle('hidden', !canErp);
-      document.getElementById('drwTaxes').classList.toggle('hidden', !canErp);
-      document.getElementById('drwTenders').classList.toggle('hidden', !canErp);
-      document.getElementById('drwAdminFinGroup').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwTreasury').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwChecks').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwFixedExp').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwEquipment').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwDiagnostics').classList.toggle('hidden', !isAdmin);
+      const rb = document.getElementById('roleBadge');
+      if (rb) rb.innerText = roleLabels[userRole] || userRole;
+
+      // القائمة الجانبية الجديدة المبسّطة: 3 شاشات أم فقط
+      setHidden('drwHubFinance', !canErp);
+      setHidden('drwHubProject', !isStaff);
+      setHidden('drwHubSettings', false);
+
+      // حماية العناصر القديمة بـ null-check حتى لا يتعطل أي جزء أو وحدة خارجية
+      setHidden('drwSiteGroup', !isStaff);
+      setHidden('drwSiteQty', !isStaff);
+      setHidden('drwDailyRep', !isStaff);
+      setHidden('drwErpGroup', !canErp);
+      setHidden('drwContracts', !canErp);
+      setHidden('drwStatements', !canErp);
+      setHidden('drwClients', !canErp);
+      setHidden('drwBudget', !canErp);
+      setHidden('drwGuarantees', !canErp);
+      setHidden('drwSuppliers', !canErp);
+      setHidden('drwSubcontractors', !canErp);
+      setHidden('drwTaxes', !canErp);
+      setHidden('drwTenders', !canErp);
+      setHidden('drwAdminFinGroup', !isAdmin);
+      setHidden('drwTreasury', !isAdmin);
+      setHidden('drwChecks', !isAdmin);
+      setHidden('drwFixedExp', !isAdmin);
+      setHidden('drwEquipment', !isAdmin);
+      setHidden('drwDiagnostics', !isAdmin);
+      setHidden('drwSettings', !isAdmin);
+      setHidden('drwPrivate', !isFounderUser);
+      setHidden('drwMaintenance', !isFounderUser);
+      setHidden('drwTimeTravel', !isAdmin);
+      setHidden('drwTrash', !isAdmin);
+      setHidden('drwReports', !isAdmin);
+      setHidden('drwStorage', !isAdmin);
+      setHidden('drwBackup', !isAdmin);
+      setHidden('drwRestore', !isAdmin);
       if (typeof updateSwipeLabel === 'function') updateSwipeLabel();
-      document.getElementById('projErpBar').classList.toggle('hidden', !isStaff);
-      document.getElementById('btnProjErpContract').classList.toggle('hidden', !canErp);
-      document.getElementById('btnProjErpBudget').classList.toggle('hidden', !canErp);
-      document.getElementById('btnProjErpQty').classList.toggle('hidden', !isStaff);
-      document.getElementById('btnProjErpDaily').classList.toggle('hidden', !isStaff);
 
-      document.getElementById('drwSettings').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwPrivate').classList.toggle('hidden', !isFounderUser);
-      document.getElementById('drwTimeTravel').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwTrash').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwReports').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwStorage').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwBackup').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwRestore').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drawerQuickProjBox').classList.toggle('hidden', !allowAdd);
-      document.getElementById('dirToggleBox').classList.toggle('hidden', !isAdmin);
-      document.getElementById('optCustody').classList.toggle('hidden', !isAdmin);
-      document.getElementById('optIncome').classList.toggle('hidden', !isAdmin);
-      document.getElementById('optOvertime').classList.toggle('hidden', !isAdmin);
-      document.getElementById('navTeam').classList.toggle('hidden', !isAdmin);
-      document.getElementById('navWorkers').classList.toggle('hidden', !(isAdmin || (isStaff && (myAllowedUsers.length > 0 || isFullApproverNow()))));
-      document.getElementById('navProjects').classList.toggle('hidden', !isStaff);
-      document.getElementById('addProjBox').classList.toggle('hidden', !isAdmin);
-      document.getElementById('addAccBox').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnEditCurProj').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnProjShortcut').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnAccReport').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnAccRename').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnWorkerRep').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnFabAdd').classList.toggle('hidden', !allowAdd);
-      document.getElementById('btnAddInAcc').classList.toggle('hidden', !allowAdd);
-      document.getElementById('btnWorkerMaterial').classList.toggle('hidden', !isWorker);
-      document.getElementById('btnWorkerCheckIn').classList.toggle('hidden', !myAttOn);
-      document.getElementById('btnStaffAttendance').classList.toggle('hidden', !(isAdmin || (isStaff && myCanAdd && (myAllowedUsers.length > 0 || isFullApproverNow()))));
-      document.getElementById('btnThursdayReport').classList.toggle('hidden', !isAdmin);
-      document.querySelector('.bottom-nav').classList.toggle('hidden', isWorker);
+      applyMaintenanceUI();
+      setHidden('projErpBar', !isStaff);
+      setHidden('btnProjErpContract', !canErp);
+      setHidden('btnProjErpBudget', !canErp);
+      setHidden('btnProjErpQty', !isStaff);
+      setHidden('btnProjErpDaily', !isStaff);
+
+      setHidden('drawerQuickProjBox', !allowAdd);
+      setHidden('dirToggleBox', !isAdmin);
+      setHidden('optCustody', !isAdmin);
+      setHidden('optIncome', !isAdmin);
+      setHidden('optOvertime', !isAdmin);
+      setHidden('qcatCustody', !isAdmin);
+      setHidden('qcatIncome', !isAdmin);
+      setHidden('qcatOvertime', !isAdmin);
+      setHidden('navTeam', !isAdmin);
+      setHidden('navWorkers', !(isAdmin || (isStaff && (myAllowedUsers.length > 0 || isFullApproverNow()))));
+      setHidden('navProjects', !isStaff);
+      setHidden('addProjBox', !isAdmin);
+      setHidden('addAccBox', !isAdmin);
+      setHidden('btnEditCurProj', !isAdmin);
+      setHidden('btnProjShortcut', !isAdmin);
+      setHidden('btnAccReport', !isAdmin);
+      setHidden('btnAccRename', !isAdmin);
+      setHidden('btnWorkerRep', !isAdmin);
+      setHidden('btnFabAdd', !allowAdd);
+      setHidden('btnAddInAcc', !allowAdd);
+      setHidden('btnWorkerMaterial', !isWorker);
+      setHidden('btnWorkerCheckIn', !myAttOn);
+      setHidden('btnStaffAttendance', !(isAdmin || (isStaff && myCanAdd && (myAllowedUsers.length > 0 || isFullApproverNow()))));
+      setHidden('btnThursdayReport', !isAdmin);
+      document.querySelector('.bottom-nav')?.classList.toggle('hidden', isWorker);
+
+      loadLocalUiPrefs();
+      renderHomeShortcuts();
+      renderHomeKpis();
+      updateDrawerIndicators();
     }
+
+    // ============================================================
+    // v15.2: الشاشات الـ 3 الأم + تخصيص شاشتي (uiPrefs) + كروت الرئيسية
+    // ملاحظة صارمة: إخفاء أي شاشة لا يكتم تنبيهاتها أو عداداتها الحمراء أبداً
+    // ============================================================
+    const MAX_SHORTCUTS = 6;
+    let uiPrefs = { shortcuts: [], hiddenScreens: [] };
+    let uiPrefsUnsub = null;
+
+    function getUiPrefsCacheKey() {
+      return `revise_ui_prefs_${currentUser?.uid || 'anon'}`;
+    }
+
+    function normalizeUiPrefs(raw) {
+      const r = (raw && typeof raw === 'object') ? raw : {};
+      const shortcuts = Array.isArray(r.shortcuts) ? [...new Set(r.shortcuts.map(String))].slice(0, MAX_SHORTCUTS) : [];
+      const hiddenScreens = Array.isArray(r.hiddenScreens) ? [...new Set(r.hiddenScreens.map(String))] : [];
+      return { shortcuts, hiddenScreens };
+    }
+
+    function loadLocalUiPrefs() {
+      uiPrefs = normalizeUiPrefs(readJson(getUiPrefsCacheKey(), { shortcuts: [], hiddenScreens: [] }));
+    }
+
+    function saveLocalUiPrefs() {
+      try { localStorage.setItem(getUiPrefsCacheKey(), JSON.stringify(uiPrefs)); } catch (e) {}
+    }
+
+    function getHubItemsCatalog() {
+      const isAdmin = userRole === 'admin';
+      const isStaff = isAdmin || userRole === 'engineer' || userRole === 'accountant';
+      const canErp = canAccessErpNow();
+      const b = getHubBadgeCounts();
+      const maintTxt = maintenanceState?.enabled ? 'مفعّل' : 'متوقف';
+      const stMb = (() => { try { return `${estimateStorageUsage().totalMb.toFixed(1)} MB`; } catch (e) { return ''; } })();
+      const swipeTxt = typeof isSwipeReversed === 'function' ? (isSwipeReversed() ? 'معكوس' : 'عادي') : '';
+      const themeTxt = document.body.classList.contains('dark') ? 'ليلي' : 'نهاري';
+
+      return [
+        // 💰 المالية
+        { id: 'treasury', hub: 'finance', icon: '🏦', title: 'الخزينة والبنوك', allow: isAdmin, action: () => openErpView('treasury') },
+        { id: 'checks', hub: 'finance', icon: '🧾', title: 'الشيكات', sub: 'واردة وصادرة', allow: isAdmin, badge: b.checks, action: () => openErpView('checks') },
+        { id: 'fixed_expenses', hub: 'finance', icon: '🏢', title: 'المصاريف الثابتة', sub: 'وصافي الربح', allow: isAdmin, badge: b.fixed, action: () => openErpView('fixed_expenses') },
+        { id: 'suppliers', hub: 'finance', icon: '🏪', title: 'الموردون', sub: 'الشراء الآجل', allow: canErp, action: () => openErpView('suppliers') },
+        { id: 'subcontractors', hub: 'finance', icon: '👷', title: 'مقاولو الباطن', sub: 'عقود ومستخلصات', allow: canErp, action: () => openErpView('subcontractors') },
+        { id: 'taxes', hub: 'finance', icon: '🏛️', title: 'ملف الضرائب', allow: canErp, action: () => openErpView('taxes') },
+
+        // 🏗️ المشروع
+        { id: 'contracts', hub: 'project', icon: '📑', title: 'العقود والمقايسات', sub: 'والتغييرية', allow: canErp, action: () => openErpView('contracts') },
+        { id: 'statements', hub: 'project', icon: '🧾', title: 'المستخلصات', sub: 'مسودة / PDF', allow: canErp, action: () => openErpView('statements') },
+        { id: 'clients', hub: 'project', icon: '🤝', title: 'العملاء', sub: 'وحجز الضمان', allow: canErp, action: () => openErpView('clients') },
+        { id: 'guarantees', hub: 'project', icon: '🛡️', title: 'التأمينات والضمانات', allow: canErp, action: () => openErpView('guarantees') },
+        { id: 'budget', hub: 'project', icon: '📊', title: 'الميزانية والربحية', sub: 'لحظي', allow: canErp, action: () => openErpView('budget') },
+        { id: 'tenders', hub: 'project', icon: '🎯', title: 'تسعير المناقصات', sub: 'والعروض', allow: canErp, action: () => openErpView('tenders') },
+        { id: 'equipment', hub: 'project', icon: '🏗️', title: 'إيجار المعدات', sub: 'مارينا / سقالات', allow: isAdmin, badge: b.equipment, action: () => openErpView('equipment') },
+        { id: 'site_quantities', hub: 'project', icon: '📐', title: 'كميات التنفيذ', sub: 'بالموقع', allow: isStaff, badge: b.qty, action: () => openErpView('site_quantities') },
+        { id: 'daily_reports', hub: 'project', icon: '📋', title: 'التقرير اليومي', sub: 'للموقع', allow: isStaff, action: () => openErpView('daily_reports') },
+        { id: 'site_inventory', hub: 'project', icon: '📦', title: 'مخزون الموقع', sub: 'كميات فقط', allow: isStaff, badge: b.lowStock, action: () => openErpView('site_inventory') },
+
+        // ⚙️ الإعدادات
+        { id: 'ui_prefs', hub: 'settings', icon: '🎛️', title: 'تخصيص شاشتي', sub: 'اختصارات وإظهار', allow: true, lockVisible: true, action: () => openHub('ui_prefs') },
+        { id: 'company_settings', hub: 'settings', icon: '🏢', title: 'بيانات الشركة', sub: 'ترويسة PDF', allow: isAdmin, action: () => openSettingsModal() },
+        { id: 'maintenance', hub: 'settings', icon: '🛠️', title: 'وضع الصيانة', sub: maintTxt, allow: isFounderUser, action: () => openMaintenanceModal() },
+        { id: 'private_ledger', hub: 'settings', icon: '🔒', title: 'الحساب السري', sub: 'للمؤسس فقط', allow: isFounderUser, action: () => openPrivateModal() },
+        { id: 'time_travel', hub: 'settings', icon: '⏪', title: 'التراجع الزمني', sub: 'آلة الزمن', allow: isAdmin, action: () => openTimeTravelModal() },
+        { id: 'trash', hub: 'settings', icon: '🗑️', title: 'السلة', sub: 'والتراجعات العكسية', allow: isAdmin, badge: b.trash, action: () => openTrashModal() },
+        { id: 'reports', hub: 'settings', icon: '📊', title: 'التقارير العامة', sub: 'PDF / Excel', allow: isAdmin, action: () => openReportModal('all') },
+        { id: 'storage', hub: 'settings', icon: '💾', title: 'حالة المساحة', sub: stMb, allow: isAdmin, action: () => openStorageModal() },
+        { id: 'photo_manager', hub: 'settings', icon: '🗂️', title: 'مدير الصور (ZIP)', sub: 'أرشفة وحذف آمن', allow: isAdmin, action: () => openErpView('photo_manager') },
+        { id: 'backup_manager', hub: 'settings', icon: '💾', title: 'النسخ التلقائي وExact Sync', sub: 'IndexedDB / Drive / SHA-256', allow: isAdmin, action: () => openErpView('backup_manager') },
+        { id: 'backup', hub: 'settings', icon: '⬇️', title: 'نسخة احتياطية', sub: 'حفظ JSON', allow: isAdmin, action: () => downloadBackup() },
+        { id: 'restore', hub: 'settings', icon: '⬆️', title: 'استرجاع نسخة', sub: 'رفع JSON', allow: isAdmin, action: () => document.getElementById('restoreFile')?.click() },
+        { id: 'diagnostics', hub: 'settings', icon: '🩺', title: 'التشخيص', sub: 'فحص الأخطاء والبصمة', allow: isAdmin, badge: b.err, action: () => openErrorLogModal() },
+        { id: 'swipe', hub: 'settings', icon: '👆', title: 'اتجاه السحب', sub: swipeTxt, allow: true, action: () => { toggleSwipeReverse(); renderHub('settings'); } },
+        { id: 'change_pass', hub: 'settings', icon: '🔑', title: 'تغيير كلمة السر', allow: true, action: () => openChangePassModal() },
+        { id: 'theme', hub: 'settings', icon: '🌙', title: 'الوضع الليلي', sub: themeTxt, allow: true, action: () => toggleTheme() },
+        { id: 'logout', hub: 'settings', icon: '🚪', title: 'تسجيل الخروج', allow: true, lockVisible: true, danger: true, action: () => doLogout() }
+      ];
+    }
+
+    window.runHubItem = (itemId) => {
+      const it = getHubItemsCatalog().find((x) => x.id === itemId && x.allow);
+      if (it && typeof it.action === 'function') it.action();
+    };
+
+    const HUB_TITLES = {
+      finance: '💰 المالية',
+      project: '🏗️ المشروع',
+      settings: '⚙️ الإعدادات',
+      ui_prefs: '🎛️ تخصيص شاشتي'
+    };
+
+    window.openHub = (hubName, push = true) => {
+      if (hubName === 'finance' && !canAccessErpNow()) { showToast('🔒 غير متاح لحسابك', { error: true }); return; }
+      if (hubName === 'project' && !ReviseCore.isStaff()) { showToast('🔒 غير متاح لحسابك', { error: true }); return; }
+      if (hubName === 'ui_prefs' && currentHubView && currentHubView !== 'ui_prefs') hubPrevView = currentHubView;
+      currentHubView = hubName;
+      currentTab = 'Hub';
+      document.body.classList.remove('erp-hide-fab');
+      ['Home', 'Projects', 'Workers', 'Team', 'Erp'].forEach(t => {
+        document.getElementById('tab' + t)?.classList.add('hidden');
+        document.getElementById('nav' + t)?.classList.remove('active');
+      });
+      document.getElementById('tabHub')?.classList.remove('hidden');
+      const ttl = document.getElementById('hubHeaderTitle');
+      if (ttl) ttl.innerText = HUB_TITLES[hubName] || 'القائمة';
+      renderHub(hubName);
+      if (push) pushNavState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderHub(hubName) {
+      const host = document.getElementById('hubViewHost');
+      if (!host) return;
+      if (hubName === 'ui_prefs') {
+        renderUiPrefsScreen(host);
+        return;
+      }
+      const catalog = getHubItemsCatalog().filter((it) => it.hub === hubName && it.allow);
+      const hiddenSet = new Set(uiPrefs.hiddenScreens || []);
+      const visible = catalog.filter((it) => it.lockVisible || !hiddenSet.has(it.id));
+      const hiddenCount = catalog.length - visible.length;
+
+      let html = `<div class="hub-grid">`;
+      visible.forEach((it) => {
+        const badgeHtml = it.badge > 0 ? `<span class="hub-badge">${it.badge}</span>` : '';
+        const titleColor = it.danger ? 'color:var(--red);' : '';
+        html += `<button type="button" class="hub-card" onclick="runHubItem('${esc(it.id)}')">
+          <div class="hub-card-top">
+            <span class="hub-card-icon">${it.icon}</span>
+            ${badgeHtml}
+          </div>
+          <div>
+            <div class="hub-card-title" style="${titleColor}">${esc(it.title)}</div>
+            ${it.sub ? `<div class="hub-card-sub">${esc(it.sub)}</div>` : ''}
+          </div>
+        </button>`;
+      });
+      html += `</div>`;
+      if (hiddenCount > 0) {
+        html += `<div class="card" style="margin-top:10px; padding:10px 12px; text-align:center;">
+          <small style="color:var(--muted);">يوجد ${hiddenCount} شاشة مخفية من التخصيص (التنبيهات لا تُكتم). </small>
+          <button type="button" class="sm secondary" style="width:auto; margin:4px auto 0;" onclick="openHub('ui_prefs')">🎛️ إظهار / تخصيص</button>
+        </div>`;
+      }
+      host.innerHTML = html;
+    }
+
+    function renderUiPrefsScreen(host) {
+      const catalog = getHubItemsCatalog().filter((it) => it.allow && it.id !== 'ui_prefs' && it.id !== 'logout');
+      const scSet = new Set(uiPrefs.shortcuts || []);
+      const hidSet = new Set(uiPrefs.hiddenScreens || []);
+      const groups = [
+        { key: 'finance', label: '💰 المالية' },
+        { key: 'project', label: '🏗️ المشروع' },
+        { key: 'settings', label: '⚙️ الإعدادات' }
+      ];
+
+      let html = `<div class="card">
+        <div class="between" style="margin-bottom:6px;">
+          <strong style="color:var(--primary); font-size:14.5px;">⚡ اختصارات الرئيسية</strong>
+          <span class="badge">${scSet.size} / ${MAX_SHORTCUTS}</span>
+        </div>
+        <p style="margin:0; font-size:12px; color:var(--muted); line-height:1.6;">
+          اختر حتى <strong>${MAX_SHORTCUTS} اختصارات</strong> لتظهر في أعلى الرئيسية، وأخفِ ما لا تستخدمه من الشاشات الأم.
+          <br><strong style="color:var(--orange);">⚠️ تنبيه: إخفاء أي شاشة لا يكتم تنبيهاتها الذكية أو عداداتها الحمراء في الرئيسية أبداً.</strong>
+        </p>
+      </div>`;
+
+      groups.forEach((g) => {
+        const items = catalog.filter((it) => it.hub === g.key);
+        if (!items.length) return;
+        html += `<div class="card" style="padding:10px 12px;">
+          <strong style="display:block; font-size:13.5px; color:var(--primary); margin-bottom:6px;">${g.label}</strong>`;
+        items.forEach((it) => {
+          const isSc = scSet.has(it.id);
+          const isHid = hidSet.has(it.id);
+          html += `<div class="pref-row">
+            <span>${it.icon} <strong>${esc(it.title)}</strong></span>
+            <div class="pref-actions">
+              <label><input type="checkbox" ${isSc ? 'checked' : ''} onchange="toggleUiPrefShortcut('${esc(it.id)}', this)"><span>اختصار</span></label>
+              ${it.lockVisible ? '' : `<label><input type="checkbox" ${!isHid ? 'checked' : ''} onchange="toggleUiPrefVisibility('${esc(it.id)}', this.checked)"><span>ظاهر</span></label>`}
+            </div>
+          </div>`;
+        });
+        html += `</div>`;
+      });
+
+      html += `<div class="row" style="gap:8px; margin-bottom:14px;">
+        <button type="button" id="btnSaveUiPrefs" onclick="persistUiPrefs(true)" style="flex:1.4;">💾 حفظ ومزامنة التخصيص</button>
+        <button type="button" class="secondary" onclick="resetUiPrefs()" style="flex:1;">↺ افتراضي</button>
+      </div>`;
+      host.innerHTML = html;
+    }
+
+    window.toggleUiPrefShortcut = (id, chk) => {
+      const next = new Set(uiPrefs.shortcuts || []);
+      if (chk.checked) {
+        if (next.size >= MAX_SHORTCUTS) {
+          chk.checked = false;
+          showToast(`الحد الأقصى ${MAX_SHORTCUTS} اختصارات فقط`, { error: true });
+          return;
+        }
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+      uiPrefs.shortcuts = [...next];
+      saveLocalUiPrefs();
+      renderHomeShortcuts();
+      renderUiPrefsScreen(document.getElementById('hubViewHost'));
+    };
+
+    window.toggleUiPrefVisibility = (id, isVisible) => {
+      const next = new Set(uiPrefs.hiddenScreens || []);
+      if (isVisible) next.delete(id);
+      else next.add(id);
+      uiPrefs.hiddenScreens = [...next];
+      saveLocalUiPrefs();
+    };
+
+    window.resetUiPrefs = async () => {
+      uiPrefs = { shortcuts: [], hiddenScreens: [] };
+      saveLocalUiPrefs();
+      renderHomeShortcuts();
+      const host = document.getElementById('hubViewHost');
+      if (host && currentHubView === 'ui_prefs') renderUiPrefsScreen(host);
+      await persistUiPrefs(false);
+      showToast('↺ تمت استعادة الإعداد الافتراضي');
+    };
+
+    window.persistUiPrefs = async (showNotice = true) => {
+      saveLocalUiPrefs();
+      renderHomeShortcuts();
+      if (!currentUser) return;
+      if (isMaintenanceLockedForNonFounder()) {
+        if (showNotice) showToast(MAINT_OFFLINE_MSG, { error: true });
+        return;
+      }
+      const schemaVer = (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1;
+      try {
+        await setDoc(doc(db, 'uiPrefs', currentUser.uid), {
+          shortcuts: (uiPrefs.shortcuts || []).slice(0, MAX_SHORTCUTS),
+          hiddenScreens: uiPrefs.hiddenScreens || [],
+          updatedAt: serverTimestamp(),
+          schemaVer
+        });
+        if (showNotice) showToast('✅ تم حفظ ومزامنة تخصيص شاشتك');
+      } catch (e) {
+        if (isMaintenanceDeniedError(e)) {
+          if (showNotice) showToast(MAINT_OFFLINE_MSG, { error: true });
+        } else {
+          if (showNotice) showToast('تم الحفظ محلياً — ' + friendlyError(e), { error: true });
+        }
+      }
+    };
+
+    function renderHomeShortcuts() {
+      const bar = document.getElementById('homeShortcutsBar');
+      if (!bar) return;
+      const scIds = (uiPrefs.shortcuts || []).slice(0, MAX_SHORTCUTS);
+      if (!scIds.length || !currentUser) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const allowed = new Map(getHubItemsCatalog().filter((it) => it.allow).map((it) => [it.id, it]));
+      const items = scIds.map((id) => allowed.get(id)).filter(Boolean);
+      if (!items.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      bar.innerHTML = items.map((it) => `<button type="button" class="shortcut-pill" onclick="runHubItem('${esc(it.id)}')">${it.icon} <span>${esc(it.title)}</span>${it.badge > 0 ? ` <span class="hub-badge">${it.badge}</span>` : ''}</button>`).join('');
+      bar.classList.remove('hidden');
+    }
+
+    function renderHomeKpis() {
+      const grid = document.getElementById('homeKpiGrid');
+      if (!grid) return;
+      if (userRole !== 'admin') {
+        grid.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+      let cashSum = null, bankSum = null, cashCount = 0, bankCount = 0;
+      if (erpFinanceMod && typeof erpFinanceMod.getBankAccounts === 'function' && typeof erpFinanceMod.calcBankBalance === 'function') {
+        cashSum = 0; bankSum = 0;
+        erpFinanceMod.getBankAccounts().forEach((acc) => {
+          const bal = Number(erpFinanceMod.calcBankBalance(acc).balance || 0);
+          if (acc.type === 'bank') { bankSum = round2(bankSum + bal); bankCount += 1; }
+          else { cashSum = round2(cashSum + bal); cashCount += 1; }
+        });
+      }
+      let stCount = null, stTotal = null;
+      if (erpContractsMod && typeof erpContractsMod.getAllStatements === 'function') {
+        const stList = erpContractsMod.getAllStatements() || [];
+        stCount = stList.length;
+        if (typeof erpContractsMod.calcStatementDue === 'function') {
+          stTotal = round2(stList.reduce((s, x) => {
+            try { return s + Number(erpContractsMod.calcStatementDue(x.projectId, x)?.dueNow || 0); }
+            catch (e) { return s; }
+          }, 0));
+        } else if (typeof erpContractsMod.getProjectFinancials === 'function') {
+          const pIds = [...new Set(stList.map((x) => x.projectId).filter(Boolean))];
+          stTotal = round2(pIds.reduce((s, pid) => {
+            try { return s + Number(erpContractsMod.getProjectFinancials(pid)?.balance || 0); }
+            catch (e) { return s; }
+          }, 0));
+        } else {
+          stTotal = 0;
+        }
+      }
+      let chkAlerts = null;
+      if (erpFinanceMod && typeof erpFinanceMod.getUpcomingChecksAlerts === 'function') {
+        chkAlerts = (erpFinanceMod.getUpcomingChecksAlerts() || []).length;
+      }
+
+      const fmtVal = (v) => v === null ? '—' : `${v.toLocaleString()} ج`;
+      const cashCol = cashSum === null ? 'var(--muted)' : (cashSum >= 0 ? 'var(--green)' : 'var(--red)');
+      const bankCol = bankSum === null ? 'var(--muted)' : (bankSum >= 0 ? 'var(--primary)' : 'var(--red)');
+      const chkCol = chkAlerts === null ? 'var(--muted)' : (chkAlerts > 0 ? 'var(--red)' : 'var(--green)');
+
+      grid.innerHTML = `
+        <button type="button" class="home-kpi-card" onclick="openErpView('treasury')">
+          <small>💵 خزينة</small>
+          <strong style="color:${cashCol};">${fmtVal(cashSum)}</strong>
+          <span>${cashSum === null ? 'جاري التحميل' : `${cashCount} خزينة نشطة`}</span>
+        </button>
+        <button type="button" class="home-kpi-card" onclick="openErpView('treasury')">
+          <small>🏦 بنوك</small>
+          <strong style="color:${bankCol};">${fmtVal(bankSum)}</strong>
+          <span>${bankSum === null ? 'جاري التحميل' : `${bankCount} حساب بنكي`}</span>
+        </button>
+        <button type="button" class="home-kpi-card" onclick="openErpView('statements')">
+          <small>🧾 مستخلصات</small>
+          <strong>${stCount === null ? '—' : `${stCount} مستخلص`}</strong>
+          <span>${stTotal === null ? 'جاري التحميل' : `${stTotal.toLocaleString()} ج`}</span>
+        </button>
+        <button type="button" class="home-kpi-card" onclick="openErpView('checks')">
+          <small>🧾 شيكات</small>
+          <strong style="color:${chkCol};">${chkAlerts === null ? '—' : `${chkAlerts} مستحق قريب`}</strong>
+          <span>اضغط لفتح الشيكات</span>
+        </button>`;
+      grid.classList.remove('hidden');
+    }
+
+    function applyMaintenanceUI() {
+      const enabled = Boolean(maintenanceState?.enabled);
+      const msgTxt = (maintenanceState?.message || '').trim() || 'يتم حالياً إجراء تحديث أو صيانة دورية. يرجى المحاولة لاحقاً.';
+      const bar = document.getElementById('founderMaintBar');
+      const ov = document.getElementById('maintenanceOverlay');
+      const ovMsg = document.getElementById('maintOverlayMsg');
+      const stLbl = document.getElementById('drwMaintState');
+      if (ovMsg) ovMsg.innerText = msgTxt;
+      if (stLbl) {
+        stLbl.innerText = enabled ? 'مفعّل' : 'متوقف';
+        stLbl.style.color = enabled ? 'var(--red)' : 'var(--green)';
+        stLbl.style.fontWeight = 'bold';
+      }
+      if (!currentUser) {
+        if (bar) bar.classList.add('hidden');
+        if (ov) ov.classList.add('hidden');
+        return;
+      }
+      if (isFounderUser) {
+        if (bar) bar.classList.toggle('hidden', !enabled);
+        if (ov) ov.classList.add('hidden');
+      } else {
+        if (bar) bar.classList.add('hidden');
+        if (ov) ov.classList.toggle('hidden', !enabled);
+      }
+    }
+
+    window.openMaintenanceModal = () => {
+      if (!isFounderUser) { showToast('🔒 وضع الصيانة للمؤسس فقط', { error: true }); return; }
+      const chk = document.getElementById('maintEnabledChk');
+      const inp = document.getElementById('maintMsgInput');
+      if (chk) chk.checked = Boolean(maintenanceState?.enabled);
+      if (inp) inp.value = maintenanceState?.message || '';
+      document.getElementById('maintenanceModal').classList.remove('hidden');
+      pushNavState();
+    };
+
+    async function writeMaintenanceState(enabled, message) {
+      if (!isFounderUser) { showToast('🔒 وضع الصيانة للمؤسس فقط', { error: true }); return; }
+      const cleanMsg = String(message || '').trim().slice(0, 300);
+      const schemaVer = (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1;
+      await setDoc(doc(db, "settings", "maintenance"), {
+        enabled: Boolean(enabled),
+        message: cleanMsg,
+        updatedAt: serverTimestamp(),
+        updatedBy: currentUser?.uid || '',
+        schemaVer
+      });
+    }
+
+    window.saveMaintenanceSettings = async () => {
+      if (!isFounderUser) return;
+      const enabled = Boolean(document.getElementById('maintEnabledChk')?.checked);
+      const msg = document.getElementById('maintMsgInput')?.value || '';
+      await withBusy(document.getElementById('btnSaveMaint'), 'جاري الحفظ...', async () => {
+        await writeMaintenanceState(enabled, msg);
+        closeModal('maintenanceModal');
+        showToast(enabled ? '🛠️ تم تفعيل وضع الصيانة على الفريق' : '✅ تم إيقاف وضع الصيانة وفتح التطبيق للفريق');
+      });
+    };
+
+    window.toggleMaintenanceQuick = async (nextEnabled) => {
+      if (!isFounderUser) return;
+      if (!nextEnabled && !confirm('إيقاف وضع الصيانة وفتح التطبيق للفريق الآن؟')) return;
+      try {
+        await writeMaintenanceState(Boolean(nextEnabled), maintenanceState?.message || '');
+        showToast(nextEnabled ? '🛠️ تم تفعيل وضع الصيانة' : '✅ تم إيقاف وضع الصيانة وفتح التطبيق للفريق');
+      } catch (e) {
+        showToast(friendlyError(e), { error: true });
+      }
+    };
 
     function mergeStaffTxs() {
       const map = new Map();
@@ -2053,6 +3059,34 @@
           localStorage.setItem('revise_company_settings', JSON.stringify(companySettings));
         }
       }, onErr));
+
+      // قفل الصيانة اللحظي لجميع المستخدمين النشطين
+      unsubs.push(onSnapshot(doc(db, "settings", "maintenance"), (snap) => {
+        const wasLocked = Boolean(maintenanceState?.enabled);
+        const d = snap.exists() ? (snap.data() || {}) : {};
+        maintenanceState = { enabled: d.enabled === true, message: String(d.message || '') };
+        try { localStorage.setItem('revise_maint_state', JSON.stringify(maintenanceState)); } catch (e) {}
+        applyMaintenanceUI();
+        if (wasLocked && !maintenanceState.enabled) {
+          syncOfflineQueue();
+        }
+      }, (err) => {
+        if (err?.code !== 'permission-denied') console.warn("Maintenance listener:", err?.message || err);
+      }));
+
+      // مزامنة تخصيص الشاشة (uiPrefs/{uid}) لحظياً مع نسخة محلية أوفلاين
+      if (currentUser?.uid) {
+        unsubs.push(onSnapshot(doc(db, "uiPrefs", currentUser.uid), (snap) => {
+          if (snap.exists()) {
+            uiPrefs = normalizeUiPrefs(snap.data());
+            saveLocalUiPrefs();
+            renderHomeShortcuts();
+            if (currentTab === 'Hub' && currentHubView) renderHub(currentHubView);
+          }
+        }, (err) => {
+          if (err?.code !== 'permission-denied') console.warn("uiPrefs listener:", err?.message || err);
+        }));
+      }
 
       if (isFounderUser) {
         unsubs.push(onSnapshot(collection(db, "private_ledger"), (snap) => {
@@ -2133,14 +3167,14 @@
           allTxs = snap.docs.map(d => ({ id: d.id, pendingSync: d.metadata.hasPendingWrites, ...d.data() }))
             .sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)) || ((b.clientTs || 0) - (a.clientTs || 0)));
           localStorage.setItem('revise_cache_txs', JSON.stringify(allTxs));
-          renderTxs(); renderWorkerLedger(); renderAccounts(); renderLedger(); renderTrash(); onErpDataChanged();
+          renderTxs(); renderWorkerLedger(); renderAccounts(); renderLedger(); renderTrash(); onErpDataChanged(); scheduleSilentBalanceFingerprintCheck();
         }, onErr));
       } else if (canAccessErpNow()) {
         unsubs.push(onSnapshot(query(collection(db, "transactions"), where("deleted", "==", false)), (snap) => {
           allTxs = snap.docs.map(d => ({ id: d.id, pendingSync: d.metadata.hasPendingWrites, ...d.data() }))
             .sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)) || ((b.clientTs || 0) - (a.clientTs || 0)));
           localStorage.setItem('revise_cache_txs', JSON.stringify(allTxs));
-          renderTxs(); renderWorkerLedger(); renderAccounts(); renderLedger(); onErpDataChanged();
+          renderTxs(); renderWorkerLedger(); renderAccounts(); renderLedger(); onErpDataChanged(); scheduleSilentBalanceFingerprintCheck();
         }, onErr));
       } else if (canApproveNow()) {
         const pList = myAssignedProjects.slice(0, 30);
@@ -2342,18 +3376,196 @@
       catch (e) { showToast(friendlyError(e), { error: true }); }
     };
 
+    // ============================================================
+    // v15.2: تجميد أرصدة المشاريع المنتهية (قرار 3-أ)
+    // ============================================================
+    function isProjectArchivedObj(p) {
+      return Boolean(p && (p.archived === true || p.category === 'done'));
+    }
+    function isProjectFrozen(p) {
+      return isProjectArchivedObj(p) && p.unlockedForEdit !== true;
+    }
+    function getProjectPriorAdjustments(pid) {
+      const list = allTxs.filter(t => t && t.deleted !== true && t.status === 'approved' && t.projectId === pid && (t.category === 'prior_project_adjustment' || t.isPriorProjectAdjustment === true));
+      const net = round2(list.reduce((s, t) => s + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0));
+      return { list, net };
+    }
+    function computeProjectFreezeSnapshot(pid, previousSnapshot = null) {
+      const genSt = getAccountStats('__general__', pid);
+      let inSum = genSt.inSum, outSum = genSt.outSum, txCount = genSt.count;
+      accounts.filter(a => a && a.projectId === pid).forEach(a => {
+        const st = getAccountStats(a.id, pid);
+        inSum = round2(inSum + st.inSum);
+        outSum = round2(outSum + st.outSum);
+        txCount += st.count;
+      });
+      const net = round2(inSum - outSum);
+      const unpaidCustodyDiff = getProjectUnpaidCustodyDiff(pid);
+      const supplierCostTotal = (erpFinanceMod && typeof erpFinanceMod.getProjectSupplierCosts === 'function')
+        ? round2(erpFinanceMod.getProjectSupplierCosts(pid).total)
+        : 0;
+      const schemaVer = (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1;
+      const snap = { inSum, outSum, net, unpaidCustodyDiff, supplierCostTotal, txCount, frozenDate: getLocalDateStr(), schemaVer };
+      if (previousSnapshot && typeof previousSnapshot === 'object') {
+        const { previousSnapshot: _noNest, ...prevClean } = previousSnapshot;
+        snap.previousSnapshot = prevClean;
+      }
+      return snap;
+    }
+
+    let activeFreezeProjId = null;
+    window.openProjFreezeModal = (pid) => {
+      if (!isFounderUser) { showToast('🔒 إدارة تجميد المشروع المنتهي للمؤسس فقط', { error: true }); return; }
+      const p = projects.find(x => x.id === pid);
+      if (!p || !isProjectArchivedObj(p)) return;
+      activeFreezeProjId = pid;
+      const fs = p.frozenSnapshot || computeProjectFreezeSnapshot(pid);
+      const info = document.getElementById('pfProjInfo');
+      if (info) {
+        info.innerHTML = `
+          <div class="erp-sumline"><span>المشروع</span><strong>${esc(p.name)}</strong></div>
+          <div class="erp-sumline"><span>اللقطة المجمّدة (${esc(fs.frozenDate || '—')})</span><strong>صافي: ${Number(fs.net || 0).toLocaleString()} ج (${fs.txCount || 0} حركة)</strong></div>`;
+      }
+      document.getElementById('pfAdjAmt').value = '';
+      document.getElementById('pfAdjReason').value = '';
+      document.getElementById('pfUnlockReason').value = '';
+      const bankSel = document.getElementById('pfAdjBank');
+      if (bankSel) {
+        const banks = (window.ReviseErpFinance?.getBankAccounts?.() || []);
+        bankSel.innerHTML = '<option value="">-- بدون ربط بخزينة/بنك اليوم --</option>' + banks.map(b => `<option value="${esc(b.id)}">${b.type === 'bank' ? '🏦' : '💵'} ${esc(b.name)}</option>`).join('');
+      }
+      document.getElementById('projFreezeModal').classList.remove('hidden');
+      pushNavState();
+    };
+
+    window.submitPriorProjectAdjustment = async () => {
+      if (!isFounderUser || !activeFreezeProjId) return;
+      const p = projects.find(x => x.id === activeFreezeProjId);
+      if (!p) return;
+      const type = document.getElementById('pfAdjDir').value === 'in' ? 'in' : 'out';
+      const amount = sanitizeAmount(document.getElementById('pfAdjAmt').value, false);
+      const adjustmentReason = document.getElementById('pfAdjReason').value.trim().slice(0, 300);
+      if (!amount || amount <= 0) { showToast('أدخل مبلغاً صحيحاً أكبر من صفر', { error: true }); return; }
+      if (!adjustmentReason) { showToast('سبب التسوية اللاحقة إجباري', { error: true }); return; }
+      const bankId = document.getElementById('pfAdjBank').value || '';
+      const bankObj = bankId ? (window.ReviseErpFinance?.getBankAccounts?.() || []).find(b => b.id === bankId) : null;
+      const schemaVer = (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1;
+      await withBusy(document.getElementById('btnPfSaveAdj'), 'جاري التسجيل...', async () => {
+        const ref = doc(collection(db, 'transactions'));
+        const payload = {
+          type,
+          category: 'prior_project_adjustment',
+          isPriorProjectAdjustment: true,
+          adjustmentReason,
+          projectId: p.id,
+          project: p.name || '',
+          accountId: '',
+          accountName: 'عام',
+          txDate: getLocalDateStr(),
+          amount,
+          note: `تسوية مشروع سابق: ${adjustmentReason}`,
+          deleted: false,
+          status: 'approved',
+          approvedBy: currentUser.uid,
+          approvedByName: currentUserName,
+          createdBy: currentUser.uid,
+          createdByName: currentUserName,
+          createdByRole: userRole,
+          clientTs: Date.now(),
+          createdAt: serverTimestamp(),
+          schemaVer,
+          ...(bankObj ? { bankAccountId: bankObj.id, bankAccountName: bankObj.name } : {})
+        };
+        const batch = writeBatch(db);
+        batch.set(ref, payload);
+        addAuditToBatch(batch, 'create', 'transactions', ref.id, null, payload, `تسوية لاحقة لمشروع سابق (${p.name}): ${amount.toLocaleString()} ج`);
+        await batch.commit();
+        closeModal('projFreezeModal');
+        showToast('✅ تم تسجيل تسوية المشروع السابق بتاريخ اليوم بدون فك تجميد المشروع');
+        renderAccounts();
+      });
+    };
+
+    window.submitFullProjectUnlock = async () => {
+      if (!isFounderUser || !activeFreezeProjId) return;
+      const p = projects.find(x => x.id === activeFreezeProjId);
+      if (!p) return;
+      const unlockReason = document.getElementById('pfUnlockReason').value.trim().slice(0, 300);
+      if (!unlockReason) { showToast('سبب التدقيق لفك التجميد إجباري', { error: true }); return; }
+      if (!confirm(`فك التجميد الكامل للمشروع "${p.name}" للتعديل؟ سيُسجّل السبب في audit_logs ويُحتفظ باللقطة السابقة.`)) return;
+      const schemaVer = (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1;
+      const prevSnap = p.frozenSnapshot || computeProjectFreezeSnapshot(p.id);
+      const { previousSnapshot: _noNest, ...prevClean } = prevSnap;
+      const upd = {
+        unlockedForEdit: true,
+        unlockReason,
+        unlockedAt: serverTimestamp(),
+        unlockedBy: currentUser.uid,
+        frozenSnapshot: { ...prevClean, previousSnapshot: prevClean },
+        schemaVer
+      };
+      await withBusy(document.getElementById('btnPfUnlockFull'), 'جاري فك التجميد...', async () => {
+        const batch = writeBatch(db);
+        batch.update(doc(db, 'projects', p.id), upd);
+        addAuditToBatch(batch, 'update', 'projects', p.id, p, { ...p, ...upd }, `فك تجميد مشروع مؤرشف (${p.name}) — السبب: ${unlockReason}`);
+        await batch.commit();
+        closeModal('projFreezeModal');
+        showToast('⚠️ تم فك تجميد المشروع — لا تنسَ إعادة التجميد بعد الانتهاء');
+        renderAccounts();
+        renderProjects();
+      });
+    };
+
+    window.refreezeArchivedProject = async (pid) => {
+      if (!isFounderUser) { showToast('🔒 إعادة التجميد للمؤسس فقط', { error: true }); return; }
+      const p = projects.find(x => x.id === pid);
+      if (!p) return;
+      if (!confirm(`إعادة تجميد رصيد المشروع "${p.name}" وحفظ لقطة جديدة الآن؟`)) return;
+      const schemaVer = (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1;
+      const prevSnap = p.frozenSnapshot || null;
+      const newSnap = computeProjectFreezeSnapshot(pid, prevSnap);
+      const upd = {
+        frozenSnapshot: newSnap,
+        frozenAt: serverTimestamp(),
+        frozenBy: currentUser.uid,
+        unlockedForEdit: false,
+        unlockReason: '',
+        schemaVer
+      };
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, 'projects', pid), upd);
+        addAuditToBatch(batch, 'update', 'projects', pid, p, { ...p, ...upd }, `إعادة تجميد مشروع مؤرشف (${p.name})`);
+        await batch.commit();
+        showToast('🔒 تم إعادة تجميد المشروع وحفظ اللقطة الجديدة');
+        renderAccounts();
+        renderProjects();
+      } catch (e) { showToast(friendlyError(e), { error: true }); }
+    };
+
     window.toggleArchiveProj = async (pid, cur) => {
       if (userRole !== 'admin') return;
       const next = !cur;
-      if (!confirm(next ? "نقل إلى المشاريع المنتهية؟" : "استعادة إلى التصنيفات النشطة؟")) return;
+      if (!confirm(next ? "نقل إلى المشاريع المنتهية وتجميد الرصيد بلقطة تاريخية؟" : "استعادة إلى التصنيفات النشطة؟")) return;
       const pBefore = projects.find(p => p.id === pid);
-      const upd = next ? { archived: true, isFavorite: false } : { archived: false };
+      const schemaVer = (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1;
+      const upd = next
+        ? {
+            archived: true,
+            isFavorite: false,
+            frozenSnapshot: computeProjectFreezeSnapshot(pid, pBefore?.frozenSnapshot || null),
+            frozenAt: serverTimestamp(),
+            frozenBy: currentUser.uid,
+            unlockedForEdit: false,
+            schemaVer
+          }
+        : { archived: false, unlockedForEdit: false, schemaVer };
       try {
         const batch = writeBatch(db);
         batch.update(doc(db, "projects", pid), upd);
-        addAuditToBatch(batch, 'update', 'projects', pid, pBefore, { ...pBefore, ...upd }, `${next ? 'أرشفة' : 'استعادة'} مشروع: ${pBefore?.name || ''}`);
+        addAuditToBatch(batch, 'update', 'projects', pid, pBefore, { ...pBefore, ...upd }, `${next ? 'أرشفة وتجميد' : 'استعادة'} مشروع: ${pBefore?.name || ''}`);
         await batch.commit();
-        showToast(next ? 'تم النقل للمنتهي' : 'تمت الاستعادة');
+        showToast(next ? '🔒 تم النقل للمنتهي وتجميد الرصيد' : 'تمت الاستعادة');
       } catch (e) { showToast(friendlyError(e), { error: true }); }
     };
 
@@ -2413,11 +3625,20 @@
       if (userRole === 'admin' && archFiltered.length) {
         archSec.classList.remove('hidden');
         document.getElementById('archiveCount').innerText = archFiltered.length;
-        archList.innerHTML = archFiltered.map(p => `
-          <div class="tx-item">
-            <div class="tx-clickable" onclick="openProjectAccounts('${esc(p.id)}')"><strong style="color:var(--muted);">📦 ${esc(p.name)}</strong></div>
+        archList.innerHTML = archFiltered.map(p => {
+          const isFrz = isProjectFrozen(p);
+          const snapNet = p.frozenSnapshot ? Number(p.frozenSnapshot.net || 0) : null;
+          const badgeHtml = isFrz
+            ? `<span class="erp-chip brand" style="font-size:10px;">🔒 رصيد مجمّد</span>`
+            : `<span class="erp-chip amber" style="font-size:10px;">⚠️ مفكوك التجميد</span>`;
+          return `<div class="tx-item">
+            <div class="tx-clickable" onclick="openProjectAccounts('${esc(p.id)}')">
+              <strong style="color:var(--muted);">📦 ${esc(p.name)}</strong> ${badgeHtml}
+              ${snapNet !== null ? `<div style="font-size:11px; color:var(--muted);">صافي اللقطة: ${snapNet.toLocaleString()} ج</div>` : ''}
+            </div>
             <button onclick="toggleArchiveProj('${esc(p.id)}', true)" class="sm secondary">استعادة</button>
-          </div>`).join('');
+          </div>`;
+        }).join('');
       } else archSec.classList.add('hidden');
       populateAccountSelect();
     }
@@ -2604,21 +3825,56 @@
       } else archSec.classList.add('hidden');
 
       if (canSeeTotals()) {
-        const net = round2(projIn - projOut);
-        const unpaidCust = userRole === 'admin' ? getProjectUnpaidCustodyDiff(currentProjId) : 0;
-        const paidCashOut = round2(Math.max(0, projOut - unpaidCust));
+        const pObj = projects.find(x => x.id === currentProjId);
+        const isArch = isProjectArchivedObj(pObj);
+        const isFrz = isProjectFrozen(pObj);
+        const isUnlocked = isArch && pObj?.unlockedForEdit === true;
+        const snap = (isFrz && pObj?.frozenSnapshot) ? pObj.frozenSnapshot : null;
+
+        const dispIn = snap ? Number(snap.inSum || 0) : projIn;
+        const dispOut = snap ? Number(snap.outSum || 0) : projOut;
+        const net = snap ? Number(snap.net ?? round2(dispIn - dispOut)) : round2(dispIn - dispOut);
+        const unpaidCust = userRole === 'admin' ? (snap ? Number(snap.unpaidCustodyDiff || 0) : getProjectUnpaidCustodyDiff(currentProjId)) : 0;
+        const paidCashOut = round2(Math.max(0, dispOut - unpaidCust));
+        const priorAdj = getProjectPriorAdjustments(currentProjId);
+
+        const bannerHtml = isUnlocked
+          ? `<div style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:10px; padding:8px 10px; font-size:12px; font-weight:bold; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span>⚠️ تم فك تجميد هذا المشروع للتعديل — لا تنسَ إعادة التجميد بعد الانتهاء${pObj.unlockReason ? ` (${esc(pObj.unlockReason)})` : ''}</span>
+              ${isFounderUser ? `<button type="button" class="sm" style="background:#b45309; color:#fff; width:auto; margin:0;" onclick="refreezeArchivedProject('${esc(currentProjId)}')">🔒 إعادة التجميد الآن</button>` : ''}
+            </div>`
+          : '';
+
+        const headerBadge = isFrz
+          ? ` <span class="erp-chip brand" style="background:rgba(59,130,246,0.22); color:#93c5fd;">🔒 رصيد مجمّد${snap?.frozenDate ? ` (${esc(snap.frozenDate)})` : ''}</span>`
+          : '';
+
+        const priorHtml = priorAdj.list.length
+          ? `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(255,255,255,0.16); display:flex; justify-content:space-between; font-size:11.5px; color:#e2e8f0; gap:8px; flex-wrap:wrap;">
+              <span>📌 تسويات مشاريع سابقة (${priorAdj.list.length} حركة — مستقلة)</span>
+              <strong style="color:${priorAdj.net >= 0 ? '#34d399' : '#fca5a5'};">${priorAdj.net > 0 ? '+' : ''}${priorAdj.net.toLocaleString()} ج</strong>
+            </div>`
+          : '';
+
+        const founderBtnHtml = (isArch && isFounderUser && isFrz)
+          ? `<button type="button" class="sm gold" style="margin-top:10px; width:100%; font-weight:bold;" onclick="openProjFreezeModal('${esc(currentProjId)}')">🔓 إدارة التجميد / تسوية لاحقة</button>`
+          : '';
+
         sumBar.classList.remove('hidden');
         sumBar.innerHTML = `
-          <div class="hero-label">${userRole === "admin" ? "ملخص المشروع (الأساس النقدي الفعلي)" : "ملخص مصروفاتك أنت"}</div>
+          ${bannerHtml}
+          <div class="hero-label">${userRole === "admin" ? "ملخص المشروع (الأساس النقدي الفعلي)" : "ملخص مصروفاتك أنت"}${headerBadge}</div>
           <div class="hero-grid-3">
-            <div class="hero-sub"><small>وارد</small><strong style="color:#34d399">${projIn.toLocaleString()} ج</strong></div>
-            <div class="hero-sub"><small>التكلفة المعتمدة</small><strong style="color:#f87171">${projOut.toLocaleString()} ج</strong></div>
+            <div class="hero-sub"><small>وارد</small><strong style="color:#34d399">${dispIn.toLocaleString()} ج</strong></div>
+            <div class="hero-sub"><small>التكلفة المعتمدة</small><strong style="color:#f87171">${dispOut.toLocaleString()} ج</strong></div>
             <div class="hero-sub"><small>الصافي (${net >= 0 ? 'له' : 'عليه'})</small><strong style="color:#facc15">${Math.abs(net).toLocaleString()} ج</strong></div>
           </div>
           ${userRole === 'admin' ? `<div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; font-size:11.5px; color:#cbd5e1; gap:8px; flex-wrap:wrap;">
             <span>💵 مسدّد نقداً فعلياً: <strong style="color:#fff;">${paidCashOut.toLocaleString()} ج</strong></span>
             <span>⏳ مستحقات لم تُسدَّد (فروق عُهد): <strong style="color:${unpaidCust > 0 ? '#fbbf24' : '#34d399'};">${unpaidCust.toLocaleString()} ج</strong></span>
-          </div>` : ''}`;
+          </div>` : ''}
+          ${priorHtml}
+          ${founderBtnHtml}`;
       } else sumBar.classList.add('hidden');
     }
 
@@ -2834,6 +4090,7 @@
               <strong style="color:#34d399;">${teamCust.toLocaleString()} ج</strong>
             </div>
           </div>`;
+        renderHomeKpis();
       } else if (userRole === 'engineer' || userRole === 'accountant') {
         const st = computePersonAccount(currentUser?.uid);
         const showCust = myPerms.canSeeCustody !== false;
@@ -3185,8 +4442,22 @@
       return b ? { bankAccountId: b.id, bankAccountName: b.name } : {};
     }
 
+    function syncTxQuickCatBar() {
+      const c = document.getElementById('txCategory')?.value || 'general';
+      document.querySelectorAll('#txQuickCatBar .quick-cat-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.qcat === c);
+      });
+    }
+    window.selectTxQuickCat = (cat) => {
+      const sel = document.getElementById('txCategory');
+      if (!sel) return;
+      sel.value = cat;
+      window.onTxCategoryChange();
+    };
+
     window.onTxCategoryChange = () => {
       const c = document.getElementById('txCategory').value;
+      syncTxQuickCatBar();
       document.getElementById('calcBox').classList.toggle('hidden', c !== 'daily' && c !== 'meters');
       const isDueCat = (c === 'daily' || c === 'overtime' || c === 'meters' || c === 'lump_sum');
       document.getElementById('paidNowRow').classList.toggle('hidden', !(isDueCat && !editingTxId && userRole === 'admin'));
@@ -3217,6 +4488,11 @@
 
     const openTxModal = (preProjId = null, preAccId = '', preWorkerId = '', preCategory = 'general', preAmount = '') => {
       if (userRole !== 'admin' && !myCanAdd) { showToast("تم إيقاف صلاحية الإضافة", { error: true }); return; }
+      const preTargetObj = preProjId ? projects.find(x => x.id === preProjId) : null;
+      if (preTargetObj && isProjectFrozen(preTargetObj)) {
+        showToast('🔒 هذا المشروع مؤرشف ومجمّد — استخدم «إدارة التجميد / تسوية لاحقة» (للمؤسس فقط)', { error: true });
+        return;
+      }
       editingTxId = null; editingOrigAmount = null; costGroupManual = false;
       document.getElementById('txModalTitle').innerText = 'تسجيل عملية جديدة';
       document.getElementById('btnSaveTx').innerText = 'حفظ';
@@ -3278,6 +4554,11 @@
       const t = allTxs.find(x => x.id === id);
       if (!t) return;
       if (userRole !== 'admin' && (t.status !== 'pending' || t.createdBy !== currentUser?.uid || !myCanAdd)) return;
+      const pObj = t.projectId ? projects.find(x => x.id === t.projectId) : null;
+      if (pObj && isProjectFrozen(pObj) && t.category !== 'prior_project_adjustment' && !t.isPriorProjectAdjustment) {
+        showToast('🔒 هذا المشروع مؤرشف ومجمّد — فك التجميد أولاً من «إدارة التجميد / تسوية لاحقة» (للمؤسس فقط)', { error: true });
+        return;
+      }
       editingTxId = id;
       editingOrigAmount = t.prevAmount != null ? t.prevAmount : Number(t.amount || 0);
       document.getElementById('txModalTitle').innerText = 'تعديل العملية';
@@ -3475,7 +4756,8 @@
             payload.forgivenBy = currentUser.uid;
             payload.forgivenByName = currentUserName;
           }
-          if (!navigator.onLine || !auth.currentUser) {
+          let savedDueToMaint = false;
+          const queueLocally = () => {
             offlineQueue.unshift({ ...payload, receiptData, localId: Date.now(), pendingSync: true });
             try { localStorage.setItem('revise_offline_queue', JSON.stringify(offlineQueue)); }
             catch (qe) {
@@ -3484,34 +4766,47 @@
               showToast('⚠️ مساحة الأوفلاين ممتلئة — تم حفظ العملية بدون الصورة مؤقتاً', { error: true });
             }
             renderTxs();
+          };
+          if (!navigator.onLine || !auth.currentUser || isMaintenanceLockedForNonFounder()) {
+            savedDueToMaint = isMaintenanceLockedForNonFounder();
+            queueLocally();
           } else {
-            let receiptId = null;
-            if (receiptData) {
-              const rRef = await addDoc(collection(db, "receipts"), { imageData: receiptData, createdBy: currentUser.uid, workerId: workerId || null, createdAt: serverTimestamp() });
-              receiptId = rRef.id;
-            }
-            const batch = writeBatch(db);
-            const newRef = doc(collection(db, "transactions"));
-            const payRef = (paidNow && workerId) ? doc(collection(db, "transactions")) : null;
-            const fullPayload = {
-              ...payload, receiptId, hasReceipt: !!receiptId, createdAt: serverTimestamp(),
-              ...(isForgiveCreate ? { forgivenAt: serverTimestamp() } : {}),
-              ...(payRef ? { linkedTxId: payRef.id } : {})
-            };
-            batch.set(newRef, fullPayload);
-            addAuditToBatch(batch, 'create', 'transactions', newRef.id, null, fullPayload,
-              isForgiveCreate ? `تسجيل عفو فوري لـ ${payload.workerName}: معفى من ${amount.toLocaleString()} ج` : `إضافة عملية: ${amount.toLocaleString()} ج (${note || payload.project})`);
-
-            if (payRef && workerId) {
-              const payLabel = category === 'overtime' ? `💵 استلام نقدي للسهرة: ${note || 'سهرة'}` : `سداد نقدي فوري: ${note || catLabels[category]}`;
-              const payPayload = {
-                ...payload, ...bankPair, type: 'out', category: 'advance', amount, note: payLabel, status: 'approved',
-                linkedTxId: newRef.id, receiptId: null, hasReceipt: false, createdAt: serverTimestamp()
+            try {
+              let receiptId = null;
+              if (receiptData) {
+                const rRef = await addDoc(collection(db, "receipts"), { imageData: receiptData, createdBy: currentUser.uid, workerId: workerId || null, createdAt: serverTimestamp() });
+                receiptId = rRef.id;
+              }
+              const batch = writeBatch(db);
+              const newRef = doc(collection(db, "transactions"));
+              const payRef = (paidNow && workerId) ? doc(collection(db, "transactions")) : null;
+              const fullPayload = {
+                ...payload, receiptId, hasReceipt: !!receiptId, createdAt: serverTimestamp(),
+                ...(isForgiveCreate ? { forgivenAt: serverTimestamp() } : {}),
+                ...(payRef ? { linkedTxId: payRef.id } : {})
               };
-              batch.set(payRef, payPayload);
-              addAuditToBatch(batch, 'create', 'transactions', payRef.id, null, payPayload, `${payLabel} (${amount.toLocaleString()} ج)`);
+              batch.set(newRef, fullPayload);
+              addAuditToBatch(batch, 'create', 'transactions', newRef.id, null, fullPayload,
+                isForgiveCreate ? `تسجيل عفو فوري لـ ${payload.workerName}: معفى من ${amount.toLocaleString()} ج` : `إضافة عملية: ${amount.toLocaleString()} ج (${note || payload.project})`);
+
+              if (payRef && workerId) {
+                const payLabel = category === 'overtime' ? `💵 استلام نقدي للسهرة: ${note || 'سهرة'}` : `سداد نقدي فوري: ${note || catLabels[category]}`;
+                const payPayload = {
+                  ...payload, ...bankPair, type: 'out', category: 'advance', amount, note: payLabel, status: 'approved',
+                  linkedTxId: newRef.id, receiptId: null, hasReceipt: false, createdAt: serverTimestamp()
+                };
+                batch.set(payRef, payPayload);
+                addAuditToBatch(batch, 'create', 'transactions', payRef.id, null, payPayload, `${payLabel} (${amount.toLocaleString()} ج)`);
+              }
+              await batch.commit();
+            } catch (writeErr) {
+              if (isMaintenanceDeniedError(writeErr)) {
+                savedDueToMaint = true;
+                queueLocally();
+              } else {
+                throw writeErr;
+              }
             }
-            await batch.commit();
           }
 
           if (keepOpenForNew) {
@@ -3519,11 +4814,11 @@
             document.getElementById('calcQty').value = ''; document.getElementById('calcRate').value = '';
             document.getElementById('liveTafqeet').innerText = ''; document.getElementById('txNote').value = '';
             document.getElementById('txReceipt').value = ''; document.getElementById('txPaidNow').checked = false;
-            showToast('✅ تم الحفظ — أضف العملية التالية');
+            showToast(savedDueToMaint ? MAINT_OFFLINE_MSG : '✅ تم الحفظ — أضف العملية التالية', savedDueToMaint ? { error: true } : {});
             setTimeout(() => document.getElementById('txAmount').focus(), 80);
           } else {
             closeModal('txModal');
-            showToast(isForgiveCreate ? `🤝 تم تسجيل العفو الرسمي (معفى من ${amount.toLocaleString()} ج)` : (paidNow ? '✅ تم تسجيل الاستحقاق والسداد النقدي معاً' : '✅ تم تسجيل العملية'));
+            showToast(savedDueToMaint ? MAINT_OFFLINE_MSG : (isForgiveCreate ? `🤝 تم تسجيل العفو الرسمي (معفى من ${amount.toLocaleString()} ج)` : (paidNow ? '✅ تم تسجيل الاستحقاق والسداد النقدي معاً' : '✅ تم تسجيل العملية')), savedDueToMaint ? { error: true } : {});
           }
         }
       });
@@ -5034,11 +6329,18 @@
     };
 
     window.downloadBackup = async () => {
+      await erpSchemaReady;
       await ensureErpModulesLoaded();
+      if (erpBackupMod && typeof erpBackupMod.downloadFullBackup === 'function') {
+        await erpBackupMod.downloadFullBackup();
+        return;
+      }
       const finData = erpFinanceMod?.getBackupData ? erpFinanceMod.getBackupData() : {};
       const tendData = erpTendersMod?.getBackupData ? erpTendersMod.getBackupData() : {};
+      const balanceFingerprint = computeBalanceFingerprint();
       const data = {
         appVersion: APP_VER,
+        schemaVer: (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1,
         date: new Date().toISOString(),
         companySettings,
         projects,
@@ -5052,20 +6354,32 @@
         quantityRequests: erpSiteMod?.getAllQtyRequests ? erpSiteMod.getAllQtyRequests() : [],
         dailyReports: erpSiteMod?.getAllDailyReports ? erpSiteMod.getAllDailyReports() : [],
         ...finData,
-        ...tendData
+        ...tendData,
+        balanceFingerprint
       };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      a.download = `revise-v15.1-backup-${getLocalDateStr()}.json`;
+      a.download = `revise-v15.2-backup-${getLocalDateStr()}.json`;
       a.click();
-      showToast('✅ تم تحميل النسخة الاحتياطية الشاملة (v14 + v15.1)');
+      showToast('✅ تم تحميل النسخة الاحتياطية الشاملة (v14 + v15.2)');
     };
     window.restoreBackup = async (ev) => {
       const file = ev.target.files[0];
       if (!file || userRole !== 'admin') return;
-      if (!confirm("استرجاع النسخة الاحتياطية الشاملة (v14 + v15.1)؟")) { ev.target.value = ''; return; }
       try {
         const data = JSON.parse(await file.text());
+        await ensureErpModulesLoaded();
+        let shaWarn = '';
+        if (erpBackupMod && typeof erpBackupMod.verifyBackupIntegrity === 'function') {
+          const v = await erpBackupMod.verifyBackupIntegrity(data);
+          if (!v.ok) {
+            showToast(v.message, { error: true });
+            ev.target.value = '';
+            return;
+          }
+          if (v.status === 'legacy_no_hash') shaWarn = '\n' + v.message;
+        }
+        if (!confirm(`استرجاع النسخة الاحتياطية (إضافي آمن بدون حذف)؟${shaWarn}`)) { ev.target.value = ''; return; }
         for (const p of (data.projects || [])) {
           const { id, ...rest } = p; if (!id) continue;
           const ref = doc(db, "projects", id), ex = await getDoc(ref);
@@ -5400,12 +6714,14 @@
       currentTab = tab;
       document.body.classList.remove('erp-hide-fab');
       document.getElementById('tabErp').classList.add('hidden');
+      document.getElementById('tabHub')?.classList.add('hidden');
       ['Home', 'Projects', 'Workers', 'Team'].forEach(t => {
         document.getElementById('tab' + t).classList.toggle('hidden', t !== tab);
         const nb = document.getElementById('nav' + t);
         if (nb) nb.classList.toggle('active', t === tab);
       });
       if (tab === 'Projects') setProjLevel(1);
+      if (tab === 'Home') { renderHomeShortcuts(); renderHomeKpis(); }
       if (push && tab !== 'Home') pushNavState();
     };
 
@@ -5430,7 +6746,7 @@
       const hasHorizScrollParent = (el) => {
         let node = el;
         while (node && node !== document.body) {
-          if (node.matches && node.matches('input, textarea, select, [data-no-swipe], .fav-strip, .erp-subtabs, .erp-tblwrap, .cg-bar')) return true;
+          if (node.matches && node.matches('input, textarea, select, [data-no-swipe], .fav-strip, .erp-subtabs, .erp-tblwrap, .cg-bar, .quick-cat-bar, .shortcuts-strip')) return true;
           if (node.scrollWidth > node.clientWidth + 6) {
             const ov = getComputedStyle(node).overflowX;
             if (ov === 'auto' || ov === 'scroll') return true;

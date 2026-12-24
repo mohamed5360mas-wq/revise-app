@@ -1,3 +1,4 @@
+// ⛔ STOP AI: قبل تعديل سطر واحد، اقرأ ملف AGENTS.md بالكامل والتزم بجميع قواعده.
 // ============================================================
 // Revise v15.1 — erp-finance.js
 // 1) الخزينة والبنوك + التحويل الداخلي + مسحوبات/تمويل المالك (مربوط بالخزينة الخاصة) [للمدير فقط]
@@ -869,6 +870,14 @@ function renderFixedExpensesScreen() {
   );
   const companyNetProfit = core.round2(projectsMargin - totalFixedPaidAll);
 
+  // تسويات مشاريع سابقة (بند مستقل تماماً لا يشوّه أرباح السنة الحالية أو هامش المشاريع النشطة)
+  const priorAdjTxs = (core.getAllTxs ? core.getAllTxs() : []).filter(
+    (t) => t && t.deleted !== true && t.status === 'approved' && (t.category === 'prior_project_adjustment' || t.isPriorProjectAdjustment === true)
+  );
+  const priorAdjNet = core.round2(
+    priorAdjTxs.reduce((s, t) => s + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0)
+  );
+
   let monthDue = 0, monthPaid = 0;
   const activeItems = fixedExpenses.filter((fx) => fx.active !== false);
   activeItems.forEach((fx) => {
@@ -884,6 +893,10 @@ function renderFixedExpensesScreen() {
       <div class="hero-grid">
         <div class="hero-sub"><small>إجمالي هامش المشاريع</small><strong style="color:#facc15;">${fmtMoney(projectsMargin)}</strong></div>
         <div class="hero-sub"><small>إجمالي المصاريف الثابتة المسددة</small><strong style="color:#f87171;">− ${fmtMoney(totalFixedPaidAll)}</strong></div>
+      </div>
+      <div style="margin-top:9px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.12); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#e2e8f0; gap:8px; flex-wrap:wrap;">
+        <span>📌 تسويات مشاريع سابقة (مستقلة — ${priorAdjTxs.length} حركة)</span>
+        <strong style="color:${priorAdjNet >= 0 ? '#34d399' : '#fca5a5'};">${priorAdjNet > 0 ? '+' : ''}${fmtMoney(priorAdjNet)}</strong>
       </div>
     </div>
 
@@ -2054,6 +2067,12 @@ const api = {
   getDefaultBankAccount,
   calcBankBalance,
   getProjectSupplierCosts,
+  calcSupplierAccount,
+  calcSubcontractorAccount,
+  getSuppliers: () => suppliersList,
+  getSubcontractors: () => subcontractorsList,
+  getSupplierInvoices: () => supplierInvoices,
+  getTreasuryEntries: () => treasuryEntries,
   getUpcomingChecksAlerts,
   getUnpaidFixedAlerts,
   getDrawerCounts,
