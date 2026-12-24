@@ -10,6 +10,38 @@
   <link rel="stylesheet" href="erp-v15.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
   <style>
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('./fonts/cairo-arabic-400-normal.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+    }
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('./fonts/cairo-latin-400-normal.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./fonts/cairo-arabic-700-normal.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+    }
+    @font-face {
+      font-family: 'Cairo';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./fonts/cairo-latin-700-normal.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
     :root {
       --primary: #1d4ed8; --primary-dark: #1e3a8a; --gold: #eab308;
       --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
@@ -26,15 +58,45 @@
       --hero-border: rgba(59,130,246,0.38);
       --hero-sub: rgba(255,255,255,0.06);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; font-family: 'Cairo', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; transition: background 0.2s, color 0.2s; }
     .hidden { display: none !important; }
     #offlineBanner { background: var(--red); color: #fff; text-align: center; padding: 6px; font-size: 12px; font-weight: bold; }
-    header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.16); }
-    .hdr-right { display: flex; align-items: center; gap: 10px; }
-    header h1 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 7px; letter-spacing: 0.3px; }
-    .menu-btn { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.16); color: #fff; border: none; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin: 0; }
+    header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.16); }
+    .hdr-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .hdr-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .hdr-icon-btn { width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,0.16); color: #fff; border: none; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin: 0; }
+    .hdr-icon-btn:active { background: rgba(255,255,255,0.28); }
+    header h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.2px; white-space: nowrap; }
+    .menu-btn { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.16); color: #fff; border: none; font-size: 19px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin: 0; flex-shrink: 0; }
     .badge { background: var(--gold); color: #111; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
+    .hub-badge { background: var(--red); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 12px; font-weight: 700; min-width: 20px; text-align: center; }
+    .home-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 520px) { .home-kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .home-kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 10px; cursor: pointer; text-align: right; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); transition: transform 0.1s; }
+    .home-kpi-card:active { transform: scale(0.98); }
+    .home-kpi-card small { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .home-kpi-card strong { font-size: 14px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .home-kpi-card span { font-size: 10.5px; color: var(--muted); }
+    .shortcuts-strip { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 6px; margin-bottom: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .shortcuts-strip::-webkit-scrollbar { display: none; }
+    .shortcut-pill { width: auto; margin: 0; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .quick-cat-bar { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 6px; margin: 6px 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .quick-cat-bar::-webkit-scrollbar { display: none; }
+    .quick-cat-chip { width: auto; margin: 0; flex-shrink: 0; border-radius: 18px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .quick-cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .hub-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 11px; cursor: pointer; text-align: right; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 76px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .hub-card:active { transform: scale(0.98); }
+    .hub-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .hub-card-icon { font-size: 20px; line-height: 1; }
+    .hub-card-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .hub-card-sub { font-size: 10.5px; color: var(--muted); }
+    .hub-drw-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 13px 12px; border-radius: 13px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 700; margin-bottom: 8px; width: 100%; cursor: pointer; }
+    .pref-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    .pref-row:last-child { border-bottom: none; }
+    .pref-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .pref-actions label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); cursor: pointer; }
     .container { padding: 14px; max-width: 700px; margin: auto; }
     .card { background: var(--card); border-radius: 16px; padding: 15px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
 
@@ -154,7 +216,7 @@
     /* v14: إصلاح إزاحة الـ PDF على الموبايل + قفل نسب الأعمدة وتكرار الرأس */
     #pdfOverlay { position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 95; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 15px; }
     #pdfRenderHost { position: fixed; left: 0; top: 0; width: 750px; min-width: 750px; max-width: 750px; margin: 0; padding: 0; direction: ltr; background: #fff; z-index: 85; pointer-events: none; overflow: visible; }
-    .pdf-doc { width: 750px; min-width: 750px; max-width: 750px; box-sizing: border-box; background: #fff; color: #0f172a; padding: 18px 16px; direction: rtl; font-family: system-ui, -apple-system, sans-serif; }
+    .pdf-doc { width: 750px; min-width: 750px; max-width: 750px; box-sizing: border-box; background: #fff; color: #0f172a; padding: 18px 16px; direction: rtl; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
     .pdf-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 12px; gap: 10px; }
     .pdf-header img { max-height: 58px; max-width: 90px; object-fit: contain; }
     .pdf-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; margin-top: 8px; }
@@ -261,7 +323,12 @@
         <button class="menu-btn" id="btnOpenDrawer" title="القائمة والإعدادات">☰</button>
         <h1>REVISE <span id="roleBadge" class="badge">...</span></h1>
       </div>
-      <span id="hdrPendingPill" class="badge hidden" style="cursor:pointer;" onclick="scrollToApprovals()">0 معلق</span>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-icon-btn" onclick="focusQuickSearch()" title="بحث سريع">🔍</button>
+        <button type="button" class="hdr-icon-btn" onclick="openCalcFor('')" title="الآلة الحاسبة">🧮</button>
+        <button type="button" class="hdr-icon-btn" id="hdrThemeBtn" onclick="toggleTheme()" title="الوضع الليلي / النهاري">🌙</button>
+        <span id="hdrPendingPill" class="badge hidden" style="cursor:pointer;" onclick="scrollToApprovals()">0 معلق</span>
+      </div>
     </header>
 
     <div class="container">
@@ -271,11 +338,17 @@
       <div id="tabHome">
         <div id="favSection" class="hidden"><div id="favBar" class="fav-bar"></div></div>
 
+        <!-- شريط الاختصارات المخصصة (حتى 6 اختصارات من uiPrefs) -->
+        <div id="homeShortcutsBar" class="shortcuts-strip hidden" data-no-swipe="1"></div>
+
         <!-- تنبيه استلام عُهدة محوّلة حديثاً -->
         <div id="transferNotifBox" class="hidden"></div>
 
         <!-- رادار المدير / نسخة مصغرة للمحاسب والمهندس / شاشة الصنايعي -->
         <div id="radarCard" class="hero-card hidden"></div>
+
+        <!-- v15.2: الكروت المالية الـ 4 المضغوطة للمدير (قراءة حقيقية من erpFinanceMod / erpContractsMod) -->
+        <div id="homeKpiGrid" class="home-kpi-grid hidden"></div>
 
         <!-- أزرار الحضور وكشف الخميس وفاتورة الخامات -->
         <div id="homeQuickActions" class="row" style="margin-bottom:10px;">
@@ -440,6 +513,18 @@
         </div>
         <div id="erpViewHost"></div>
       </div>
+
+      <!-- v15.2: شاشات التجميع الأم (المالية / المشروع / الإعدادات / تخصيص شاشتي) -->
+      <div id="tabHub" class="hidden">
+        <div class="card" style="padding:10px 12px; margin-bottom:10px;">
+          <div class="between">
+            <button type="button" onclick="goBackStep()" class="sm secondary">← رجوع</button>
+            <strong id="hubHeaderTitle" style="color:var(--primary); font-size:15px;">القائمة</strong>
+            <button type="button" onclick="switchTab('Home', false)" class="sm secondary">🏠</button>
+          </div>
+        </div>
+        <div id="hubViewHost"></div>
+      </div>
     </div>
 
     <button class="fab" id="btnFabAdd" title="إضافة ذكية">+</button>
@@ -452,56 +537,38 @@
     </nav>
   </div>
 
-  <!-- القائمة الجانبية (☰) -->
+  <!-- القائمة الجانبية المبسّطة (☰) — 3 شاشات أم -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="if(event.target===this) closeDrawer()">
     <div class="drawer">
       <div class="between" style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
-        <strong style="color:var(--primary); font-size:16px;">⚙️ إعدادات REVISE</strong>
+        <strong style="color:var(--primary); font-size:16px;">☰ قائمة REVISE</strong>
         <button onclick="closeDrawer()" class="sm secondary">✕</button>
       </div>
 
-      <div id="drawerQuickProjBox" style="padding:8px 0 12px; border-bottom:1px solid var(--border);">
+      <div id="drawerQuickProjBox" style="padding:8px 0 12px; border-bottom:1px solid var(--border); margin-bottom:12px;">
         <small style="color:var(--muted); font-weight:bold;">⚡ المشروع الافتراضي لزر الإضافة السريعة (+):</small>
         <select id="defaultQuickProjSel" onchange="saveDefaultQuickProj()" style="margin-top:6px;"></select>
       </div>
 
-      <div id="drwSiteGroup" class="erp-drawer-group hidden">📐 الموقع والتنفيذ</div>
-      <button class="drawer-item hidden" id="drwSiteQty" onclick="closeDrawer(); openErpView('site_quantities')"><span>📐 كميات التنفيذ بالموقع</span><span id="drwQtyPendCount" class="badge hidden">0</span></button>
-      <button class="drawer-item hidden" id="drwDailyRep" onclick="closeDrawer(); openErpView('daily_reports')"><span>📋 التقرير اليومي للموقع</span></button>
+      <button type="button" class="hub-drw-btn hidden" id="drwHubFinance" onclick="closeDrawer(); openHub('finance')">
+        <span>💰 المالية</span>
+        <span id="hubFinBadge" class="hub-badge hidden">0</span>
+      </button>
+      <button type="button" class="hub-drw-btn hidden" id="drwHubProject" onclick="closeDrawer(); openHub('project')">
+        <span>🏗️ المشروع</span>
+        <span id="hubProjBadge" class="hub-badge hidden">0</span>
+      </button>
+      <button type="button" class="hub-drw-btn" id="drwHubSettings" onclick="closeDrawer(); openHub('settings')">
+        <span>⚙️ الإعدادات</span>
+        <span id="hubSetBadge" class="hub-badge hidden">0</span>
+      </button>
 
-      <div id="drwErpGroup" class="erp-drawer-group hidden">📑 العقود والعملاء والموردين</div>
-      <button class="drawer-item hidden" id="drwContracts" onclick="closeDrawer(); openErpView('contracts')"><span>📑 العقود والمقايسات والتغييرية</span></button>
-      <button class="drawer-item hidden" id="drwStatements" onclick="closeDrawer(); openErpView('statements')"><span>🧾 المستخلصات (مسودة / PDF)</span></button>
-      <button class="drawer-item hidden" id="drwClients" onclick="closeDrawer(); openErpView('clients')"><span>🤝 العملاء وحجز الضمان</span></button>
-      <button class="drawer-item hidden" id="drwGuarantees" onclick="closeDrawer(); openErpView('guarantees')"><span>🛡️ التأمينات والضمانات <span class="erp-new-tag">جديد</span></span></button>
-      <button class="drawer-item hidden" id="drwBudget" onclick="closeDrawer(); openErpView('budget')"><span>📊 الميزانية والربحية (لحظي)</span></button>
-      <button class="drawer-item hidden" id="drwSuppliers" onclick="closeDrawer(); openErpView('suppliers')"><span>🏪 الموردون والشراء الآجل</span></button>
-      <button class="drawer-item hidden" id="drwSubcontractors" onclick="closeDrawer(); openErpView('subcontractors')"><span>👷 مقاولو الباطن وعقودهم</span></button>
-      <button class="drawer-item hidden" id="drwTaxes" onclick="closeDrawer(); openErpView('taxes')"><span>🏛️ ملف الضرائب</span></button>
-      <button class="drawer-item hidden" id="drwTenders" onclick="closeDrawer(); openErpView('tenders')"><span>🎯 تسعير المناقصات والعروض</span></button>
-
-      <div id="drwAdminFinGroup" class="erp-drawer-group hidden">🏦 المالية والشركة (سرّي للمدير فقط)</div>
-      <button class="drawer-item hidden" id="drwTreasury" onclick="closeDrawer(); openErpView('treasury')"><span>🏦 الخزينة والبنوك <span class="erp-new-tag">v15.1</span></span></button>
-      <button class="drawer-item hidden" id="drwChecks" onclick="closeDrawer(); openErpView('checks')"><span>🧾 الشيكات الواردة والصادرة</span><span id="drwChecksCount" class="badge hidden">0</span></button>
-      <button class="drawer-item hidden" id="drwFixedExp" onclick="closeDrawer(); openErpView('fixed_expenses')"><span>🏢 المصاريف الثابتة وصافي الربح</span><span id="drwFixedCount" class="badge hidden">0</span></button>
-      <button class="drawer-item hidden" id="drwEquipment" onclick="closeDrawer(); openErpView('equipment')"><span>🏗️ إيجار المعدات (مارينا/سقالات)</span><span id="drwEquipCount" class="badge hidden">0</span></button>
-
-      <div class="erp-drawer-group">⚙️ الإدارة والإعدادات</div>
-      <button class="drawer-item hidden" id="drwSettings" onclick="closeDrawer(); openSettingsModal()"><span>🏢 بيانات الشركة وترويسة الـ PDF</span></button>
-      <button class="drawer-item hidden" id="drwPrivate" onclick="closeDrawer(); openPrivateModal()"><span>🔒 الحساب السري للمدير</span></button>
-      <button class="drawer-item hidden" id="drwMaintenance" onclick="closeDrawer(); openMaintenanceModal()"><span>🛠️ وضع الصيانة</span><small id="drwMaintState" style="color:var(--muted);"></small></button>
-      <button class="drawer-item hidden" id="drwTimeTravel" onclick="closeDrawer(); openTimeTravelModal()"><span>⏪ التراجع الزمني (آلة الزمن)</span></button>
-      <button class="drawer-item hidden" id="drwTrash" onclick="closeDrawer(); openTrashModal()"><span>🗑️ السلة والتراجعات العكسية</span><span id="drwTrashCount" class="badge hidden">0</span></button>
-      <button class="drawer-item hidden" id="drwReports" onclick="closeDrawer(); openReportModal('all')"><span>📊 التقارير العامة (PDF / Excel)</span></button>
-      <button class="drawer-item hidden" id="drwStorage" onclick="closeDrawer(); openStorageModal()"><span>💾 حالة المساحة</span><small id="drwStorageMini" style="color:var(--muted);"></small></button>
-      <button class="drawer-item hidden" id="drwBackup" onclick="closeDrawer(); downloadBackup()"><span>⬇️ حفظ نسخة احتياطية (JSON)<br><small style="color:var(--muted); font-weight:normal;">للحسابات فقط (الصور محفوظة على السيرفر)</small></span></button>
-      <button class="drawer-item hidden" id="drwRestore" onclick="closeDrawer(); document.getElementById('restoreFile').click()"><span>⬆️ استرجاع نسخة احتياطية (JSON)</span></button>
       <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreBackup(event)">
-      <button class="drawer-item hidden" id="drwDiagnostics" onclick="closeDrawer(); openErrorLogModal()"><span>🩺 فحص الأخطاء والتشخيص (v15.1)</span><span id="drwErrCount" class="badge hidden">0</span></button>
-      <button class="drawer-item" id="drwSwipeReverse" onclick="toggleSwipeReverse()"><span>👆 اتجاه السحب بالإصبع</span><small id="drwSwipeLbl" style="color:var(--primary); font-weight:bold;">عادي</small></button>
-      <button class="drawer-item" id="drwChangePass" onclick="closeDrawer(); openChangePassModal()"><span>🔑 تغيير كلمة السر</span></button>
-      <button class="drawer-item" id="drwTheme" onclick="toggleTheme()"><span>🌙 تبديل الوضع الليلي / النهاري</span></button>
-      <button class="drawer-item" style="color:var(--red);" onclick="doLogout()"><span>🚪 تسجيل الخروج</span></button>
+
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+        <button type="button" class="drawer-item" onclick="closeDrawer(); openHub('ui_prefs')"><span>🎛️ تخصيص شاشتي</span></button>
+        <button type="button" class="drawer-item" style="color:var(--red);" onclick="doLogout()"><span>🚪 تسجيل الخروج</span></button>
+      </div>
     </div>
   </div>
 
@@ -586,16 +653,29 @@
         <button type="button" onclick="clearTxWorkerSelection()" class="sm secondary" style="padding:3px 8px; font-size:11px;">إلغاء</button>
       </div>
 
-      <div id="dirToggleBox" class="dir-grid">
-        <button type="button" id="btnDirOut" class="dir-btn out active" onclick="setTxDir('out')">↓ مصروف (عليه)</button>
-        <button type="button" id="btnDirIn" class="dir-btn in" onclick="setTxDir('in')">↑ وارد (له)</button>
-      </div>
-
       <div class="amt-wrap">
         <input type="number" id="txAmount" placeholder="المبلغ (جنيه)" inputmode="decimal" oninput="updateLiveTafqeet(); checkNegCustodyNotice();">
         <button type="button" class="calc-trigger" onclick="openCalcFor('txAmount')" title="آلة حاسبة">🧮</button>
       </div>
       <div id="liveTafqeet" class="tafqeet-live"></div>
+
+      <div id="txQuickCatBar" class="quick-cat-bar" data-no-swipe="1">
+        <button type="button" class="quick-cat-chip active" data-qcat="general" onclick="selectTxQuickCat('general')">📌 عام</button>
+        <button type="button" class="quick-cat-chip" data-qcat="daily" onclick="selectTxQuickCat('daily')">👷 يومية</button>
+        <button type="button" class="quick-cat-chip" data-qcat="material_purchase" onclick="selectTxQuickCat('material_purchase')">🧱 خامات</button>
+        <button type="button" class="quick-cat-chip" data-qcat="advance" onclick="selectTxQuickCat('advance')">💸 سلفة</button>
+        <button type="button" class="quick-cat-chip" data-qcat="custody" id="qcatCustody" onclick="selectTxQuickCat('custody')">💼 عُهدة</button>
+        <button type="button" class="quick-cat-chip" data-qcat="income" id="qcatIncome" onclick="selectTxQuickCat('income')">📈 إيراد</button>
+        <button type="button" class="quick-cat-chip" data-qcat="deduction" onclick="selectTxQuickCat('deduction')">✂️ خصم</button>
+        <button type="button" class="quick-cat-chip" data-qcat="meters" onclick="selectTxQuickCat('meters')">📏 متر</button>
+        <button type="button" class="quick-cat-chip" data-qcat="lump_sum" onclick="selectTxQuickCat('lump_sum')">📦 مقطوعية</button>
+        <button type="button" class="quick-cat-chip" data-qcat="overtime" id="qcatOvertime" onclick="selectTxQuickCat('overtime')">🌙 سهرة</button>
+      </div>
+
+      <div id="dirToggleBox" class="dir-grid">
+        <button type="button" id="btnDirOut" class="dir-btn out active" onclick="setTxDir('out')">↓ مصروف (عليه)</button>
+        <button type="button" id="btnDirIn" class="dir-btn in" onclick="setTxDir('in')">↑ وارد (له)</button>
+      </div>
 
       <select id="txProject" onchange="populateAccountSelect(); checkNegCustodyNotice();"></select>
       <select id="txAccount"><option value="">عام (داخل التصنيف)</option></select>
@@ -1477,8 +1557,22 @@
       if (calcTargetId) {
         const el = document.getElementById(calcTargetId);
         if (el) { el.value = finalVal; el.dispatchEvent(new Event('input')); }
+        closeModal('calcModal');
+      } else {
+        calcExpr = String(finalVal);
+        document.getElementById('calcDisplay').innerText = calcExpr;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(calcExpr).catch(() => {});
+        }
+        showToast(`🧮 الناتج: ${finalVal.toLocaleString()}`);
+        closeModal('calcModal');
       }
-      closeModal('calcModal');
+    };
+    window.focusQuickSearch = () => {
+      const sb = document.getElementById('searchBox');
+      if (!sb) return;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => sb.focus(), 120);
     };
 
     let currentUser = null, currentUserName = 'المدير', userRole = 'worker', isFounderUser = false;
@@ -1488,7 +1582,7 @@
     let workerArchiveExpanded = false;
     let staffApprovedOrProjTxs = [], staffSelfWorkerTxs = [];
     let selectedCostGroup = 'مصاريف موقع', costGroupManual = false;
-    let currentErpView = null, currentErpOpts = {}, erpPrevTab = 'Home';
+    let currentErpView = null, currentErpOpts = {}, erpPrevTab = 'Home', currentHubView = null, hubPrevView = null;
     let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpLoadingLock = false;
     const clientErrorLogs = [];
     function logClientError(src, err) {
@@ -1498,6 +1592,7 @@
       if (clientErrorLogs.length > 40) clientErrorLogs.pop();
       const b = document.getElementById('drwErrCount');
       if (b) { b.innerText = clientErrorLogs.length; b.classList.toggle('hidden', !clientErrorLogs.length); }
+      if (typeof updateDrawerIndicators === 'function') updateDrawerIndicators();
     }
     window.addEventListener('error', (ev) => logClientError(ev.filename ? ev.filename.split('/').pop() + ':' + ev.lineno : 'window', ev.error || ev.message));
     window.addEventListener('unhandledrejection', (ev) => logClientError('promise', ev.reason));
@@ -1577,7 +1672,29 @@
       if (!document.getElementById('drawerBackdrop').classList.contains('hidden')) { closeDrawer(); return true; }
       if (currentTab === 'Projects' && projLevel === 3) { currentAccId = null; setProjLevel(2); renderAccounts(); return true; }
       if (currentTab === 'Projects' && projLevel === 2) { currentProjId = null; currentAccId = null; setProjLevel(1); renderProjects(); return true; }
-      if (currentTab === 'Erp') { document.body.classList.remove('erp-hide-fab'); const ret = erpPrevTab === 'Projects' && currentProjId ? 'Projects' : 'Home'; if (ret === 'Projects') { document.getElementById('tabErp').classList.add('hidden'); document.getElementById('tabProjects').classList.remove('hidden'); currentTab = 'Projects'; document.getElementById('navProjects')?.classList.add('active'); } else { switchTab('Home', false); } return true; }
+      if (currentTab === 'Erp') {
+        document.body.classList.remove('erp-hide-fab');
+        if (erpPrevTab === 'Hub' && currentHubView && typeof window.openHub === 'function') {
+          window.openHub(currentHubView, false);
+        } else if (erpPrevTab === 'Projects' && currentProjId) {
+          document.getElementById('tabErp').classList.add('hidden');
+          document.getElementById('tabHub')?.classList.add('hidden');
+          document.getElementById('tabProjects').classList.remove('hidden');
+          currentTab = 'Projects';
+          document.getElementById('navProjects')?.classList.add('active');
+        } else {
+          switchTab('Home', false);
+        }
+        return true;
+      }
+      if (currentTab === 'Hub') {
+        if (currentHubView === 'ui_prefs' && hubPrevView && hubPrevView !== 'ui_prefs' && typeof window.openHub === 'function') {
+          window.openHub(hubPrevView, false);
+        } else {
+          switchTab('Home', false);
+        }
+        return true;
+      }
       if (currentTab !== 'Home') { switchTab('Home', false); return true; }
       return false;
     };
@@ -1594,10 +1711,17 @@
       pushNavState();
     });
 
+    function syncThemeIcon() {
+      const btn = document.getElementById('hdrThemeBtn');
+      if (btn) btn.innerText = document.body.classList.contains('dark') ? '☀️' : '🌙';
+    }
     if (localStorage.getItem('revise_dark') === '1') document.body.classList.add('dark');
+    syncThemeIcon();
     window.toggleTheme = () => {
       document.body.classList.toggle('dark');
       localStorage.setItem('revise_dark', document.body.classList.contains('dark') ? '1' : '0');
+      syncThemeIcon();
+      if (currentTab === 'Hub' && currentHubView === 'settings' && typeof renderHub === 'function') renderHub('settings');
     };
 
     document.getElementById('btnOpenDrawer').onclick = () => {
@@ -1608,12 +1732,31 @@
     };
     window.closeDrawer = () => document.getElementById('drawerBackdrop').classList.add('hidden');
 
+    function getHubBadgeCounts() {
+      let qty = 0, checks = 0, fixed = 0, equipment = 0;
+      try {
+        if (erpSiteMod) {
+          const bdg = erpSiteMod.getDrawerBadges ? erpSiteMod.getDrawerBadges() : { qty: erpSiteMod.getPendingQtyRequests ? erpSiteMod.getPendingQtyRequests().length : 0, checks: 0, fixed: 0, equipment: 0 };
+          qty = Number(bdg.qty || 0);
+          checks = Number(bdg.checks || 0);
+          fixed = Number(bdg.fixed || 0);
+          equipment = Number(bdg.equipment || 0);
+        }
+      } catch (e) {}
+      const trash = allTxs.filter(t => t.deleted === true).length + redoSnapshots.length;
+      const err = clientErrorLogs.length;
+      return { qty, checks, fixed, equipment, trash, err, finance: checks + fixed, project: qty + equipment, settings: trash + err };
+    }
+
     function updateDrawerIndicators() {
-      const trashedCount = allTxs.filter(t => t.deleted === true).length + redoSnapshots.length;
+      const c = getHubBadgeCounts();
       const pill = document.getElementById('drwTrashCount');
-      pill.innerText = trashedCount;
-      pill.classList.toggle('hidden', !trashedCount);
-      document.getElementById('drwStorageMini').innerText = `${estimateStorageUsage().totalMb.toFixed(1)} MB`;
+      if (pill) { pill.innerText = c.trash; pill.classList.toggle('hidden', !c.trash); }
+      const stMini = document.getElementById('drwStorageMini');
+      if (stMini) stMini.innerText = `${estimateStorageUsage().totalMb.toFixed(1)} MB`;
+      setBadgeCount('hubFinBadge', c.finance);
+      setBadgeCount('hubProjBadge', c.project);
+      setBadgeCount('hubSetBadge', c.settings);
     }
 
     function estimateStorageUsage() {
@@ -1786,6 +1929,8 @@
       ALL_CACHE_KEYS.forEach(k => localStorage.removeItem(k));
       localStorage.removeItem('revise_maint_state');
       maintenanceState = { enabled: false, message: '' };
+      uiPrefs = { shortcuts: [], hiddenScreens: [] };
+      currentHubView = null; hubPrevView = null;
       applyMaintenanceUI();
       projects = []; accounts = []; usersList = []; allTxs = []; offlineQueue = []; privateTxs = []; auditLogs = []; redoSnapshots = [];
       try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
@@ -1947,6 +2092,9 @@
           setBadgeCount('drwFixedCount', bdg.fixed);
           setBadgeCount('drwEquipCount', bdg.equipment);
         }
+        if (typeof updateDrawerIndicators === 'function') updateDrawerIndicators();
+        if (typeof renderHomeKpis === 'function') renderHomeKpis();
+        if (currentTab === 'Hub' && currentHubView && typeof renderHub === 'function') renderHub(currentHubView);
         if (currentTab === 'Erp' && currentErpView) renderActiveErpView();
       } catch (e) {
         logClientError('erp-refresh', e);
@@ -1998,6 +2146,7 @@
         document.getElementById('tab' + t).classList.add('hidden');
         document.getElementById('nav' + t)?.classList.remove('active');
       });
+      document.getElementById('tabHub')?.classList.add('hidden');
       document.getElementById('tabErp').classList.remove('hidden');
       document.getElementById('erpHeaderTitle').innerText = ERP_VIEW_TITLES[viewName] || 'إدارة المشاريع';
       pushNavState();
@@ -2321,68 +2470,414 @@
       const canErp = canAccessErpNow();
       const allowAdd = isAdmin || (isStaff && myCanAdd);
       const myAttOn = getUserAttendanceEnabled({ role: userRole, payMode: myProfile?.payMode, attendanceEnabled: myProfile?.attendanceEnabled });
-      document.getElementById('roleBadge').innerText = roleLabels[userRole] || userRole;
+      const setHidden = (id, h) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !!h); };
 
-      // قوائم v15 في الدرج وداخل صفحة المشروع
-      document.getElementById('drwSiteGroup').classList.toggle('hidden', !isStaff);
-      document.getElementById('drwSiteQty').classList.toggle('hidden', !isStaff);
-      document.getElementById('drwDailyRep').classList.toggle('hidden', !isStaff);
-      document.getElementById('drwErpGroup').classList.toggle('hidden', !canErp);
-      document.getElementById('drwContracts').classList.toggle('hidden', !canErp);
-      document.getElementById('drwStatements').classList.toggle('hidden', !canErp);
-      document.getElementById('drwClients').classList.toggle('hidden', !canErp);
-      document.getElementById('drwBudget').classList.toggle('hidden', !canErp);
-      document.getElementById('drwGuarantees').classList.toggle('hidden', !canErp);
-      document.getElementById('drwSuppliers').classList.toggle('hidden', !canErp);
-      document.getElementById('drwSubcontractors').classList.toggle('hidden', !canErp);
-      document.getElementById('drwTaxes').classList.toggle('hidden', !canErp);
-      document.getElementById('drwTenders').classList.toggle('hidden', !canErp);
-      document.getElementById('drwAdminFinGroup').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwTreasury').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwChecks').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwFixedExp').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwEquipment').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwDiagnostics').classList.toggle('hidden', !isAdmin);
+      const rb = document.getElementById('roleBadge');
+      if (rb) rb.innerText = roleLabels[userRole] || userRole;
+
+      // القائمة الجانبية الجديدة المبسّطة: 3 شاشات أم فقط
+      setHidden('drwHubFinance', !canErp);
+      setHidden('drwHubProject', !isStaff);
+      setHidden('drwHubSettings', false);
+
+      // حماية العناصر القديمة بـ null-check حتى لا يتعطل أي جزء أو وحدة خارجية
+      setHidden('drwSiteGroup', !isStaff);
+      setHidden('drwSiteQty', !isStaff);
+      setHidden('drwDailyRep', !isStaff);
+      setHidden('drwErpGroup', !canErp);
+      setHidden('drwContracts', !canErp);
+      setHidden('drwStatements', !canErp);
+      setHidden('drwClients', !canErp);
+      setHidden('drwBudget', !canErp);
+      setHidden('drwGuarantees', !canErp);
+      setHidden('drwSuppliers', !canErp);
+      setHidden('drwSubcontractors', !canErp);
+      setHidden('drwTaxes', !canErp);
+      setHidden('drwTenders', !canErp);
+      setHidden('drwAdminFinGroup', !isAdmin);
+      setHidden('drwTreasury', !isAdmin);
+      setHidden('drwChecks', !isAdmin);
+      setHidden('drwFixedExp', !isAdmin);
+      setHidden('drwEquipment', !isAdmin);
+      setHidden('drwDiagnostics', !isAdmin);
+      setHidden('drwSettings', !isAdmin);
+      setHidden('drwPrivate', !isFounderUser);
+      setHidden('drwMaintenance', !isFounderUser);
+      setHidden('drwTimeTravel', !isAdmin);
+      setHidden('drwTrash', !isAdmin);
+      setHidden('drwReports', !isAdmin);
+      setHidden('drwStorage', !isAdmin);
+      setHidden('drwBackup', !isAdmin);
+      setHidden('drwRestore', !isAdmin);
       if (typeof updateSwipeLabel === 'function') updateSwipeLabel();
-      document.getElementById('projErpBar').classList.toggle('hidden', !isStaff);
-      document.getElementById('btnProjErpContract').classList.toggle('hidden', !canErp);
-      document.getElementById('btnProjErpBudget').classList.toggle('hidden', !canErp);
-      document.getElementById('btnProjErpQty').classList.toggle('hidden', !isStaff);
-      document.getElementById('btnProjErpDaily').classList.toggle('hidden', !isStaff);
 
-      document.getElementById('drwSettings').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwPrivate').classList.toggle('hidden', !isFounderUser);
-      const dm = document.getElementById('drwMaintenance');
-      if (dm) dm.classList.toggle('hidden', !isFounderUser);
       applyMaintenanceUI();
-      document.getElementById('drwTimeTravel').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwTrash').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwReports').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwStorage').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwBackup').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drwRestore').classList.toggle('hidden', !isAdmin);
-      document.getElementById('drawerQuickProjBox').classList.toggle('hidden', !allowAdd);
-      document.getElementById('dirToggleBox').classList.toggle('hidden', !isAdmin);
-      document.getElementById('optCustody').classList.toggle('hidden', !isAdmin);
-      document.getElementById('optIncome').classList.toggle('hidden', !isAdmin);
-      document.getElementById('optOvertime').classList.toggle('hidden', !isAdmin);
-      document.getElementById('navTeam').classList.toggle('hidden', !isAdmin);
-      document.getElementById('navWorkers').classList.toggle('hidden', !(isAdmin || (isStaff && (myAllowedUsers.length > 0 || isFullApproverNow()))));
-      document.getElementById('navProjects').classList.toggle('hidden', !isStaff);
-      document.getElementById('addProjBox').classList.toggle('hidden', !isAdmin);
-      document.getElementById('addAccBox').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnEditCurProj').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnProjShortcut').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnAccReport').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnAccRename').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnWorkerRep').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnFabAdd').classList.toggle('hidden', !allowAdd);
-      document.getElementById('btnAddInAcc').classList.toggle('hidden', !allowAdd);
-      document.getElementById('btnWorkerMaterial').classList.toggle('hidden', !isWorker);
-      document.getElementById('btnWorkerCheckIn').classList.toggle('hidden', !myAttOn);
-      document.getElementById('btnStaffAttendance').classList.toggle('hidden', !(isAdmin || (isStaff && myCanAdd && (myAllowedUsers.length > 0 || isFullApproverNow()))));
-      document.getElementById('btnThursdayReport').classList.toggle('hidden', !isAdmin);
-      document.querySelector('.bottom-nav').classList.toggle('hidden', isWorker);
+      setHidden('projErpBar', !isStaff);
+      setHidden('btnProjErpContract', !canErp);
+      setHidden('btnProjErpBudget', !canErp);
+      setHidden('btnProjErpQty', !isStaff);
+      setHidden('btnProjErpDaily', !isStaff);
+
+      setHidden('drawerQuickProjBox', !allowAdd);
+      setHidden('dirToggleBox', !isAdmin);
+      setHidden('optCustody', !isAdmin);
+      setHidden('optIncome', !isAdmin);
+      setHidden('optOvertime', !isAdmin);
+      setHidden('qcatCustody', !isAdmin);
+      setHidden('qcatIncome', !isAdmin);
+      setHidden('qcatOvertime', !isAdmin);
+      setHidden('navTeam', !isAdmin);
+      setHidden('navWorkers', !(isAdmin || (isStaff && (myAllowedUsers.length > 0 || isFullApproverNow()))));
+      setHidden('navProjects', !isStaff);
+      setHidden('addProjBox', !isAdmin);
+      setHidden('addAccBox', !isAdmin);
+      setHidden('btnEditCurProj', !isAdmin);
+      setHidden('btnProjShortcut', !isAdmin);
+      setHidden('btnAccReport', !isAdmin);
+      setHidden('btnAccRename', !isAdmin);
+      setHidden('btnWorkerRep', !isAdmin);
+      setHidden('btnFabAdd', !allowAdd);
+      setHidden('btnAddInAcc', !allowAdd);
+      setHidden('btnWorkerMaterial', !isWorker);
+      setHidden('btnWorkerCheckIn', !myAttOn);
+      setHidden('btnStaffAttendance', !(isAdmin || (isStaff && myCanAdd && (myAllowedUsers.length > 0 || isFullApproverNow()))));
+      setHidden('btnThursdayReport', !isAdmin);
+      document.querySelector('.bottom-nav')?.classList.toggle('hidden', isWorker);
+
+      loadLocalUiPrefs();
+      renderHomeShortcuts();
+      renderHomeKpis();
+      updateDrawerIndicators();
+    }
+
+    // ============================================================
+    // v15.2: الشاشات الـ 3 الأم + تخصيص شاشتي (uiPrefs) + كروت الرئيسية
+    // ملاحظة صارمة: إخفاء أي شاشة لا يكتم تنبيهاتها أو عداداتها الحمراء أبداً
+    // ============================================================
+    const MAX_SHORTCUTS = 6;
+    let uiPrefs = { shortcuts: [], hiddenScreens: [] };
+    let uiPrefsUnsub = null;
+
+    function getUiPrefsCacheKey() {
+      return `revise_ui_prefs_${currentUser?.uid || 'anon'}`;
+    }
+
+    function normalizeUiPrefs(raw) {
+      const r = (raw && typeof raw === 'object') ? raw : {};
+      const shortcuts = Array.isArray(r.shortcuts) ? [...new Set(r.shortcuts.map(String))].slice(0, MAX_SHORTCUTS) : [];
+      const hiddenScreens = Array.isArray(r.hiddenScreens) ? [...new Set(r.hiddenScreens.map(String))] : [];
+      return { shortcuts, hiddenScreens };
+    }
+
+    function loadLocalUiPrefs() {
+      uiPrefs = normalizeUiPrefs(readJson(getUiPrefsCacheKey(), { shortcuts: [], hiddenScreens: [] }));
+    }
+
+    function saveLocalUiPrefs() {
+      try { localStorage.setItem(getUiPrefsCacheKey(), JSON.stringify(uiPrefs)); } catch (e) {}
+    }
+
+    function getHubItemsCatalog() {
+      const isAdmin = userRole === 'admin';
+      const isStaff = isAdmin || userRole === 'engineer' || userRole === 'accountant';
+      const canErp = canAccessErpNow();
+      const b = getHubBadgeCounts();
+      const maintTxt = maintenanceState?.enabled ? 'مفعّل' : 'متوقف';
+      const stMb = (() => { try { return `${estimateStorageUsage().totalMb.toFixed(1)} MB`; } catch (e) { return ''; } })();
+      const swipeTxt = typeof isSwipeReversed === 'function' ? (isSwipeReversed() ? 'معكوس' : 'عادي') : '';
+      const themeTxt = document.body.classList.contains('dark') ? 'ليلي' : 'نهاري';
+
+      return [
+        // 💰 المالية
+        { id: 'treasury', hub: 'finance', icon: '🏦', title: 'الخزينة والبنوك', allow: isAdmin, action: () => openErpView('treasury') },
+        { id: 'checks', hub: 'finance', icon: '🧾', title: 'الشيكات', sub: 'واردة وصادرة', allow: isAdmin, badge: b.checks, action: () => openErpView('checks') },
+        { id: 'fixed_expenses', hub: 'finance', icon: '🏢', title: 'المصاريف الثابتة', sub: 'وصافي الربح', allow: isAdmin, badge: b.fixed, action: () => openErpView('fixed_expenses') },
+        { id: 'suppliers', hub: 'finance', icon: '🏪', title: 'الموردون', sub: 'الشراء الآجل', allow: canErp, action: () => openErpView('suppliers') },
+        { id: 'subcontractors', hub: 'finance', icon: '👷', title: 'مقاولو الباطن', sub: 'عقود ومستخلصات', allow: canErp, action: () => openErpView('subcontractors') },
+        { id: 'taxes', hub: 'finance', icon: '🏛️', title: 'ملف الضرائب', allow: canErp, action: () => openErpView('taxes') },
+
+        // 🏗️ المشروع
+        { id: 'contracts', hub: 'project', icon: '📑', title: 'العقود والمقايسات', sub: 'والتغييرية', allow: canErp, action: () => openErpView('contracts') },
+        { id: 'statements', hub: 'project', icon: '🧾', title: 'المستخلصات', sub: 'مسودة / PDF', allow: canErp, action: () => openErpView('statements') },
+        { id: 'clients', hub: 'project', icon: '🤝', title: 'العملاء', sub: 'وحجز الضمان', allow: canErp, action: () => openErpView('clients') },
+        { id: 'guarantees', hub: 'project', icon: '🛡️', title: 'التأمينات والضمانات', allow: canErp, action: () => openErpView('guarantees') },
+        { id: 'budget', hub: 'project', icon: '📊', title: 'الميزانية والربحية', sub: 'لحظي', allow: canErp, action: () => openErpView('budget') },
+        { id: 'tenders', hub: 'project', icon: '🎯', title: 'تسعير المناقصات', sub: 'والعروض', allow: canErp, action: () => openErpView('tenders') },
+        { id: 'equipment', hub: 'project', icon: '🏗️', title: 'إيجار المعدات', sub: 'مارينا / سقالات', allow: isAdmin, badge: b.equipment, action: () => openErpView('equipment') },
+        { id: 'site_quantities', hub: 'project', icon: '📐', title: 'كميات التنفيذ', sub: 'بالموقع', allow: isStaff, badge: b.qty, action: () => openErpView('site_quantities') },
+        { id: 'daily_reports', hub: 'project', icon: '📋', title: 'التقرير اليومي', sub: 'للموقع', allow: isStaff, action: () => openErpView('daily_reports') },
+
+        // ⚙️ الإعدادات
+        { id: 'ui_prefs', hub: 'settings', icon: '🎛️', title: 'تخصيص شاشتي', sub: 'اختصارات وإظهار', allow: true, lockVisible: true, action: () => openHub('ui_prefs') },
+        { id: 'company_settings', hub: 'settings', icon: '🏢', title: 'بيانات الشركة', sub: 'ترويسة PDF', allow: isAdmin, action: () => openSettingsModal() },
+        { id: 'maintenance', hub: 'settings', icon: '🛠️', title: 'وضع الصيانة', sub: maintTxt, allow: isFounderUser, action: () => openMaintenanceModal() },
+        { id: 'private_ledger', hub: 'settings', icon: '🔒', title: 'الحساب السري', sub: 'للمؤسس فقط', allow: isFounderUser, action: () => openPrivateModal() },
+        { id: 'time_travel', hub: 'settings', icon: '⏪', title: 'التراجع الزمني', sub: 'آلة الزمن', allow: isAdmin, action: () => openTimeTravelModal() },
+        { id: 'trash', hub: 'settings', icon: '🗑️', title: 'السلة', sub: 'والتراجعات العكسية', allow: isAdmin, badge: b.trash, action: () => openTrashModal() },
+        { id: 'reports', hub: 'settings', icon: '📊', title: 'التقارير العامة', sub: 'PDF / Excel', allow: isAdmin, action: () => openReportModal('all') },
+        { id: 'storage', hub: 'settings', icon: '💾', title: 'حالة المساحة', sub: stMb, allow: isAdmin, action: () => openStorageModal() },
+        { id: 'backup', hub: 'settings', icon: '⬇️', title: 'نسخة احتياطية', sub: 'حفظ JSON', allow: isAdmin, action: () => downloadBackup() },
+        { id: 'restore', hub: 'settings', icon: '⬆️', title: 'استرجاع نسخة', sub: 'رفع JSON', allow: isAdmin, action: () => document.getElementById('restoreFile')?.click() },
+        { id: 'diagnostics', hub: 'settings', icon: '🩺', title: 'التشخيص', sub: 'فحص الأخطاء والبصمة', allow: isAdmin, badge: b.err, action: () => openErrorLogModal() },
+        { id: 'swipe', hub: 'settings', icon: '👆', title: 'اتجاه السحب', sub: swipeTxt, allow: true, action: () => { toggleSwipeReverse(); renderHub('settings'); } },
+        { id: 'change_pass', hub: 'settings', icon: '🔑', title: 'تغيير كلمة السر', allow: true, action: () => openChangePassModal() },
+        { id: 'theme', hub: 'settings', icon: '🌙', title: 'الوضع الليلي', sub: themeTxt, allow: true, action: () => toggleTheme() },
+        { id: 'logout', hub: 'settings', icon: '🚪', title: 'تسجيل الخروج', allow: true, lockVisible: true, danger: true, action: () => doLogout() }
+      ];
+    }
+
+    window.runHubItem = (itemId) => {
+      const it = getHubItemsCatalog().find((x) => x.id === itemId && x.allow);
+      if (it && typeof it.action === 'function') it.action();
+    };
+
+    const HUB_TITLES = {
+      finance: '💰 المالية',
+      project: '🏗️ المشروع',
+      settings: '⚙️ الإعدادات',
+      ui_prefs: '🎛️ تخصيص شاشتي'
+    };
+
+    window.openHub = (hubName, push = true) => {
+      if (hubName === 'finance' && !canAccessErpNow()) { showToast('🔒 غير متاح لحسابك', { error: true }); return; }
+      if (hubName === 'project' && !ReviseCore.isStaff()) { showToast('🔒 غير متاح لحسابك', { error: true }); return; }
+      if (hubName === 'ui_prefs' && currentHubView && currentHubView !== 'ui_prefs') hubPrevView = currentHubView;
+      currentHubView = hubName;
+      currentTab = 'Hub';
+      document.body.classList.remove('erp-hide-fab');
+      ['Home', 'Projects', 'Workers', 'Team', 'Erp'].forEach(t => {
+        document.getElementById('tab' + t)?.classList.add('hidden');
+        document.getElementById('nav' + t)?.classList.remove('active');
+      });
+      document.getElementById('tabHub')?.classList.remove('hidden');
+      const ttl = document.getElementById('hubHeaderTitle');
+      if (ttl) ttl.innerText = HUB_TITLES[hubName] || 'القائمة';
+      renderHub(hubName);
+      if (push) pushNavState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderHub(hubName) {
+      const host = document.getElementById('hubViewHost');
+      if (!host) return;
+      if (hubName === 'ui_prefs') {
+        renderUiPrefsScreen(host);
+        return;
+      }
+      const catalog = getHubItemsCatalog().filter((it) => it.hub === hubName && it.allow);
+      const hiddenSet = new Set(uiPrefs.hiddenScreens || []);
+      const visible = catalog.filter((it) => it.lockVisible || !hiddenSet.has(it.id));
+      const hiddenCount = catalog.length - visible.length;
+
+      let html = `<div class="hub-grid">`;
+      visible.forEach((it) => {
+        const badgeHtml = it.badge > 0 ? `<span class="hub-badge">${it.badge}</span>` : '';
+        const titleColor = it.danger ? 'color:var(--red);' : '';
+        html += `<button type="button" class="hub-card" onclick="runHubItem('${esc(it.id)}')">
+          <div class="hub-card-top">
+            <span class="hub-card-icon">${it.icon}</span>
+            ${badgeHtml}
+          </div>
+          <div>
+            <div class="hub-card-title" style="${titleColor}">${esc(it.title)}</div>
+            ${it.sub ? `<div class="hub-card-sub">${esc(it.sub)}</div>` : ''}
+          </div>
+        </button>`;
+      });
+      html += `</div>`;
+      if (hiddenCount > 0) {
+        html += `<div class="card" style="margin-top:10px; padding:10px 12px; text-align:center;">
+          <small style="color:var(--muted);">يوجد ${hiddenCount} شاشة مخفية من التخصيص (التنبيهات لا تُكتم). </small>
+          <button type="button" class="sm secondary" style="width:auto; margin:4px auto 0;" onclick="openHub('ui_prefs')">🎛️ إظهار / تخصيص</button>
+        </div>`;
+      }
+      host.innerHTML = html;
+    }
+
+    function renderUiPrefsScreen(host) {
+      const catalog = getHubItemsCatalog().filter((it) => it.allow && it.id !== 'ui_prefs' && it.id !== 'logout');
+      const scSet = new Set(uiPrefs.shortcuts || []);
+      const hidSet = new Set(uiPrefs.hiddenScreens || []);
+      const groups = [
+        { key: 'finance', label: '💰 المالية' },
+        { key: 'project', label: '🏗️ المشروع' },
+        { key: 'settings', label: '⚙️ الإعدادات' }
+      ];
+
+      let html = `<div class="card">
+        <div class="between" style="margin-bottom:6px;">
+          <strong style="color:var(--primary); font-size:14.5px;">⚡ اختصارات الرئيسية</strong>
+          <span class="badge">${scSet.size} / ${MAX_SHORTCUTS}</span>
+        </div>
+        <p style="margin:0; font-size:12px; color:var(--muted); line-height:1.6;">
+          اختر حتى <strong>${MAX_SHORTCUTS} اختصارات</strong> لتظهر في أعلى الرئيسية، وأخفِ ما لا تستخدمه من الشاشات الأم.
+          <br><strong style="color:var(--orange);">⚠️ تنبيه: إخفاء أي شاشة لا يكتم تنبيهاتها الذكية أو عداداتها الحمراء في الرئيسية أبداً.</strong>
+        </p>
+      </div>`;
+
+      groups.forEach((g) => {
+        const items = catalog.filter((it) => it.hub === g.key);
+        if (!items.length) return;
+        html += `<div class="card" style="padding:10px 12px;">
+          <strong style="display:block; font-size:13.5px; color:var(--primary); margin-bottom:6px;">${g.label}</strong>`;
+        items.forEach((it) => {
+          const isSc = scSet.has(it.id);
+          const isHid = hidSet.has(it.id);
+          html += `<div class="pref-row">
+            <span>${it.icon} <strong>${esc(it.title)}</strong></span>
+            <div class="pref-actions">
+              <label><input type="checkbox" ${isSc ? 'checked' : ''} onchange="toggleUiPrefShortcut('${esc(it.id)}', this)"><span>اختصار</span></label>
+              ${it.lockVisible ? '' : `<label><input type="checkbox" ${!isHid ? 'checked' : ''} onchange="toggleUiPrefVisibility('${esc(it.id)}', this.checked)"><span>ظاهر</span></label>`}
+            </div>
+          </div>`;
+        });
+        html += `</div>`;
+      });
+
+      html += `<div class="row" style="gap:8px; margin-bottom:14px;">
+        <button type="button" id="btnSaveUiPrefs" onclick="persistUiPrefs(true)" style="flex:1.4;">💾 حفظ ومزامنة التخصيص</button>
+        <button type="button" class="secondary" onclick="resetUiPrefs()" style="flex:1;">↺ افتراضي</button>
+      </div>`;
+      host.innerHTML = html;
+    }
+
+    window.toggleUiPrefShortcut = (id, chk) => {
+      const next = new Set(uiPrefs.shortcuts || []);
+      if (chk.checked) {
+        if (next.size >= MAX_SHORTCUTS) {
+          chk.checked = false;
+          showToast(`الحد الأقصى ${MAX_SHORTCUTS} اختصارات فقط`, { error: true });
+          return;
+        }
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+      uiPrefs.shortcuts = [...next];
+      saveLocalUiPrefs();
+      renderHomeShortcuts();
+      renderUiPrefsScreen(document.getElementById('hubViewHost'));
+    };
+
+    window.toggleUiPrefVisibility = (id, isVisible) => {
+      const next = new Set(uiPrefs.hiddenScreens || []);
+      if (isVisible) next.delete(id);
+      else next.add(id);
+      uiPrefs.hiddenScreens = [...next];
+      saveLocalUiPrefs();
+    };
+
+    window.resetUiPrefs = async () => {
+      uiPrefs = { shortcuts: [], hiddenScreens: [] };
+      saveLocalUiPrefs();
+      renderHomeShortcuts();
+      const host = document.getElementById('hubViewHost');
+      if (host && currentHubView === 'ui_prefs') renderUiPrefsScreen(host);
+      await persistUiPrefs(false);
+      showToast('↺ تمت استعادة الإعداد الافتراضي');
+    };
+
+    window.persistUiPrefs = async (showNotice = true) => {
+      saveLocalUiPrefs();
+      renderHomeShortcuts();
+      if (!currentUser) return;
+      if (isMaintenanceLockedForNonFounder()) {
+        if (showNotice) showToast(MAINT_OFFLINE_MSG, { error: true });
+        return;
+      }
+      const schemaVer = (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1;
+      try {
+        await setDoc(doc(db, 'uiPrefs', currentUser.uid), {
+          shortcuts: (uiPrefs.shortcuts || []).slice(0, MAX_SHORTCUTS),
+          hiddenScreens: uiPrefs.hiddenScreens || [],
+          updatedAt: serverTimestamp(),
+          schemaVer
+        });
+        if (showNotice) showToast('✅ تم حفظ ومزامنة تخصيص شاشتك');
+      } catch (e) {
+        if (isMaintenanceDeniedError(e)) {
+          if (showNotice) showToast(MAINT_OFFLINE_MSG, { error: true });
+        } else {
+          if (showNotice) showToast('تم الحفظ محلياً — ' + friendlyError(e), { error: true });
+        }
+      }
+    };
+
+    function renderHomeShortcuts() {
+      const bar = document.getElementById('homeShortcutsBar');
+      if (!bar) return;
+      const scIds = (uiPrefs.shortcuts || []).slice(0, MAX_SHORTCUTS);
+      if (!scIds.length || !currentUser) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const allowed = new Map(getHubItemsCatalog().filter((it) => it.allow).map((it) => [it.id, it]));
+      const items = scIds.map((id) => allowed.get(id)).filter(Boolean);
+      if (!items.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      bar.innerHTML = items.map((it) => `<button type="button" class="shortcut-pill" onclick="runHubItem('${esc(it.id)}')">${it.icon} <span>${esc(it.title)}</span>${it.badge > 0 ? ` <span class="hub-badge">${it.badge}</span>` : ''}</button>`).join('');
+      bar.classList.remove('hidden');
+    }
+
+    function renderHomeKpis() {
+      const grid = document.getElementById('homeKpiGrid');
+      if (!grid) return;
+      if (userRole !== 'admin') {
+        grid.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+      let cashSum = null, bankSum = null, cashCount = 0, bankCount = 0;
+      if (erpFinanceMod && typeof erpFinanceMod.getBankAccounts === 'function' && typeof erpFinanceMod.calcBankBalance === 'function') {
+        cashSum = 0; bankSum = 0;
+        erpFinanceMod.getBankAccounts().forEach((acc) => {
+          const bal = Number(erpFinanceMod.calcBankBalance(acc).balance || 0);
+          if (acc.type === 'bank') { bankSum = round2(bankSum + bal); bankCount += 1; }
+          else { cashSum = round2(cashSum + bal); cashCount += 1; }
+        });
+      }
+      let stCount = null, stTotal = null;
+      if (erpContractsMod && typeof erpContractsMod.getAllStatements === 'function') {
+        const stList = erpContractsMod.getAllStatements() || [];
+        stCount = stList.length;
+        stTotal = round2(stList.reduce((s, x) => s + Number(x.netAmount ?? x.grossAmount ?? 0), 0));
+      }
+      let chkAlerts = null;
+      if (erpFinanceMod && typeof erpFinanceMod.getUpcomingChecksAlerts === 'function') {
+        chkAlerts = (erpFinanceMod.getUpcomingChecksAlerts() || []).length;
+      }
+
+      const fmtVal = (v) => v === null ? '—' : `${v.toLocaleString()} ج`;
+      const cashCol = cashSum === null ? 'var(--muted)' : (cashSum >= 0 ? 'var(--green)' : 'var(--red)');
+      const bankCol = bankSum === null ? 'var(--muted)' : (bankSum >= 0 ? 'var(--primary)' : 'var(--red)');
+      const chkCol = chkAlerts === null ? 'var(--muted)' : (chkAlerts > 0 ? 'var(--red)' : 'var(--green)');
+
+      grid.innerHTML = `
+        <button type="button" class="home-kpi-card" onclick="openErpView('treasury')">
+          <small>💵 خزينة</small>
+          <strong style="color:${cashCol};">${fmtVal(cashSum)}</strong>
+          <span>${cashSum === null ? 'جاري التحميل' : `${cashCount} خزينة نشطة`}</span>
+        </button>
+        <button type="button" class="home-kpi-card" onclick="openErpView('treasury')">
+          <small>🏦 بنوك</small>
+          <strong style="color:${bankCol};">${fmtVal(bankSum)}</strong>
+          <span>${bankSum === null ? 'جاري التحميل' : `${bankCount} حساب بنكي`}</span>
+        </button>
+        <button type="button" class="home-kpi-card" onclick="openErpView('statements')">
+          <small>🧾 مستخلصات</small>
+          <strong>${stCount === null ? '—' : `${stCount} مستخلص`}</strong>
+          <span>${stTotal === null ? 'جاري التحميل' : `${stTotal.toLocaleString()} ج`}</span>
+        </button>
+        <button type="button" class="home-kpi-card" onclick="openErpView('checks')">
+          <small>🧾 شيكات</small>
+          <strong style="color:${chkCol};">${chkAlerts === null ? '—' : `${chkAlerts} مستحق قريب`}</strong>
+          <span>اضغط لفتح الشيكات</span>
+        </button>`;
+      grid.classList.remove('hidden');
     }
 
     function applyMaintenanceUI() {
@@ -2492,6 +2987,20 @@
       }, (err) => {
         if (err?.code !== 'permission-denied') console.warn("Maintenance listener:", err?.message || err);
       }));
+
+      // مزامنة تخصيص الشاشة (uiPrefs/{uid}) لحظياً مع نسخة محلية أوفلاين
+      if (currentUser?.uid) {
+        unsubs.push(onSnapshot(doc(db, "uiPrefs", currentUser.uid), (snap) => {
+          if (snap.exists()) {
+            uiPrefs = normalizeUiPrefs(snap.data());
+            saveLocalUiPrefs();
+            renderHomeShortcuts();
+            if (currentTab === 'Hub' && currentHubView) renderHub(currentHubView);
+          }
+        }, (err) => {
+          if (err?.code !== 'permission-denied') console.warn("uiPrefs listener:", err?.message || err);
+        }));
+      }
 
       if (isFounderUser) {
         unsubs.push(onSnapshot(collection(db, "private_ledger"), (snap) => {
@@ -3273,6 +3782,7 @@
               <strong style="color:#34d399;">${teamCust.toLocaleString()} ج</strong>
             </div>
           </div>`;
+        renderHomeKpis();
       } else if (userRole === 'engineer' || userRole === 'accountant') {
         const st = computePersonAccount(currentUser?.uid);
         const showCust = myPerms.canSeeCustody !== false;
@@ -3624,8 +4134,22 @@
       return b ? { bankAccountId: b.id, bankAccountName: b.name } : {};
     }
 
+    function syncTxQuickCatBar() {
+      const c = document.getElementById('txCategory')?.value || 'general';
+      document.querySelectorAll('#txQuickCatBar .quick-cat-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.qcat === c);
+      });
+    }
+    window.selectTxQuickCat = (cat) => {
+      const sel = document.getElementById('txCategory');
+      if (!sel) return;
+      sel.value = cat;
+      window.onTxCategoryChange();
+    };
+
     window.onTxCategoryChange = () => {
       const c = document.getElementById('txCategory').value;
+      syncTxQuickCatBar();
       document.getElementById('calcBox').classList.toggle('hidden', c !== 'daily' && c !== 'meters');
       const isDueCat = (c === 'daily' || c === 'overtime' || c === 'meters' || c === 'lump_sum');
       document.getElementById('paidNowRow').classList.toggle('hidden', !(isDueCat && !editingTxId && userRole === 'admin'));
@@ -5857,12 +6381,14 @@
       currentTab = tab;
       document.body.classList.remove('erp-hide-fab');
       document.getElementById('tabErp').classList.add('hidden');
+      document.getElementById('tabHub')?.classList.add('hidden');
       ['Home', 'Projects', 'Workers', 'Team'].forEach(t => {
         document.getElementById('tab' + t).classList.toggle('hidden', t !== tab);
         const nb = document.getElementById('nav' + t);
         if (nb) nb.classList.toggle('active', t === tab);
       });
       if (tab === 'Projects') setProjLevel(1);
+      if (tab === 'Home') { renderHomeShortcuts(); renderHomeKpis(); }
       if (push && tab !== 'Home') pushNavState();
     };
 
@@ -5887,7 +6413,7 @@
       const hasHorizScrollParent = (el) => {
         let node = el;
         while (node && node !== document.body) {
-          if (node.matches && node.matches('input, textarea, select, [data-no-swipe], .fav-strip, .erp-subtabs, .erp-tblwrap, .cg-bar')) return true;
+          if (node.matches && node.matches('input, textarea, select, [data-no-swipe], .fav-strip, .erp-subtabs, .erp-tblwrap, .cg-bar, .quick-cat-bar, .shortcuts-strip')) return true;
           if (node.scrollWidth > node.clientWidth + 6) {
             const ov = getComputedStyle(node).overflowX;
             if (ov === 'auto' || ov === 'scroll') return true;
