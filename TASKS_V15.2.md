@@ -1,0 +1,7 @@
+# TASKS_V15.2.md — Revise v15.2 Plan (Branch: dev-v15.2)
+- [ ] Task 1: Create erp-schema.js (all collections + site_inventory + uiPrefs + settings/maintenance + founderOnly stubs personal_categories/personal_tx + normalizeRecord + schemaVer), add mandatory STOP AI header to core files, and implement 3-way Balance Fingerprint with per-project dataHash.
+- [ ] Task 2: Two-layer Maintenance Lock (settings/maintenance Founder-only UI overlay + firestore.rules write block + offline rejection notice) & consolidated repo firestore.rules update.
+- [ ] Task 3: UI consolidation (3 parent screens + compact Home with Manager Radar & 4 KPI cards + preserve bottom bar, +, swipe, top bar), offline Cairo font (UI + PDF), and synced uiPrefs customization screen (6 shortcuts + hide/show screens without muting alerts).
+- [ ] Task 4: Site Inventory (site_inventory: quantities/units only, zero prices, optional non-duplicating link) & Photo Manager ZIP (zero-read index, max 50/batch, delete from receipts only, block pending/guarantees).
+- [ ] Task 5: Auto-Backup (IndexedDB + Google Drive via Founder-only Firestore settings & credential-free drive-backup.gs template) + Exact Sync (SHA-256, empty guard, diff preview, pre-restore snapshot).
+- [ ] Task 6: Archived project balance freeze (Founder unlock: dated-today prior_project_adjustments path + full audit unlock with re-freeze banner), final node --check, bump APP_VER to 15.2 and sw.js cache.
