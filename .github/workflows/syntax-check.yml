@@ -1,0 +1,95 @@
+name: Syntax Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  check-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Syntax Validation
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const { execSync } = require("child_process");
+
+          let hasError = false;
+
+          function walk(dir) {
+            const list = fs.readdirSync(dir);
+            list.forEach(file => {
+              const filePath = path.join(dir, file);
+              const stat = fs.statSync(filePath);
+              if (stat.isDirectory()) {
+                if (file !== "node_modules" && file !== ".git") {
+                  walk(filePath);
+                }
+              } else {
+                const ext = path.extname(filePath);
+                if (ext === ".json") {
+                  try {
+                    const content = fs.readFileSync(filePath, "utf8");
+                    JSON.parse(content);
+                    console.log(`[PASS] JSON: ${filePath}`);
+                  } catch (err) {
+                    console.error(`[FAIL] JSON Error in ${filePath}: ${err.message}`);
+                    hasError = true;
+                  }
+                } else if (ext === ".js") {
+                  try {
+                    execSync(`node --check "${filePath}"`, { stdio: "inherit" });
+                    console.log(`[PASS] JS: ${filePath}`);
+                  } catch (err) {
+                    console.error(`[FAIL] JS Syntax Error in ${filePath}`);
+                    hasError = true;
+                  }
+                } else if (ext === ".html") {
+                  try {
+                    const htmlContent = fs.readFileSync(filePath, "utf8");
+                    const scriptRegex = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+                    let match;
+                    let index = 0;
+                    while ((match = scriptRegex.exec(htmlContent)) !== null) {
+                      const scriptCode = match[1];
+                      if (scriptCode.trim()) {
+                        const tmpFile = `temp_script_${Date.now()}_${index++}.js`;
+                        fs.writeFileSync(tmpFile, scriptCode, "utf8");
+                        try {
+                          execSync(`node --check "${tmpFile}"`, { stdio: "inherit" });
+                          console.log(`[PASS] HTML Script in ${filePath} (block ${index})`);
+                        } catch (err) {
+                          console.error(`[FAIL] HTML Script Syntax Error in ${filePath} (block ${index})`);
+                          hasError = true;
+                        } finally {
+                          if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+                        }
+                      }
+                    }
+                  } catch (err) {
+                    console.error(`[FAIL] Error processing HTML ${filePath}: ${err.message}`);
+                    hasError = true;
+                  }
+                }
+              }
+            });
+          }
+
+          walk(".");
+          if (hasError) {
+            console.error("\nSyntax check failed with errors.");
+            process.exit(1);
+          } else {
+            console.log("\nAll syntax checks passed successfully!");
+          }
+          '
