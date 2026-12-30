@@ -229,25 +229,25 @@ export const COLLECTIONS = Object.freeze({
   personal_categories: {
     legacy: false,
     founderOnly: true,
-    stub: true,
     scope: 'founder_scope',
     ledgerGroup: 'private_ledgers',
     isolatedFromCompany: true,
     defaults: {
       name: '',
       kind: 'expense',
+      icon: '📌',
       archived: false
     }
   },
   personal_tx: {
     legacy: false,
     founderOnly: true,
-    stub: true,
     scope: 'founder_scope',
     ledgerGroup: 'private_ledgers',
     isolatedFromCompany: true,
     defaults: {
       categoryId: '',
+      categoryName: '',
       type: 'out',
       amount: 0,
       txDate: '',
