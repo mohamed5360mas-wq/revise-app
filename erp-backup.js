@@ -331,8 +331,8 @@ function readCollectionsFromMemory(includeFounderOnly) {
     uiPrefs: core?.getMyUiPrefsDoc ? [core.getMyUiPrefsDoc()].filter(Boolean) : [],
     ...(includeFounderOnly ? {
       private_ledger: core?.getPrivateTxs?.() || [],
-      personal_categories: [],
-      personal_tx: []
+      personal_categories: window.ReviseErpPrivate?.getBackupData?.()?.personalCategories || [],
+      personal_tx: window.ReviseErpPrivate?.getBackupData?.()?.personalTx || []
     } : {})
   };
 
