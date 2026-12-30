@@ -99,7 +99,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly([
                'nameAr','nameEn','addressAr','addressEn','phone','email',
                'logo','stamp','signature','showStamp','showSignature',
-               'workStart','workEnd','graceMinutes','updatedAt','schemaVer'])
+               'workStart','workEnd','graceMinutes','waTemplates','invoiceFooter','updatedAt','schemaVer'])
         ) || (
           docId == 'maintenance'
           && isFounder()
