@@ -709,6 +709,7 @@
       <div class="row" style="margin-top:8px;">
         <button onclick="runReport('csv')" class="green" style="flex:1;">📊 Excel</button>
         <button onclick="runReport('wa')" class="secondary" style="flex:1;">💬 واتساب</button>
+        <button onclick="runReport('copy')" class="secondary" style="flex:1;">📋 نسخ النص</button>
       </div>
     </div>
   </div>
@@ -1790,15 +1791,16 @@
       site_inventory: '📦 مخزون الموقع (كميات فقط)',
       photo_manager: '🗂️ مدير الصور والأرشفة (ZIP)',
       backup_manager: '💾 النسخ التلقائي وExact Sync',
-      personal_accounts: '💼 الحسابات الشخصية'
+      personal_accounts: '💼 الحسابات الشخصية',
+      wa_templates: '💬 قوالب رسائل واتساب'
     };
 
     const FOUNDER_ONLY_ERP_VIEWS = ['personal_accounts'];
-    const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment', 'photo_manager', 'backup_manager'];
+    const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment', 'photo_manager', 'backup_manager', 'wa_templates'];
     const ERP_CONTRACT_VIEWS = ['contracts', 'statements', 'clients', 'guarantees'];
     const ERP_FINANCE_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'suppliers', 'subcontractors', 'taxes'];
     const ERP_TENDERS_VIEWS = ['tenders', 'equipment'];
-    const ERP_TOOLS_VIEWS = ['site_inventory', 'photo_manager'];
+    const ERP_TOOLS_VIEWS = ['site_inventory', 'photo_manager', 'wa_templates'];
     const ERP_BACKUP_VIEWS = ['backup_manager'];
     const ERP_PRIVATE_VIEWS = ['personal_accounts'];
 
@@ -1846,9 +1848,116 @@
       },
       getBalanceFingerprint: () => computeBalanceFingerprint(),
       isMaintenanceLocked: () => Boolean(maintenanceState?.enabled),
-      isMaintenanceLockedForNonFounder: () => isMaintenanceLockedForNonFounder()
+      isMaintenanceLockedForNonFounder: () => isMaintenanceLockedForNonFounder(),
+      DEFAULT_WA_TEMPLATES: () => DEFAULT_WA_TEMPLATES,
+      getWaTemplates: () => getWaTemplates(),
+      formatWaPhone: (p) => formatWaPhone(p),
+      renderWaTemplate: (k, v) => renderWaTemplate(k, v),
+      copyPlainText: (t, m) => copyPlainText(t, m),
+      openWaPreview: (t, msg, ph) => openWaPreview(t, msg, ph),
+      exportCsvFile: (fn, h, r) => exportCsvFile(fn, h, r)
     };
     window.ReviseCore = ReviseCore;
+
+    const DEFAULT_WA_TEMPLATES = Object.freeze({
+      statement: '*{{company}}*\n{{title}}\nالتاريخ: {{date}}\nإجمالي له: {{totalIn}}\nإجمالي عليه: {{totalOut}}\nالرصيد ({{side}}): *{{balance}}*\n({{tafqeet}}){{extra}}',
+      statement_cert: '*{{company}}* (هاتف: {{phone}})\nإشعار مستخلص رقم *#{{no}}* — {{status}}\nالمشروع: *{{project}}*\nالسادة: {{party}}\nالتاريخ: {{date}}\nإجمالي الأعمال التراكمي: {{gross}}\nصافي المستحق في المستخلص: *{{due}}*\n({{tafqeet}})',
+      supplier: '*{{company}}*\nكشف حساب مورد: *{{party}}*\nالتاريخ: {{date}}\nصافي المشتريات: {{total}}\nالمسدد فعلياً: {{paid}}\nالمتبقي المستحق: *{{balance}}*',
+      subcontractor: '*{{company}}*\nكشف حساب مقاول باطن: *{{party}}*\nالمشروع: {{project}}\nالتاريخ: {{date}}\nإجمالي المنفّذ: {{total}}\nالدفعات المصروفة: {{paid}}\nصافي المستحق الآن: *{{balance}}*',
+      check: '*{{company}}*\nتذكير استحقاق شيك *#{{checkNo}}*\nالطرف: *{{party}}*\nالقيمة: *{{amount}}*\nتاريخ الاستحقاق: {{dueDate}}\nالنوع: {{direction}}',
+      material_request: '*{{company}}*\nطلب توريد خامات للموقع: *{{project}}*\nالتاريخ: {{date}}\nالأصناف المطلوبة:\n{{items}}'
+    });
+
+    function getWaTemplates() {
+      const custom = (companySettings && companySettings.waTemplates && typeof companySettings.waTemplates === 'object') ? companySettings.waTemplates : {};
+      return { ...DEFAULT_WA_TEMPLATES, ...custom };
+    }
+
+    function formatWaPhone(phone) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('01') && digits.length === 11) digits = '2' + digits;
+      return digits;
+    }
+
+    function renderWaTemplate(key, vars = {}) {
+      const tpl = getWaTemplates()[key] || DEFAULT_WA_TEMPLATES[key] || '';
+      const merged = {
+        company: companySettings.nameAr || 'شركة ريفايس للمقاولات',
+        phone: companySettings.phone || '',
+        date: getLocalDateStr(),
+        ...vars
+      };
+      return String(tpl).replace(/\{\{(\w+)\}\}/g, (_, k) => String(merged[k] ?? ''));
+    }
+
+    async function copyPlainText(text, successMsg = '📋 تم نسخ النص بنجاح') {
+      const str = String(text || '');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(str);
+          showToast(successMsg);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(successMsg);
+        return true;
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي — انسخ النص يدوياً', { error: true });
+        return false;
+      }
+    }
+
+    function openWaPreview(title, text, phone = '') {
+      const modal = document.getElementById('erpSheetModal');
+      const tEl = document.getElementById('erpSheetTitle');
+      const bEl = document.getElementById('erpSheetBody');
+      if (!modal || !tEl || !bEl) return;
+      const waPhone = formatWaPhone(phone);
+      tEl.innerText = title || '💬 معاينة وإرسال واتساب';
+      bEl.innerHTML = `
+        <div class="erp-field"><label>رقم الهاتف (اختياري — يُنسّق تلقائياً 201...)</label>
+          <input type="tel" id="waPrevPhone" value="${esc(phone || '')}" placeholder="01xxxxxxxxx">
+        </div>
+        <div class="erp-field"><label>نص الرسالة (قابل للتعديل قبل الإرسال أو النسخ)</label>
+          <textarea id="waPrevText" rows="7" style="font-size:13px;line-height:1.6;">${esc(text || '')}</textarea>
+        </div>
+        <div class="row" style="margin-top:12px;gap:8px;">
+          <button type="button" id="btnWaPrevSend" class="green" style="flex:1.3;">💬 إرسال واتساب</button>
+          <button type="button" id="btnWaPrevCopy" class="gold" style="flex:1;">📋 نسخ النص</button>
+        </div>`;
+      document.getElementById('btnWaPrevSend').onclick = () => {
+        const msg = document.getElementById('waPrevText')?.value || '';
+        const ph = formatWaPhone(document.getElementById('waPrevPhone')?.value || waPhone);
+        const url = ph ? `https://wa.me/${ph}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank', 'noopener');
+      };
+      document.getElementById('btnWaPrevCopy').onclick = () => {
+        copyPlainText(document.getElementById('waPrevText')?.value || '');
+      };
+      modal.classList.remove('hidden');
+      pushNavState();
+    }
+
+    function exportCsvFile(filename, headers, rows) {
+      const escCell = (v) => `"${String(v ?? '').split('"').join('""')}"`;
+      const lines = [headers.map(escCell).join(',')];
+      (rows || []).forEach((r) => lines.push((r || []).map(escCell).join(',')));
+      const csv = '\uFEFF' + lines.join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = String(filename || `revise-${getLocalDateStr()}.csv`);
+      a.click();
+      setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
+      showToast(`📊 تم تصدير ${rows.length} صف إلى Excel/CSV`);
+    }
 
     async function ensureErpModulesLoaded() {
       const isStaff = ReviseCore.isStaff();
@@ -2467,6 +2576,7 @@
         // ⚙️ الإعدادات
         { id: 'ui_prefs', hub: 'settings', icon: '🎛️', title: 'تخصيص شاشتي', sub: 'اختصارات وإظهار', allow: true, lockVisible: true, action: () => openHub('ui_prefs') },
         { id: 'company_settings', hub: 'settings', icon: '🏢', title: 'بيانات الشركة', sub: 'ترويسة PDF', allow: isAdmin, action: () => openSettingsModal() },
+        { id: 'wa_templates', hub: 'settings', icon: '💬', title: 'قوالب واتساب', sub: 'تخصيص رسائل العملاء والفريق', allow: isAdmin, action: () => openErpView('wa_templates') },
         { id: 'maintenance', hub: 'settings', icon: '🛠️', title: 'وضع الصيانة', sub: maintTxt, allow: isFounderUser, action: () => openMaintenanceModal() },
         { id: 'private_ledger', hub: 'settings', icon: '🔒', title: 'الحساب السري', sub: 'للمؤسس فقط', allow: isFounderUser, action: () => openPrivateModal() },
         { id: 'personal_accounts', hub: 'settings', icon: '💼', title: 'الحسابات الشخصية', sub: 'معزولة عن الشركة', allow: isFounderUser, action: () => openErpView('personal_accounts') },
@@ -5834,11 +5944,26 @@
         return;
       }
 
-      if (format === 'wa') {
+      if (format === 'wa' || format === 'copy') {
         const forgiveWaLine = (reportScope === 'worker' && forgivenCount > 0)
           ? `\n🤝 إجمالي العفو الرسمي خلال الفترة: ${forgivenTotal.toLocaleString()} ج (${forgivenCount} مرة)` : '';
-        const txt = `${companySettings.nameAr || 'Revise'}\n${title}\nله: ${totalIn.toLocaleString()} ج\nعليه: ${totalOut.toLocaleString()} ج\nالرصيد (${net >= 0 ? 'له' : 'عليه'}): ${Math.abs(net).toLocaleString()} ج\n(${tafqeet(net)})${forgiveWaLine}`;
-        window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+        const txt = renderWaTemplate('statement', {
+          title,
+          date: todayStr,
+          totalIn: `${totalIn.toLocaleString()} ج`,
+          totalOut: `${totalOut.toLocaleString()} ج`,
+          side: net >= 0 ? 'له' : 'عليه',
+          balance: `${Math.abs(net).toLocaleString()} ج`,
+          tafqeet: tafqeet(net),
+          extra: forgiveWaLine
+        });
+        if (format === 'copy') {
+          await copyPlainText(txt, '📋 تم نسخ ملخص كشف الحساب');
+          return;
+        }
+        const wPhone = reportScope === 'worker' ? (usersList.find(u => u.id === document.getElementById('workerSelect').value)?.phone || '') : '';
+        closeModal('reportModal');
+        openWaPreview('💬 إرسال كشف الحساب عبر واتساب', txt, wPhone);
         return;
       }
 
@@ -6077,8 +6202,11 @@
           workStart: document.getElementById('setWorkStart').value || '09:00',
           workEnd: document.getElementById('setWorkEnd').value || '17:00',
           graceMinutes: Math.max(0, parseInt(document.getElementById('setGraceMin').value || '15', 10) || 0),
+          ...(companySettings.waTemplates ? { waTemplates: companySettings.waTemplates } : {}),
+          ...(companySettings.invoiceFooter !== undefined ? { invoiceFooter: companySettings.invoiceFooter } : {}),
+          schemaVer: (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1,
           updatedAt: serverTimestamp()
-        });
+        }, { merge: true });
         closeModal('settingsModal'); showToast('✅ تم حفظ بيانات الشركة');
       });
     };

@@ -406,7 +406,11 @@ function renderSiteInventoryScreen(opts = {}) {
           <strong style="color:var(--primary); font-size:14.5px;">📦 مخزون الموقع (كميات فقط)</strong>
           <div style="font-size:11px; color:var(--muted);">بدون أي أسعار أو تكاليف — لا يؤثر على أرباح أو مصروفات المشاريع.</div>
         </div>
-        ${canAddInv ? `<button type="button" class="sm green" data-etool-act="openAddInv" data-pid="${core.esc(activePid === '__all__' ? '' : activePid)}">+ إضافة صنف</button>` : ''}
+        <div class="row" style="gap:5px;">
+          <button type="button" class="sm secondary" data-etool-act="invExportCsv">📊 Excel</button>
+          <button type="button" class="sm secondary" data-etool-act="invWaReq">💬 طلب خامات</button>
+          ${canAddInv ? `<button type="button" class="sm green" data-etool-act="openAddInv" data-pid="${core.esc(activePid === '__all__' ? '' : activePid)}">+ إضافة صنف</button>` : ''}
+        </div>
       </div>
       <div class="row" style="gap:8px; align-items:center;">
         <select id="etInvProjSel" data-etool-change="invProj" style="flex:1; margin:0;">${projOpts}</select>
@@ -715,9 +719,45 @@ async function deleteSelectedReceipts() {
   }
 }
 
+function renderWaTemplatesScreen() {
+  if (!core?.isAdmin?.()) {
+    return '<div class="card"><p style="color:var(--red); text-align:center;">🔒 تعديل قوالب واتساب للمدير فقط.</p></div>';
+  }
+  const tpls = core.getWaTemplates ? core.getWaTemplates() : {};
+  const meta = [
+    { key: 'statement', title: '📒 كشف حساب عام / فريق / فرع', vars: '{{company}} {{title}} {{date}} {{totalIn}} {{totalOut}} {{side}} {{balance}} {{tafqeet}} {{extra}}' },
+    { key: 'statement_cert', title: '🧾 إشعار مستخلص للعميل', vars: '{{company}} {{phone}} {{no}} {{status}} {{project}} {{party}} {{date}} {{gross}} {{due}} {{tafqeet}}' },
+    { key: 'supplier', title: '🏪 كشف حساب مورد', vars: '{{company}} {{party}} {{date}} {{total}} {{paid}} {{balance}}' },
+    { key: 'subcontractor', title: '👷 كشف حساب مقاول باطن', vars: '{{company}} {{party}} {{project}} {{date}} {{total}} {{paid}} {{balance}}' },
+    { key: 'check', title: '🧾 تذكير استحقاق شيك', vars: '{{company}} {{checkNo}} {{party}} {{amount}} {{dueDate}} {{direction}}' },
+    { key: 'material_request', title: '📦 طلب توريد خامات للموقع', vars: '{{company}} {{project}} {{date}} {{items}}' }
+  ];
+  return `<div class="erp-shell">
+    <div class="card" style="padding:12px;">
+      <div class="between" style="margin-bottom:6px; gap:6px; flex-wrap:wrap;">
+        <strong style="color:var(--primary); font-size:15px;">💬 قوالب رسائل واتساب المخصصة</strong>
+        <button type="button" class="sm secondary" data-etool-act="resetWaTpls">↺ استعادة الافتراضي</button>
+      </div>
+      <p style="margin:0 0 10px; font-size:11.5px; color:var(--muted); line-height:1.6;">
+        عدّل صياغة الرسائل التي تُرسلها للعملاء والموردين والمقاولين والمهندسين، مع تنسيق تلقائي لأرقام مصر (<code>01</code> → <code>201</code>) وزر نسخ النص.
+      </p>
+      <form data-etool-form="saveWaTpls">
+        ${meta.map((m) => `
+          <div class="erp-field" style="margin-bottom:10px;">
+            <label>${m.title}</label>
+            <textarea name="wa_${m.key}" rows="4" style="font-size:12px; line-height:1.55;">${core.esc(tpls[m.key] || '')}</textarea>
+            <small style="display:block; color:var(--muted); font-size:10.5px; margin-top:2px; direction:ltr; text-align:right;">المتغيرات: ${core.esc(m.vars)}</small>
+          </div>`).join('')}
+        <button type="submit" class="green" style="margin-top:8px;">💾 حفظ قوالب واتساب</button>
+      </form>
+    </div>
+  </div>`;
+}
+
 export function renderView(viewName, opts = {}) {
   if (viewName === 'site_inventory') return renderSiteInventoryScreen(opts);
   if (viewName === 'photo_manager') return renderPhotoManagerScreen(opts);
+  if (viewName === 'wa_templates') return renderWaTemplatesScreen();
   return '<div class="card"><p style="color:var(--muted); text-align:center;">شاشة غير معروفة</p></div>';
 }
 
@@ -773,6 +813,35 @@ function bindEvents() {
       await downloadSelectedZip();
     } else if (act === 'pmDeleteSelected') {
       await deleteSelectedReceipts();
+    } else if (act === 'invExportCsv') {
+      const activePid = invProjFilter || '__all__';
+      const rows = invList
+        .filter((it) => activePid === '__all__' || it.projectId === activePid)
+        .map((it) => [getProjectName(it.projectId), it.itemName || '', it.unit || '', Number(it.qty || 0), Number(it.minQty || 0), it.note || '']);
+      if (!rows.length) { core.showToast('لا توجد أصناف للتصدير', { error: true }); return; }
+      core.exportCsvFile(`site-inventory-${core.getLocalDateStr()}.csv`, ['المشروع', 'الخامة / الصنف', 'الوحدة', 'الرصيد الحالي', 'الحد الأدنى', 'ملاحظات'], rows);
+    } else if (act === 'invWaReq') {
+      const activePid = invProjFilter || '__all__';
+      const scoped = invList.filter((it) => activePid === '__all__' || it.projectId === activePid);
+      const low = scoped.filter((it) => Number(it.minQty || 0) > 0 && Number(it.qty || 0) <= Number(it.minQty || 0));
+      const target = low.length ? low : scoped;
+      if (!target.length) { core.showToast('لا توجد أصناف مسجلة لإعداد طلب خامات', { error: true }); return; }
+      const projLabel = activePid === '__all__' ? 'جميع المواقع' : getProjectName(activePid);
+      const itemsTxt = target.map((it, i) => `${i + 1}. ${it.itemName} (المتاح: ${Number(it.qty || 0)} ${it.unit}${Number(it.minQty || 0) > 0 ? ' / حد الطلب: ' + it.minQty : ''})`).join('\n');
+      const msg = core.renderWaTemplate('material_request', { project: projLabel, items: itemsTxt });
+      core.openWaPreview('💬 طلب توريد خامات للموقع', msg, '');
+    } else if (act === 'resetWaTpls') {
+      if (!core.isAdmin() || isMaintBlocked()) return;
+      if (!confirm('استعادة جميع قوالب واتساب إلى الصياغة الافتراضية؟')) return;
+      try {
+        const { doc, setDoc, serverTimestamp } = core.fs;
+        const defs = core.DEFAULT_WA_TEMPLATES ? { ...core.DEFAULT_WA_TEMPLATES() } : {};
+        await setDoc(doc(core.db, 'settings', 'company'), { waTemplates: defs, updatedAt: serverTimestamp(), schemaVer: getSchemaVer() }, { merge: true });
+        core.showToast('↺ تمت استعادة القوالب الافتراضية');
+        core.refreshErpView();
+      } catch (err) {
+        core.showToast(core.friendlyError(err), { error: true });
+      }
     }
   });
 
@@ -905,6 +974,14 @@ function bindEvents() {
         await b.commit();
         core.closeModal('erpSheetModal');
         core.showToast('✅ تم حفظ بيانات الصنف');
+      } else if (fKind === 'saveWaTpls') {
+        if (!core.isAdmin()) throw new Error('للمدير فقط');
+        const keys = ['statement', 'statement_cert', 'supplier', 'subcontractor', 'check', 'material_request'];
+        const waTemplates = {};
+        keys.forEach((k) => { waTemplates[k] = String(fd.get('wa_' + k) || '').trim().slice(0, 1200); });
+        const { setDoc } = core.fs;
+        await setDoc(doc(core.db, 'settings', 'company'), { waTemplates, updatedAt: serverTimestamp(), schemaVer: getSchemaVer() }, { merge: true });
+        core.showToast('✅ تم حفظ قوالب واتساب بنجاح');
       }
     });
   });
