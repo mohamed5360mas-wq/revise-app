@@ -920,7 +920,10 @@ function renderStatementsScreen() {
     <div class="card" style="padding:12px;">
       <div class="between" style="margin-bottom:6px;">
         <strong style="color:var(--primary);">🧾 المستخلصات للعملاء</strong>
-        <button type="button" class="sm gold" data-ec-modal="newStmt" data-pid="${core.esc(pid)}">+ مستخلص جديد</button>
+        <div class="row" style="gap:5px;">
+          <button type="button" class="sm secondary" data-ec-stmtcsv="${core.esc(pid)}">📊 Excel</button>
+          <button type="button" class="sm gold" data-ec-modal="newStmt" data-pid="${core.esc(pid)}">+ مستخلص جديد</button>
+        </div>
       </div>
       <select data-ec-action="selectStmtProj">
         ${allProjs.map((p) => `<option value="${core.esc(p.id)}" ${p.id === pid ? 'selected' : ''}>${core.esc(p.name)}</option>`).join('')}
@@ -1024,6 +1027,7 @@ function renderProjectStatementsCard(pid) {
       ${(!locked && core.isAdmin()) ? `<button type="button" class="sm green" data-ec-lockstmt="${core.esc(activeSt.id)}" data-pid="${core.esc(pid)}">🔒 توثيق المستخلص</button>` : ''}
       ${(locked && isLatest && core.isAdmin()) ? `<button type="button" class="sm secondary" data-ec-unlockstmt="${core.esc(activeSt.id)}" data-pid="${core.esc(pid)}">🔓 فك التوثيق</button>` : ''}
       <button type="button" class="sm" style="background:var(--primary); color:#fff;" data-ec-modal="pdfStmt" data-pid="${core.esc(pid)}" data-bid="${core.esc(activeSt.id)}">📄 مشاركة PDF</button>
+      <button type="button" class="sm green" data-ec-stmtwa="${core.esc(activeSt.id)}" data-pid="${core.esc(pid)}">💬 واتساب</button>
       <button type="button" class="sm secondary" data-ec-modal="newStmt" data-pid="${core.esc(pid)}">+ جديد</button>
       ${core.isAdmin() ? `<button type="button" class="sm red" data-ec-delstmt="${core.esc(activeSt.id)}" data-pid="${core.esc(pid)}">حذف</button>` : ''}
     </div>
@@ -1920,6 +1924,40 @@ function bindEvents() {
 
     const addDed = e.target.closest('[data-ec-addded]');
     if (addDed) { addExtraDedRow(addDed.dataset.ecAddded); return; }
+
+    const stmtWa = e.target.closest('[data-ec-stmtwa]');
+    if (stmtWa) {
+      const pid = stmtWa.dataset.pid;
+      const st = statementsList.find((x) => x.id === stmtWa.dataset.ecStmtwa);
+      if (!st) return;
+      const c = getContract(pid);
+      const d = calcStatementDue(pid, st);
+      const msg = core.renderWaTemplate('statement_cert', {
+        no: st.no,
+        status: isStatementLocked(st) ? 'موثّق رسمياً' : 'مسودة للمراجعة',
+        project: projNameById(pid),
+        party: c.client || 'العميل',
+        date: st.date || core.getLocalDateStr(),
+        gross: fmtMoneyPlain(d.gross),
+        due: fmtMoneyPlain(d.dueNow),
+        tafqeet: core.tafqeet(d.dueNow)
+      });
+      core.openWaPreview(`💬 إشعار مستخلص #${st.no}`, msg, '');
+      return;
+    }
+
+    const stmtCsv = e.target.closest('[data-ec-stmtcsv]');
+    if (stmtCsv) {
+      const pid = stmtCsv.dataset.ecStmtcsv;
+      const sts = getProjectStatements(pid);
+      if (!sts.length) { core.showToast('لا توجد مستخلصات للتصدير في هذا المشروع', { error: true }); return; }
+      const rows = sts.map((st) => {
+        const d = calcStatementDue(pid, st);
+        return [st.no, st.date || '', isStatementLocked(st) ? 'موثّق' : 'مسودة', d.gross, d.currentGrossDelta, d.retention, d.vatAmt, d.whtAmt, d.extraDeductionsTotal, d.dueNow, st.note || ''];
+      });
+      core.exportCsvFile(`statements-${projNameById(pid)}-${core.getLocalDateStr()}.csv`, ['رقم المستخلص', 'التاريخ', 'الحالة', 'التراكمي', 'المستجد', 'حجز الضمان', 'الضريبة', 'خصم منبع', 'استقطاعات', 'صافي المستحق', 'ملاحظة'], rows);
+      return;
+    }
 
     // أزرار اختيار الوحدات السريعة
     const pickU = e.target.closest('[data-ec-pickunit]');
