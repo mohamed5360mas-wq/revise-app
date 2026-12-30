@@ -1620,7 +1620,7 @@
     let staffApprovedOrProjTxs = [], staffSelfWorkerTxs = [];
     let selectedCostGroup = 'مصاريف موقع', costGroupManual = false;
     let currentErpView = null, currentErpOpts = {}, erpPrevTab = 'Home', currentHubView = null, hubPrevView = null;
-    let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpToolsMod = null, erpBackupMod = null, erpLoadingLock = false;
+    let erpContractsMod = null, erpSiteMod = null, erpFinanceMod = null, erpTendersMod = null, erpToolsMod = null, erpBackupMod = null, erpPrivateMod = null, erpLoadingLock = false;
     const clientErrorLogs = [];
     function logClientError(src, err) {
       const msg = err?.message || err?.reason?.message || String(err || 'خطأ غير معروف');
@@ -1839,7 +1839,7 @@
       renderTxs(); renderProjects(); renderAccounts();
     };
 
-    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); erpFinanceMod?.dispose?.(); erpTendersMod?.dispose?.(); erpToolsMod?.dispose?.(); erpBackupMod?.dispose?.(); } catch (e) {} document.body.classList.remove('erp-hide-fab'); };
+    const clearListeners = () => { unsubs.forEach(u => { try { u && u(); } catch (e) {} }); unsubs = []; dataLoaded = false; try { erpContractsMod?.dispose?.(); erpSiteMod?.dispose?.(); erpFinanceMod?.dispose?.(); erpTendersMod?.dispose?.(); erpToolsMod?.dispose?.(); erpBackupMod?.dispose?.(); erpPrivateMod?.dispose?.(); } catch (e) {} document.body.classList.remove('erp-hide-fab'); };
 
     async function syncOfflineQueue() {
       if (!navigator.onLine || isSyncing || !offlineQueue.length || !auth.currentUser) return;
@@ -2022,15 +2022,18 @@
       equipment: '🏗️ إيجار المعدات المؤجّرة',
       site_inventory: '📦 مخزون الموقع (كميات فقط)',
       photo_manager: '🗂️ مدير الصور والأرشفة (ZIP)',
-      backup_manager: '💾 النسخ التلقائي وExact Sync'
+      backup_manager: '💾 النسخ التلقائي وExact Sync',
+      personal_accounts: '💼 الحسابات الشخصية'
     };
 
+    const FOUNDER_ONLY_ERP_VIEWS = ['personal_accounts'];
     const ADMIN_ONLY_ERP_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'equipment', 'photo_manager', 'backup_manager'];
     const ERP_CONTRACT_VIEWS = ['contracts', 'statements', 'clients', 'guarantees'];
     const ERP_FINANCE_VIEWS = ['treasury', 'checks', 'fixed_expenses', 'suppliers', 'subcontractors', 'taxes'];
     const ERP_TENDERS_VIEWS = ['tenders', 'equipment'];
     const ERP_TOOLS_VIEWS = ['site_inventory', 'photo_manager'];
     const ERP_BACKUP_VIEWS = ['backup_manager'];
+    const ERP_PRIVATE_VIEWS = ['personal_accounts'];
 
     const ReviseCore = {
       get db() { return db; },
@@ -2132,6 +2135,16 @@
         } else if (erpBackupMod) {
           erpBackupMod.dispose();
         }
+
+        if (ReviseCore.isFounder()) {
+          if (!erpPrivateMod) {
+            const mPriv = await import('./erp-private.js');
+            erpPrivateMod = mPriv.default || mPriv;
+          }
+          erpPrivateMod.init(ReviseCore);
+        } else if (erpPrivateMod) {
+          erpPrivateMod.dispose();
+        }
         onErpDataChanged();
       } catch (e) {
         logClientError('erp-loader', e);
@@ -2168,6 +2181,7 @@
     }
 
     function resolveErpModule(viewName) {
+      if (ERP_PRIVATE_VIEWS.includes(viewName)) return erpPrivateMod;
       if (ERP_BACKUP_VIEWS.includes(viewName)) return erpBackupMod;
       if (ERP_TOOLS_VIEWS.includes(viewName)) return erpToolsMod;
       if (ERP_CONTRACT_VIEWS.includes(viewName)) return erpContractsMod;
@@ -2193,6 +2207,10 @@
     }
 
     window.openErpView = async (viewName, opts = {}) => {
+      if (FOUNDER_ONLY_ERP_VIEWS.includes(viewName) && !isFounderUser) {
+        showToast('🔒 هذه الشاشة خاصة بالمؤسس فقط', { error: true });
+        return;
+      }
       if (ADMIN_ONLY_ERP_VIEWS.includes(viewName) && userRole !== 'admin') {
         showToast('🔒 هذه الشاشة سرّية للمدير فقط', { error: true });
         return;
@@ -2511,6 +2529,7 @@
         <div class="erp-sumline"><span>وحدة الموقع (erp-site.js)</span><strong>${erpSiteMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>أدوات الموقع والأرشفة (erp-tools.js)</span><strong>${erpToolsMod ? 'محمّلة ✅' : (ReviseCore.isStaff() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>النسخ الاحتياطي (erp-backup.js)</span><strong>${erpBackupMod ? 'محمّلة ✅' : (ReviseCore.isAdmin() ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
+        <div class="erp-sumline"><span>الحسابات الشخصية (erp-private.js)</span><strong>${erpPrivateMod ? 'محمّلة ✅' : (isFounderUser ? 'غير محمّلة ❌' : 'غير مطلوبة')}</strong></div>
         <div class="erp-sumline"><span>Service Worker / أوفلاين</span><strong>${swState} • قائمة انتظار: ${offlineQueue.length}</strong></div>`;
       renderBalFpBox(lastBalFpReport);
       list.innerHTML = clientErrorLogs.length
@@ -2521,7 +2540,7 @@
     };
     window.copyErrorLogReport = async () => {
       const fpLine = lastBalFpReport ? ` | balFP=${lastBalFpReport.cmp.status}(mm=${lastBalFpReport.cmp.mismatches.length},chg=${lastBalFpReport.cmp.changedProjects.length})` : '';
-      const txt = `Revise v${APP_VER} | role=${userRole} | schema=${!!(erpSchemaMod || window.ReviseSchema)} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | tools=${!!erpToolsMod} | backup=${!!erpBackupMod} | offline=${offlineQueue.length}${fpLine}\nErrors (${clientErrorLogs.length}):\n`
+      const txt = `Revise v${APP_VER} | role=${userRole} | schema=${!!(erpSchemaMod || window.ReviseSchema)} | contracts=${!!erpContractsMod} | site=${!!erpSiteMod} | tools=${!!erpToolsMod} | backup=${!!erpBackupMod} | private=${!!erpPrivateMod} | offline=${offlineQueue.length}${fpLine}\nErrors (${clientErrorLogs.length}):\n`
         + (clientErrorLogs.map((x) => `[${x.ts}] ${x.src}: ${x.msg}`).join('\n') || 'None');
       try { await navigator.clipboard.writeText(txt); showToast('✅ تم نسخ تقرير التشخيص'); }
       catch (e) { prompt('انسخ التقرير يدوياً:', txt); }
@@ -2683,6 +2702,7 @@
         { id: 'company_settings', hub: 'settings', icon: '🏢', title: 'بيانات الشركة', sub: 'ترويسة PDF', allow: isAdmin, action: () => openSettingsModal() },
         { id: 'maintenance', hub: 'settings', icon: '🛠️', title: 'وضع الصيانة', sub: maintTxt, allow: isFounderUser, action: () => openMaintenanceModal() },
         { id: 'private_ledger', hub: 'settings', icon: '🔒', title: 'الحساب السري', sub: 'للمؤسس فقط', allow: isFounderUser, action: () => openPrivateModal() },
+        { id: 'personal_accounts', hub: 'settings', icon: '💼', title: 'الحسابات الشخصية', sub: 'معزولة عن الشركة', allow: isFounderUser, action: () => openErpView('personal_accounts') },
         { id: 'time_travel', hub: 'settings', icon: '⏪', title: 'التراجع الزمني', sub: 'آلة الزمن', allow: isAdmin, action: () => openTimeTravelModal() },
         { id: 'trash', hub: 'settings', icon: '🗑️', title: 'السلة', sub: 'والتراجعات العكسية', allow: isAdmin, badge: b.trash, action: () => openTrashModal() },
         { id: 'reports', hub: 'settings', icon: '📊', title: 'التقارير العامة', sub: 'PDF / Excel', allow: isAdmin, action: () => openReportModal('all') },
