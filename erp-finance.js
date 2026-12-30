@@ -458,7 +458,10 @@ function renderChecksScreen() {
     <div class="card">
       <div class="between" style="flex-wrap:wrap; gap:6px; margin-bottom:8px;">
         <h3 style="margin:0; font-size:14.5px;">🧾 الشيكات</h3>
-        <button type="button" class="sm gold" data-ef-modal="addCheck">+ تسجيل شيك جديد</button>
+        <div class="row" style="gap:5px;">
+          <button type="button" class="sm secondary" data-ef-csv="checks">📊 Excel</button>
+          <button type="button" class="sm gold" data-ef-modal="addCheck">+ تسجيل شيك جديد</button>
+        </div>
       </div>
       <div class="erp-subtabs">
         <button type="button" class="erp-tab ${ui.checkFilter === 'pending' ? 'active' : ''}" data-ef-chkf="pending">⏳ معلّقة</button>
@@ -493,6 +496,7 @@ function renderChecksScreen() {
           <div class="erp-action-row">
             ${c.status !== 'cleared' ? `<button type="button" class="sm green" data-ef-modal="clearCheck" data-id="${core.esc(c.id)}">✅ ${isIn ? 'تم التحصيل' : 'تم الصرف'}</button>` : ''}
             ${c.status === 'pending' ? `<button type="button" class="sm red" data-ef-bouncechk="${core.esc(c.id)}">❌ مرتد</button>` : ''}
+            ${c.status === 'pending' ? `<button type="button" class="sm secondary" data-ef-chkwa="${core.esc(c.id)}">💬 تذكير</button>` : ''}
             ${c.status !== 'cleared' ? `<button type="button" class="sm secondary" data-ef-postponechk="${core.esc(c.id)}">📅 تأجيل</button>` : ''}
             <button type="button" class="sm secondary" data-ef-modal="editCheck" data-id="${core.esc(c.id)}">✏️</button>
             <button type="button" class="sm red" data-ef-delchk="${core.esc(c.id)}">حذف</button>
@@ -547,6 +551,7 @@ function renderSuppliersScreen() {
         <button type="button" class="sm secondary" data-ef-modal="addSupRet" data-id="${core.esc(s.id)}">↩️ مرتجع / خصم</button>
         ${core.isAdmin() ? `<button type="button" class="sm green" data-ef-modal="paySup" data-id="${core.esc(s.id)}">💸 سداد دفعة</button>` : ''}
         <button type="button" class="sm" style="background:var(--primary); color:#fff;" data-ef-suppdf="${core.esc(s.id)}">📄 كشف PDF</button>
+        <button type="button" class="sm green" data-ef-supwa="${core.esc(s.id)}">💬 واتساب</button>
         <button type="button" class="sm secondary" data-ef-modal="editSup" data-id="${core.esc(s.id)}">✏️</button>
         ${core.isAdmin() ? `<button type="button" class="sm red" data-ef-delsup="${core.esc(s.id)}">حذف</button>` : ''}
       </div>
@@ -595,7 +600,10 @@ function renderSuppliersScreen() {
     <div class="card">
       <div class="between" style="margin-bottom:8px;">
         <h3 style="margin:0; font-size:14.5px;">📋 قائمة الموردين (${suppliersList.length})</h3>
-        <button type="button" class="sm gold" data-ef-modal="addSup">+ مورد جديد</button>
+        <div class="row" style="gap:5px;">
+          <button type="button" class="sm secondary" data-ef-csv="suppliers">📊 Excel</button>
+          <button type="button" class="sm gold" data-ef-modal="addSup">+ مورد جديد</button>
+        </div>
       </div>
       ${enriched.length ? enriched.map(({ s, st }) => `
         <div class="tx-item" style="cursor:pointer;" data-ef-opensup="${core.esc(s.id)}">
@@ -661,6 +669,7 @@ function renderSubcontractorsScreen() {
         ${core.isAdmin() ? `<button type="button" class="sm green" data-ef-modal="paySub" data-id="${core.esc(sub.id)}">💸 صرف دفعة</button>` : ''}
         ${(core.isAdmin() && st.retentionRemain > 0) ? `<button type="button" class="sm secondary" style="color:var(--green);" data-ef-modal="releaseSubRet" data-id="${core.esc(sub.id)}">✅ صرف الضمان</button>` : ''}
         <button type="button" class="sm" style="background:var(--primary); color:#fff;" data-ef-subpdf="${core.esc(sub.id)}">📄 كشف PDF</button>
+        <button type="button" class="sm green" data-ef-subwa="${core.esc(sub.id)}">💬 واتساب</button>
         <button type="button" class="sm secondary" data-ef-modal="editSub" data-id="${core.esc(sub.id)}">✏️</button>
         ${core.isAdmin() ? `<button type="button" class="sm red" data-ef-delsub="${core.esc(sub.id)}">حذف</button>` : ''}
       </div>
@@ -714,7 +723,10 @@ function renderSubcontractorsScreen() {
     <div class="card">
       <div class="between" style="margin-bottom:8px;">
         <h3 style="margin:0; font-size:14.5px;">📋 عقود مقاولي الباطن (${subcontractorsList.length})</h3>
-        <button type="button" class="sm gold" data-ef-modal="addSub">+ عقد باطن جديد</button>
+        <div class="row" style="gap:5px;">
+          <button type="button" class="sm secondary" data-ef-csv="subcontractors">📊 Excel</button>
+          <button type="button" class="sm gold" data-ef-modal="addSub">+ عقد باطن جديد</button>
+        </div>
       </div>
       ${enriched.length ? enriched.map(({ sub, st }) => `
         <div class="tx-item" style="cursor:pointer;" data-ef-opensub="${core.esc(sub.id)}">
@@ -1369,6 +1381,54 @@ function bindEvents() {
 
     const taxPdf = e.target.closest('[data-ef-taxpdf]');
     if (taxPdf) { await shareTaxReportPdf(taxPdf); return; }
+
+    const supWa = e.target.closest('[data-ef-supwa]');
+    if (supWa) {
+      const s = suppliersList.find((x) => x.id === supWa.dataset.efSupwa);
+      if (!s) return;
+      const st = calcSupplierAccount(s.id);
+      const msg = core.renderWaTemplate('supplier', { party: s.name, total: fmtMoneyPlain(st.netPurchases), paid: fmtMoneyPlain(st.paidTotal), balance: fmtMoneyPlain(st.balance) });
+      core.openWaPreview(`💬 واتساب مورد — ${s.name}`, msg, s.phone || '');
+      return;
+    }
+
+    const subWa = e.target.closest('[data-ef-subwa]');
+    if (subWa) {
+      const sub = subcontractorsList.find((x) => x.id === subWa.dataset.efSubwa);
+      if (!sub) return;
+      const st = calcSubcontractorAccount(sub);
+      const msg = core.renderWaTemplate('subcontractor', { party: sub.name, project: projNameById(sub.projectId), total: fmtMoneyPlain(st.executedGross), paid: fmtMoneyPlain(st.paidTotal), balance: fmtMoneyPlain(st.balance) });
+      core.openWaPreview(`💬 واتساب مقاول باطن — ${sub.name}`, msg, sub.phone || '');
+      return;
+    }
+
+    const chkWa = e.target.closest('[data-ef-chkwa]');
+    if (chkWa) {
+      const c = checksList.find((x) => x.id === chkWa.dataset.efChkwa);
+      if (!c) return;
+      const msg = core.renderWaTemplate('check', { checkNo: c.checkNo || '—', party: c.partyName || '', amount: fmtMoneyPlain(c.amount), dueDate: c.dueDate || '', direction: c.direction === 'in' ? 'شيك وارد' : 'شيك صادر' });
+      core.openWaPreview(`💬 تذكير شيك #${c.checkNo || ''}`, msg, '');
+      return;
+    }
+
+    const efCsv = e.target.closest('[data-ef-csv]');
+    if (efCsv) {
+      const kind = efCsv.dataset.efCsv;
+      if (kind === 'suppliers') {
+        if (!suppliersList.length) { core.showToast('لا يوجد موردون للتصدير', { error: true }); return; }
+        const rows = suppliersList.map((s) => { const st = calcSupplierAccount(s.id); return [s.name, s.specialty || '', s.phone || '', st.invoicesTotal, st.returnsTotal, st.paidTotal, st.balance]; });
+        core.exportCsvFile(`suppliers-${core.getLocalDateStr()}.csv`, ['المورد', 'التخصص', 'الهاتف', 'الفواتير', 'المرتجعات', 'المسدد', 'المتبقي'], rows);
+      } else if (kind === 'subcontractors') {
+        if (!subcontractorsList.length) { core.showToast('لا يوجد مقاولو باطن للتصدير', { error: true }); return; }
+        const rows = subcontractorsList.map((sub) => { const st = calcSubcontractorAccount(sub); return [sub.name, projNameById(sub.projectId), sub.trade || '', sub.phone || '', st.contractTotal, st.executedGross, st.retentionRemain, st.paidTotal, st.balance]; });
+        core.exportCsvFile(`subcontractors-${core.getLocalDateStr()}.csv`, ['مقاول الباطن', 'المشروع', 'التخصص', 'الهاتف', 'العقد', 'المنفذ', 'حجز الضمان', 'المصروف', 'المتبقي'], rows);
+      } else if (kind === 'checks') {
+        if (!checksList.length) { core.showToast('لا توجد شيكات للتصدير', { error: true }); return; }
+        const rows = checksList.map((c) => [c.checkNo || '', c.direction === 'in' ? 'وارد' : 'صادر', c.partyName || '', Number(c.amount || 0), c.dueDate || '', c.bankName || '', c.status || '', c.note || '']);
+        core.exportCsvFile(`checks-${core.getLocalDateStr()}.csv`, ['رقم الشيك', 'النوع', 'الطرف', 'القيمة', 'الاستحقاق', 'البنك', 'الحالة', 'ملاحظة'], rows);
+      }
+      return;
+    }
 
     // حذف حساب خزينة/بنك
     const delBank = e.target.closest('[data-ef-delbank]');
