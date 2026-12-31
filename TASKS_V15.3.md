@@ -3,4 +3,4 @@
 - [x] Task 2: Safe initial refactoring of `index.html` — extract inline `<style>` (~27.5 KB) into `erp-base.css` while preserving offline Cairo fonts, dark mode, and print/PDF styles.
 - [x] Task 3: Customizable WhatsApp templates (`waTemplates` in `settings/company` + `firestore.rules` sync + Copy Text button) & expanded Arabic UTF-8 BOM CSV export.
 - [x] Task 4: Print & PDF upgrades (`invoiceFooter` legal footer + print-any-screen PDF button with company header).
-- [ ] Task 5: Create `EMERGENCY_RUNBOOK.md`, run final `node --check` & Actions verification, bump `APP_VER` to `15.3`, and update `sw.js` cache assets.
+- [x] Task 5: Create `EMERGENCY_RUNBOOK.md`, run final `node --check` & Actions verification, bump `APP_VER` to `15.3`, and update `sw.js` cache assets.
