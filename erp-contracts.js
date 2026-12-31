@@ -675,11 +675,13 @@ export function buildPdfHeaderFooter(s) {
     ${safeImg(s.logo)}
     <div style="text-align:left;"><strong>${core.esc(s.nameEn || 'Revise Contracting')}</strong><br><small>${core.esc(s.addressAr || '')}</small></div>
   </div>`;
-  const footer = (s.showStamp || s.showSignature) ? `<div class="pdf-footer">
+  const legalTxt = String(s.invoiceFooter || '').trim();
+  const legalHtml = legalTxt ? `<div class="pdf-legal-footer">${core.esc(legalTxt).replace(/\n/g, '<br>')}</div>` : '';
+  const stampHtml = (s.showStamp || s.showSignature) ? `<div class="pdf-footer">
     ${s.showSignature ? `<div><small>التوقيع</small>${safeImg(s.signature) || '<br>________'}</div>` : ''}
     ${s.showStamp ? `<div><small>ختم الشركة</small>${safeImg(s.stamp) || '<br>________'}</div>` : ''}
   </div>` : '';
-  return { header, footer };
+  return { header, footer: legalHtml + stampHtml };
 }
 
 /* ============ شاشات العقود والمستخلصات والعملاء والتأمينات ============ */
