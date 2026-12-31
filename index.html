@@ -93,6 +93,7 @@
       <div class="hdr-actions">
         <button type="button" class="hdr-icon-btn" onclick="focusQuickSearch()" title="بحث سريع">🔍</button>
         <button type="button" class="hdr-icon-btn" onclick="openCalcFor('')" title="الآلة الحاسبة">🧮</button>
+        <button type="button" class="hdr-icon-btn hidden" id="hdrPrintBtn" onclick="openPrintCurrentScreenModal()" title="طباعة / PDF للشاشة الحالية">🖨️</button>
         <button type="button" class="hdr-icon-btn" id="hdrThemeBtn" onclick="toggleTheme()" title="الوضع الليلي / النهاري">🌙</button>
         <span id="hdrPendingPill" class="badge hidden" style="cursor:pointer;" onclick="scrollToApprovals()">0 معلق</span>
       </div>
@@ -762,6 +763,8 @@
       <label style="display:block; font-size:12px; color:var(--muted); margin-top:4px;">✍️ صورة التوقيع:</label>
       <input type="file" id="setSigFile" accept="image/*">
       <label class="check-row" style="border:none;"><input type="checkbox" id="setShowSig" checked><span>إظهار التوقيع في الـ PDF</span></label>
+      <label style="display:block; font-size:12px; color:var(--muted); margin-top:8px;">⚖️ التذييل القانوني التعاقدي أسفل المستخلصات والكشوف (اختياري):</label>
+      <textarea id="setInvoiceFooter" rows="2" maxlength="400" placeholder="مثال: يخضع هذا المستخلص / البيان لشروط التعاقد والمواصفات الهندسية المعتمدة بين الطرفين."></textarea>
             <div style="margin-top:10px; padding:10px; background:var(--bg); border-radius:12px;">
         <strong style="font-size:13px; display:block; margin-bottom:6px;">⏰ مواعيد العمل الرسمية وفترة السماح (لحضور الصنايعية):</strong>
         <div class="row">
@@ -1422,7 +1425,7 @@
     let companySettings = readJson('revise_company_settings', {
       nameAr: 'شركة ريفايس للمقاولات العامة', nameEn: 'Revise Contracting',
       addressAr: 'القاهرة - جمهورية مصر العربية', phone: FOUNDER_PHONE, email: FOUNDER_EMAIL,
-      logo: '', stamp: '', signature: '', showStamp: true, showSignature: true, workStart: '09:00', workEnd: '17:00', graceMinutes: 15
+      logo: '', stamp: '', signature: '', showStamp: true, showSignature: true, workStart: '09:00', workEnd: '17:00', graceMinutes: 15, invoiceFooter: ''
     });
 
     function stripServerFields(obj) {
@@ -2444,6 +2447,7 @@
       setHidden('drwHubFinance', !canErp);
       setHidden('drwHubProject', !isStaff);
       setHidden('drwHubSettings', false);
+      setHidden('hdrPrintBtn', !isStaff);
 
       // حماية العناصر القديمة بـ null-check حتى لا يتعطل أي جزء أو وحدة خارجية
       setHidden('drwSiteGroup', !isStaff);
@@ -6024,6 +6028,7 @@
             </tr>
           </tbody>
         </table>
+        ${String(s.invoiceFooter || '').trim() ? `<div class="pdf-legal-footer">${esc(String(s.invoiceFooter).trim()).replace(/\n/g, '<br>')}</div>` : ''}
         ${(s.showStamp || s.showSignature) ? `<div class="pdf-footer">
           ${s.showSignature ? `<div><small>التوقيع</small>${safeImg(s.signature) || '<br>________'}</div>` : ''}
           ${s.showStamp ? `<div><small>ختم الشركة</small>${safeImg(s.stamp) || '<br>________'}</div>` : ''}
@@ -6184,6 +6189,7 @@
       document.getElementById('setWorkStart').value = companySettings.workStart || '09:00';
       document.getElementById('setWorkEnd').value = companySettings.workEnd || '17:00';
       document.getElementById('setGraceMin').value = companySettings.graceMinutes ?? 15;
+      document.getElementById('setInvoiceFooter').value = companySettings.invoiceFooter || '';
       document.getElementById('setMsg').innerText = '';
       document.getElementById('settingsModal').classList.remove('hidden');
       pushNavState();
@@ -6203,11 +6209,163 @@
           workEnd: document.getElementById('setWorkEnd').value || '17:00',
           graceMinutes: Math.max(0, parseInt(document.getElementById('setGraceMin').value || '15', 10) || 0),
           ...(companySettings.waTemplates ? { waTemplates: companySettings.waTemplates } : {}),
-          ...(companySettings.invoiceFooter !== undefined ? { invoiceFooter: companySettings.invoiceFooter } : {}),
+          invoiceFooter: String(document.getElementById('setInvoiceFooter')?.value || '').trim().slice(0, 400),
           schemaVer: (erpSchemaMod || window.ReviseSchema)?.SCHEMA_VER || 1,
           updatedAt: serverTimestamp()
         }, { merge: true });
         closeModal('settingsModal'); showToast('✅ تم حفظ بيانات الشركة');
+      });
+    };
+
+    function getCurrentScreenSnapshotInfo() {
+      if (currentTab === 'Erp') {
+        const title = document.getElementById('erpHeaderTitle')?.innerText || 'تقرير ERP';
+        return { title, el: document.getElementById('erpViewHost') };
+      }
+      if (currentTab === 'Hub') {
+        const title = document.getElementById('hubHeaderTitle')?.innerText || 'القائمة';
+        return { title, el: document.getElementById('hubViewHost') };
+      }
+      if (currentTab === 'Projects') {
+        if (projLevel === 3) {
+          const pName = projects.find((p) => p.id === currentProjId)?.name || 'مشروع';
+          const aName = document.getElementById('curAccTitle')?.innerText || 'فرع';
+          return { title: `كشف فرع: ${aName} (${pName})`, el: document.getElementById('projLevel3') };
+        }
+        if (projLevel === 2) {
+          const pName = document.getElementById('curProjTitle')?.innerText || 'مشروع';
+          return { title: `ملف مشروع: ${pName}`, el: document.getElementById('projLevel2') };
+        }
+        return { title: 'المشاريع والتصنيفات', el: document.getElementById('projLevel1') };
+      }
+      if (currentTab === 'Workers') {
+        const sel = document.getElementById('workerSelect');
+        const wTxt = sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : 'كشف الحساب';
+        return { title: `كشف حساب — ${wTxt}`, el: document.getElementById('tabWorkers') };
+      }
+      if (currentTab === 'Team') {
+        return { title: 'الفريق والصلاحيات', el: document.getElementById('tabTeam') };
+      }
+      return { title: 'لوحة التحكم الرئيسية', el: document.getElementById('tabHome') };
+    }
+
+    function buildCurrentScreenPrintHtml() {
+      const { title, el } = getCurrentScreenSnapshotInfo();
+      if (!el) return null;
+      const clone = el.cloneNode(true);
+      clone.querySelectorAll('.hidden, button, input[type="search"], input[type="file"], .no-print, .erp-action-row, .custody-actions-row, .proj-erp-bar, .shortcuts-strip, .fav-plus').forEach((n) => n.remove());
+      clone.querySelectorAll('select').forEach((sel) => {
+        const sp = document.createElement('span');
+        sp.style.cssText = 'font-weight:bold;color:#1d4ed8;font-size:12px;';
+        sp.textContent = (sel.options && sel.selectedIndex >= 0) ? sel.options[sel.selectedIndex].text : '';
+        sel.replaceWith(sp);
+      });
+      clone.querySelectorAll('input').forEach((inp) => {
+        if (inp.type === 'hidden') { inp.remove(); return; }
+        const sp = document.createElement('span');
+        sp.style.cssText = 'font-weight:bold;font-size:12px;';
+        sp.textContent = inp.type === 'checkbox' || inp.type === 'radio' ? (inp.checked ? '☑' : '☐') : (inp.value || '');
+        inp.replaceWith(sp);
+      });
+
+      const s = companySettings || {};
+      const safeImg = (src) => (src && src.startsWith('data:image/')) ? `<img src="${src}" onerror="this.remove()">` : '';
+      const todayStr = getLocalDateStr();
+      const legalTxt = String(s.invoiceFooter || '').trim();
+      const legalHtml = legalTxt ? `<div class="pdf-legal-footer">${esc(legalTxt).replace(/\n/g, '<br>')}</div>` : '';
+      const stampHtml = (s.showStamp || s.showSignature) ? `<div class="pdf-footer">
+        ${s.showSignature ? `<div><small>التوقيع</small>${safeImg(s.signature) || '<br>________'}</div>` : ''}
+        ${s.showStamp ? `<div><small>ختم الشركة</small>${safeImg(s.stamp) || '<br>________'}</div>` : ''}
+      </div>` : '';
+
+      const html = `<div class="pdf-doc print-screen-wrap" dir="rtl">
+        <div class="pdf-header">
+          <div><strong>${esc(s.nameAr || 'شركة ريفايس للمقاولات')}</strong><br><small>${esc(s.phone || '')}${s.email ? '<br>' + esc(s.email) : ''}</small></div>
+          ${safeImg(s.logo)}
+          <div style="text-align:left;"><strong>${esc(s.nameEn || 'Revise Contracting')}</strong><br><small>${esc(s.addressAr || '')}</small></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;font-size:12px;">
+          <strong style="color:#1d4ed8;font-size:14.5px;">${esc(title)}</strong>
+          <span style="color:#475569;">تاريخ الطباعة: ${todayStr} • ${esc(currentUserName)}</span>
+        </div>
+        <div>${clone.innerHTML}</div>
+        ${legalHtml}
+        ${stampHtml}
+      </div>`;
+      return { title, html, todayStr };
+    }
+
+    window.openPrintCurrentScreenModal = () => {
+      if (!ReviseCore.isStaff()) { showToast('🔒 الطباعة متاحة لفريق العمل فقط', { error: true }); return; }
+      const { title } = getCurrentScreenSnapshotInfo();
+      const modal = document.getElementById('erpSheetModal');
+      const tEl = document.getElementById('erpSheetTitle');
+      const bEl = document.getElementById('erpSheetBody');
+      if (!modal || !tEl || !bEl) return;
+      tEl.innerText = '🖨️ طباعة / تصدير PDF للشاشة الحالية';
+      bEl.innerHTML = `
+        <div class="erp-info-strip" style="margin-top:0;">الشاشة المحددة: <strong>${esc(title)}</strong><br>تُطبع بترويسة الشركة والتذييل القانوني والختم تلقائياً (بخلفية بيضاء نظيفة حتى في الوضع الليلي).</div>
+        <div class="row" style="margin-top:12px;gap:8px;">
+          <button type="button" class="gold" style="flex:1;" onclick="execPrintCurrentScreen('print')">🖨️ طباعة / حفظ PDF</button>
+          <button type="button" id="btnPrintScreenPdf" class="red" style="flex:1;" onclick="execPrintCurrentScreen('pdf')">📄 مشاركة PDF</button>
+        </div>`;
+      modal.classList.remove('hidden');
+      pushNavState();
+    };
+
+    window.execPrintCurrentScreen = async (mode = 'print') => {
+      const built = buildCurrentScreenPrintHtml();
+      if (!built) { showToast('لا يوجد محتوى قابل للطباعة حالياً', { error: true }); return; }
+      if (mode === 'print') {
+        const pa = document.getElementById('printArea');
+        pa.innerHTML = built.html;
+        pa.classList.remove('hidden');
+        closeModal('erpSheetModal');
+        setTimeout(() => { window.print(); setTimeout(() => { pa.classList.add('hidden'); pa.innerHTML = ''; }, 600); }, 180);
+        return;
+      }
+      const btn = document.getElementById('btnPrintScreenPdf');
+      const slug = built.title.replace(/[^\u0600-\u06FFa-zA-Z0-9_-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'تقرير';
+      const fileName = `revise-${slug}-${built.todayStr}.pdf`;
+      if (window.ReviseErpContracts && typeof window.ReviseErpContracts.shareHtmlAsPdf === 'function') {
+        closeModal('erpSheetModal');
+        await window.ReviseErpContracts.shareHtmlAsPdf(btn, built.html, fileName, built.title);
+        return;
+      }
+      await withBusy(btn, 'جاري تجهيز الـ PDF...', async () => {
+        if (typeof window.html2pdf === 'undefined') throw new Error('مكتبة الـ PDF غير محمّلة حالياً — استخدم زر الطباعة');
+        const overlay = document.getElementById('pdfOverlay');
+        const host = document.getElementById('pdfRenderHost');
+        const prevScrollY = window.scrollY;
+        overlay.classList.remove('hidden');
+        host.innerHTML = built.html;
+        host.classList.remove('hidden');
+        window.scrollTo(0, 0);
+        await new Promise((r) => setTimeout(r, 90));
+        try {
+          const pdfBlob = await window.html2pdf().set({
+            margin: [8, 6, 8, 6], filename: fileName,
+            image: { type: 'jpeg', quality: 0.92 },
+            html2canvas: { scale: 2, useCORS: true, logging: false, x: 0, y: 0, scrollX: 0, scrollY: 0, width: 750, windowWidth: 750, backgroundColor: '#ffffff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'] }
+          }).from(host.firstElementChild).outputPdf('blob');
+          const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+          closeModal('erpSheetModal');
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            try { await navigator.share({ files: [pdfFile], title: built.title }); showToast('✅ تم مشاركة الـ PDF'); return; }
+            catch (se) { if (se && se.name === 'AbortError') return; }
+          }
+          const url = URL.createObjectURL(pdfBlob);
+          const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showToast('✅ تم تحميل ملف الـ PDF');
+        } finally {
+          host.classList.add('hidden');
+          host.innerHTML = '';
+          overlay.classList.add('hidden');
+          window.scrollTo(0, prevScrollY);
+        }
       });
     };
 
