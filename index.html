@@ -67,7 +67,7 @@
   <div id="authScreen" class="container" style="margin-top: 45px;">
     <div class="card" style="text-align:center;">
       <h2 style="color:var(--primary); margin-bottom:4px;">REVISE</h2>
-      <p style="color:var(--muted); margin-top:0; font-size:13px;">شركة ريفايس للمقاولات العامة والتشطيبات <span class="pill pill-cat" id="loginVerPill">v15.3</span></p>
+      <p style="color:var(--muted); margin-top:0; font-size:13px;">شركة ريفايس للمقاولات العامة والتشطيبات <span class="pill pill-cat" id="loginVerPill">v15.3.1</span></p>
       <p id="bootStatusMsg" style="color:var(--muted); font-size:11.5px; margin:2px 0 6px;">⏳ جاري تشغيل النظام...</p>
       <div style="text-align:right; margin-top:8px;">
         <div class="between" style="margin-bottom:2px;">
@@ -94,6 +94,7 @@
         <button type="button" class="hdr-icon-btn" onclick="focusQuickSearch()" title="بحث سريع">🔍</button>
         <button type="button" class="hdr-icon-btn" onclick="openCalcFor('')" title="الآلة الحاسبة">🧮</button>
         <button type="button" class="hdr-icon-btn hidden" id="hdrPrintBtn" onclick="openPrintCurrentScreenModal()" title="طباعة / PDF للشاشة الحالية">🖨️</button>
+        <button type="button" class="hdr-icon-btn" id="btn-erp-help" data-erp-help-toggle onclick="window.ErpHelp && window.ErpHelp.toggle()" title="وضع الشرح التفاعلي">❓</button>
         <button type="button" class="hdr-icon-btn" id="hdrThemeBtn" onclick="toggleTheme()" title="الوضع الليلي / النهاري">🌙</button>
         <span id="hdrPendingPill" class="badge hidden" style="cursor:pointer;" onclick="scrollToApprovals()">0 معلق</span>
       </div>
@@ -1046,7 +1047,7 @@
   <div id="errorLogModal" class="modal hidden" style="z-index:52;">
     <div class="modal-content">
       <div class="between" style="margin-bottom:8px;">
-        <h3 style="margin:0; color:var(--primary);">🩺 فحص الأخطاء والتشخيص (v15.3)</h3>
+        <h3 style="margin:0; color:var(--primary);">🩺 فحص الأخطاء والتشخيص (v15.3.1)</h3>
         <button type="button" onclick="closeModal('errorLogModal')" class="sm secondary">✕</button>
       </div>
       <div id="errDiagSummary" class="erp-sumbox" style="margin-top:0; margin-bottom:10px; font-size:12px;"></div>
@@ -1099,7 +1100,7 @@
       collection, addDoc, setDoc, deleteDoc, onSnapshot, query, where, doc, updateDoc, getDoc, getDocs, writeBatch, serverTimestamp, terminate, clearIndexedDbPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VER = '15.3';
+    const APP_VER = '15.3.1';
     let erpSchemaMod = null;
     const erpSchemaReady = import('./erp-schema.js')
       .then((m) => { erpSchemaMod = m.default || m; window.ReviseSchema = erpSchemaMod; return erpSchemaMod; })
@@ -1690,7 +1691,7 @@
 
     window.__reviseBooted = true;
     const __bsEl = document.getElementById('bootStatusMsg');
-    if (__bsEl) { __bsEl.style.color = 'var(--green)'; __bsEl.innerText = '✅ النظام جاهز للدخول (v15.3)'; }
+    if (__bsEl) { __bsEl.style.color = 'var(--green)'; __bsEl.innerText = '✅ النظام جاهز للدخول (v15.3.1)'; }
 
     document.getElementById('btnForgotPass').onclick = async () => {
       const btn = document.getElementById('btnForgotPass');
@@ -6952,6 +6953,7 @@
     });
   </script>
 
+  <script src="./erp-help.js" defer></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
   </script>
