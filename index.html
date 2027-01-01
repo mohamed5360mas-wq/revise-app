@@ -94,6 +94,7 @@
         <button type="button" class="hdr-icon-btn" onclick="focusQuickSearch()" title="بحث سريع">🔍</button>
         <button type="button" class="hdr-icon-btn" onclick="openCalcFor('')" title="الآلة الحاسبة">🧮</button>
         <button type="button" class="hdr-icon-btn hidden" id="hdrPrintBtn" onclick="openPrintCurrentScreenModal()" title="طباعة / PDF للشاشة الحالية">🖨️</button>
+        <button type="button" class="hdr-icon-btn" id="btn-erp-help" data-erp-help-toggle onclick="window.ErpHelp && window.ErpHelp.toggle()" title="وضع الشرح التفاعلي">❓</button>
         <button type="button" class="hdr-icon-btn" id="hdrThemeBtn" onclick="toggleTheme()" title="الوضع الليلي / النهاري">🌙</button>
         <span id="hdrPendingPill" class="badge hidden" style="cursor:pointer;" onclick="scrollToApprovals()">0 معلق</span>
       </div>
@@ -6952,6 +6953,7 @@
     });
   </script>
 
+  <script src="./erp-help.js" defer></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
   </script>
