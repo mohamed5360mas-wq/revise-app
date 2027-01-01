@@ -331,8 +331,8 @@ function readCollectionsFromMemory(includeFounderOnly) {
     uiPrefs: core?.getMyUiPrefsDoc ? [core.getMyUiPrefsDoc()].filter(Boolean) : [],
     ...(includeFounderOnly ? {
       private_ledger: core?.getPrivateTxs?.() || [],
-      personal_categories: [],
-      personal_tx: []
+      personal_categories: window.ReviseErpPrivate?.getBackupData?.()?.personalCategories || [],
+      personal_tx: window.ReviseErpPrivate?.getBackupData?.()?.personalTx || []
     } : {})
   };
 
@@ -682,7 +682,7 @@ async function executePendingExactSync() {
       const COMPANY_ALLOWED_KEYS = [
         'nameAr','nameEn','addressAr','addressEn','phone','email',
         'logo','stamp','signature','showStamp','showSignature',
-        'workStart','workEnd','graceMinutes'
+        'workStart','workEnd','graceMinutes','waTemplates','invoiceFooter'
       ];
       const rawCs = stripTransientFields(backup.companySettings);
       const filteredCs = {};
