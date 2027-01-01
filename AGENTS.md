@@ -1,6 +1,6 @@
 # AGENTS.md — Revise ERP Rules (v15.2+)
 - **App:** Revise ERP (PWA — Vanilla HTML/CSS/JS + Firebase Firestore/Auth).
-- **Git Safety:** NEVER push directly to `main`. Work ONLY on the active `dev-*` branch (currently `dev-v15.3.1`) and use a Pull Request.
+- **Git Safety:** NEVER push directly to `main`. Work ONLY on the active `dev-*` branch (currently `dev-v15.3.2`) and use a Pull Request.
 - **No Secrets:** NEVER commit Apps Script URLs, tokens, passwords, or JSON backups.
 - **Neutral Naming:** Until v15.3 private migration, use neutral technical names (`founder_scope`, `private_ledgers`) in code/comments.
 - **Edits & Checks:** Use surgical edits on large files (`index.html`), NEVER truncate legacy code. Run `node --check` on modified JS before every commit. Bump `APP_VER` and `sw.js` cache ONLY in the final release task.
